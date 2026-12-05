@@ -1,0 +1,158 @@
+/* ==========================================================================
+   PERFECT BEAUTY STUDIO - DESIGN TOKENS (FIGMA PIXEL-PERFECT & DESIGN SYSTEM)
+   Colors, Typography, Spacing, Shadows, Radius, Durations & Easing Curves
+   ========================================================================== */
+
+:root {
+    /* --- 1. FIGMA EXACT COLOR PALETTE --- */
+    --color-gold-primary:      #B88A44; /* Exact gold/ochre from Figma primary buttons & accents */
+    --color-gold-hover:        #A27735; /* Darker gold for hover states */
+    --color-gold-light:        #FBF6EE; /* Subtle warm gold wash for cards/chips */
+    --color-gold-badge:        #F3EAD9; /* Frame 10 badge background */
+    --color-gold-banner:       #B4894E; /* Ochre CTA banner color */
+    --color-gold-accent:       #E2B96B; /* Script glow & subtitle accent */
+    --color-gold-script:       #D4A759; /* Italic script subtitle color */
+    --color-gold-dark:         #7A551E; /* High-contrast badge text */
+    --color-gold-sparkle:      #FFD700; /* Ambient particle gold */
+    --color-gold-metallic:     #D4AF37; /* Metallic confetti gold */
+
+    /* System Palette Aliases */
+    --color-gold-300:          #F3EAD9;
+    --color-gold-400:          #C59B4E;
+    --color-gold-500:          #B88A44;
+    --color-gold-600:          #A27735;
+
+    /* Backgrounds */
+    --color-white:             #FFFFFF;
+    --color-bg-cream:          #F7F3ED; /* Main cream page background */
+    --color-bg-body:           #F7F3ED; /* Alias for body background */
+    --color-bg-surface:        #FFFFFF; /* Pure white card surface */
+    --color-bg-card:           #FFFFFF;
+    --color-bg-input:          #FFFFFF;
+    --color-bg-dark:           #231B15; /* Footer & dark drawer background */
+    --color-bg-subtle:         #EDE6DC; /* Soft warm gray background */
+    --color-bg-soft:           #FAF4EB; /* Soft cream highlight */
+    --color-bg-schedule:       #F8F5EE; /* Frame 10 schedule box background */
+    --color-bg-overlay:        rgba(30, 22, 16, 0.65); /* Modal glass backdrop */
+    --color-bg-overlay-dark:   rgba(30, 22, 16, 0.85); /* Top banner dark overlay */
+
+    /* Text Colors */
+    --color-text-dark:         #2A211B; /* Main headings & dark text */
+    --color-text-main:         #2A211B; /* System alias for main text */
+    --color-text-body:         #5E544D; /* Paragraphs & descriptions */
+    --color-text-muted:        #8F857D; /* Subtitles, hints & captions */
+    --color-text-light:        #A39990; /* Auxiliary labels */
+    --color-text-gold:         #B88A44; /* Golden text accents */
+    --color-text-white:        #FFFFFF; /* White on dark banners/footer */
+
+    /* Borders & Dividers */
+    --color-border:            #E8E0D5; /* Subtle border for cards */
+    --color-border-subtle:     #F0EAE1; /* Table rows & dividers */
+    --color-border-input:      #DCD3C7; /* Input field outline */
+    --color-border-schedule:   #E6DDCF; /* Frame 10 schedule box border */
+
+    /* Functional & Semantic Status */
+    --color-status-success:    #2E7D32; /* Cita Confirmada */
+    --color-status-success-bg: #E8F5E9;
+    --color-status-warning:    #E65100; /* Cita Pendiente */
+    --color-status-warning-bg: #FFF3E0;
+    --color-status-danger:     #C62828; /* Cita Cancelada */
+    --color-status-danger-bg:  #FFEBEE;
+    --color-status-info:       #1976D2; /* Reprogramada */
+    --color-status-info-bg:    #E3F2FD;
+    --color-whatsapp:          #25D366; /* WhatsApp brand */
+
+    /* Shimmer & Skeleton Effects */
+    --color-gold-shimmer:      #FFF5DF;
+    --color-skeleton-base:     #EFE8DE;
+    --color-skeleton-light:    #FAF7F2;
+
+    /* --- 2. TYPOGRAPHY TOKENS --- */
+    --font-heading:            'Playfair Display', Georgia, serif;
+    --font-body:               'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-script:             'Great Vibes', 'Alex Brush', cursive;
+
+    /* Font Sizes */
+    --font-size-xs:            0.75rem; /* 12px */
+    --font-size-sm:            0.82rem; /* 13.1px */
+    --font-size-base:          0.9rem;  /* 14.4px */
+    --font-size-md:            1rem;    /* 16px */
+    --font-size-lg:            1.15rem; /* 18.4px */
+    --font-size-xl:            1.35rem; /* 21.6px */
+    --font-size-2xl:           1.75rem; /* 28px */
+    --font-size-3xl:           2.2rem;  /* 35.2px */
+    --font-size-4xl:           2.75rem; /* 44px */
+
+    /* Font Weights */
+    --font-weight-regular:     400;
+    --font-weight-medium:      500;
+    --font-weight-semibold:    600;
+    --font-weight-bold:        700;
+
+    /* Line Heights */
+    --leading-none:            1;
+    --leading-tight:           1.2;
+    --leading-normal:          1.5;
+    --leading-relaxed:         1.65;
+
+    /* Letter Spacing */
+    --letter-spacing-tight:    -0.02em;
+    --letter-spacing-normal:   0;
+    --letter-spacing-wide:     0.08em;
+    --letter-spacing-widest:   0.22em;
+
+    /* --- 3. SPACING TOKENS (4px Scale) --- */
+    --space-0:                 0;
+    --space-1:                 0.25rem; /* 4px */
+    --space-2:                 0.5rem;  /* 8px */
+    --space-3:                 0.75rem; /* 12px */
+    --space-4:                 1rem;    /* 16px */
+    --space-5:                 1.25rem; /* 20px */
+    --space-6:                 1.5rem;  /* 24px */
+    --space-8:                 2rem;    /* 32px */
+    --space-10:                2.5rem;  /* 40px */
+    --space-12:                3rem;    /* 48px */
+    --space-16:                4rem;    /* 64px */
+    --space-20:                5rem;    /* 80px */
+
+    /* --- 4. BORDER RADIUS TOKENS --- */
+    --radius-xs:               4px;
+    --radius-sm:               8px;
+    --radius-md:               12px;
+    --radius-lg:               14px;
+    --radius-input:            12px;
+    --radius-card:             18px;
+    --radius-modal:            24px;
+    --radius-pill:             9999px;
+
+    /* --- 5. ELEVATION & SHADOW TOKENS --- */
+    --shadow-sm:               0 2px 8px rgba(50, 35, 20, 0.05);
+    --shadow-soft:             0 8px 30px rgba(50, 35, 20, 0.06);
+    --shadow-card:             0 12px 36px rgba(42, 33, 27, 0.08);
+    --shadow-card-hover:       0 20px 45px rgba(50, 38, 28, 0.16);
+    --shadow-modal:            0 24px 60px rgba(25, 18, 14, 0.25);
+    --shadow-drawer:           0 8px 24px rgba(0, 0, 0, 0.25);
+    --shadow-gold-glow:        0 4px 14px rgba(184, 138, 68, 0.35);
+    --shadow-gold-glow-hover:  0 6px 18px rgba(184, 138, 68, 0.45);
+    --shadow-focus:            0 0 0 3px rgba(184, 138, 68, 0.18);
+    --shadow-tooltip:          0 6px 18px rgba(35, 27, 21, 0.22);
+
+    /* --- 6. MOTION TOKENS (DURATIONS & EASING CURVES) --- */
+    /* Microinteraction Durations (200ms - 300ms Rule) */
+    --motion-instant:          100ms;
+    --motion-fast:             200ms; /* Button hovers, micro-chips, tooltips */
+    --motion-base:             250ms; /* Accordions, dropdowns, card lifts */
+    --motion-slow:             300ms; /* Modal entrances, drawers, checks */
+    
+    /* Decorative & Ambient Durations */
+    --motion-ambient:          3500ms; /* Pulsing button glow */
+    --motion-float:            4000ms; /* Ambient hero floating sparkles */
+    --motion-shimmer:          5000ms; /* Hero text script shimmer */
+
+    /* Professional Easing Curves */
+    --ease-out:                cubic-bezier(0.16, 1, 0.3, 1);    /* Smooth deceleration */
+    --ease-in-out:            cubic-bezier(0.4, 0, 0.2, 1);     /* Symmetrical acceleration */
+    --ease-spring:             cubic-bezier(0.34, 1.56, 0.64, 1);/* Energetic pop & bounce */
+    --ease-card:               cubic-bezier(0.165, 0.84, 0.44, 1);/* 3D card tilt & lift */
+    --ease-linear:             linear;
+}

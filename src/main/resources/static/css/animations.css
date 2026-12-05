@@ -1,0 +1,421 @@
+/* ==========================================================================
+   PERFECT BEAUTY STUDIO - SPECTACULAR ANIMATIONS & MICROINTERACTIONS
+   Curated Motion Tokens: 200ms - 300ms Durations, Spring & Ease-Out Curves,
+   Ambient Effects, Loading Spinners, Skeletons, Tooltips & Mobile Dropdown
+   ========================================================================== */
+
+/* --- 1. KEYFRAME ANIMATIONS --- */
+
+/* Ambient & Decorative (Slow, Gentle) */
+@keyframes floatSoft {
+    0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-8px) rotate(0.5deg);
+    }
+}
+
+@keyframes goldShimmer {
+    0% {
+        background-position: -200% center;
+    }
+    100% {
+        background-position: 200% center;
+    }
+}
+
+@keyframes pulseGoldGlow {
+    0%, 100% {
+        box-shadow: 0 0 15px rgba(184, 138, 68, 0.2), var(--shadow-gold-glow);
+    }
+    50% {
+        box-shadow: 0 0 28px rgba(184, 138, 68, 0.45), var(--shadow-gold-glow-hover);
+    }
+}
+
+/* Microinteraction Pops (Fast, Spring Easing 200ms - 300ms) */
+@keyframes popBounceIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.92) translateY(16px);
+    }
+    70% {
+        opacity: 1;
+        transform: scale(1.02) translateY(-2px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes checkmarkPop {
+    0% {
+        transform: scale(0) rotate(-45deg);
+        opacity: 0;
+    }
+    70% {
+        transform: scale(1.18) rotate(8deg);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+    }
+}
+
+@keyframes toastSlideIn {
+    0% {
+        transform: translateX(110%) scale(0.95);
+        opacity: 0;
+    }
+    100% {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes subtleBounce {
+    0% { transform: scale(0.92); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1.04); }
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes skeletonWave {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+@keyframes slideDownHeader {
+    from {
+        transform: translateY(-100%);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+
+/* --- 2. SPECTACULAR UI CLASSES & MICROINTERACTIONS --- */
+
+/* Hero Title Shimmer Accent (Decorative ambient animation) */
+.hero-title-script {
+    background: linear-gradient(120deg, var(--color-gold-accent) 0%, var(--color-gold-shimmer) 45%, var(--color-gold-hover) 80%, var(--color-gold-badge) 100%);
+    background-size: 250% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: goldShimmer var(--motion-shimmer) var(--ease-linear) infinite;
+    display: inline-block;
+}
+
+/* Glowing Pulsing CTA Button with Shimmer Sweep */
+.btn-gold-pill {
+    position: relative;
+    overflow: hidden;
+    animation: pulseGoldGlow var(--motion-ambient) infinite;
+    transition: transform var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
+}
+
+.btn-gold-pill::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+        45deg,
+        transparent 35%,
+        rgba(255, 255, 255, 0.4) 50%,
+        transparent 65%
+    );
+    transform: rotate(35deg) translateX(-100%);
+    transition: transform var(--motion-slow) var(--ease-out);
+}
+
+.btn-gold-pill:hover::before {
+    transform: rotate(35deg) translateX(100%);
+}
+
+.btn-gold-pill:active {
+    transform: scale(0.96) !important;
+}
+
+/* 3D Card Hover Perspective (250ms with Ease-Card curve) */
+.category-card-figma {
+    perspective: 1000px;
+    transform-style: preserve-3d;
+    transition: transform var(--motion-base) var(--ease-card), box-shadow var(--motion-base) var(--ease-out);
+}
+
+.category-card-figma:hover {
+    transform: translateY(-6px) scale(1.015);
+    box-shadow: var(--shadow-card-hover);
+}
+
+.category-card-image-wrap {
+    transition: transform var(--motion-slow) var(--ease-out);
+}
+
+.category-card-figma:hover .category-card-image-wrap {
+    transform: scale(1.025);
+}
+
+/* Microinteraction on "+ Agregar" Button (Spring curve, 200ms-250ms) */
+.btn-add-pill {
+    transition: all var(--motion-fast) var(--ease-spring);
+}
+
+.btn-add-pill:active {
+    transform: scale(0.88);
+}
+
+.btn-add-pill.added {
+    transform: scale(1.04);
+    animation: subtleBounce var(--motion-slow) var(--ease-out);
+}
+
+/* Modal Pop Effect (300ms) */
+.figma-modal-backdrop.active .category-modal-card,
+.figma-modal-backdrop.active .frame10-modal-box,
+.figma-modal-backdrop.active .frame11-box {
+    animation: popBounceIn var(--motion-slow) var(--ease-out) forwards;
+}
+
+/* Checkmark Success Pop (300ms spring) */
+.check-gold-circle {
+    animation: checkmarkPop var(--motion-slow) var(--ease-spring) forwards;
+}
+
+/* Confetti Canvas */
+#confetti-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 99999;
+}
+
+/* Toast Luxury (250ms slide-in) */
+.toast-luxury {
+    position: fixed;
+    top: var(--space-8);
+    right: var(--space-8);
+    z-index: 10000;
+    background: var(--color-white);
+    border-left: 4px solid var(--color-gold-primary);
+    box-shadow: var(--shadow-modal);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4) var(--space-6);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    animation: toastSlideIn var(--motion-base) var(--ease-out) forwards;
+}
+
+/* --- 3. NEW MICROINTERACTIONS: SPINNER, SKELETON, TOOLTIPS, DROPDOWNS --- */
+
+/* Microinteraction 8: Button Loading Spinner State */
+.btn-spinner {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: var(--color-white);
+    border-radius: 50%;
+    animation: spin 0.65s linear infinite;
+    vertical-align: middle;
+}
+
+.btn-gold-pill.loading,
+.btn-primary-gold.loading {
+    pointer-events: none;
+    opacity: 0.9;
+    cursor: wait;
+}
+
+/* Microinteraction 8b: Skeleton Shimmer Loading Placeholder */
+.skeleton-box {
+    background: linear-gradient(90deg, var(--color-skeleton-base) 25%, var(--color-skeleton-light) 50%, var(--color-skeleton-base) 75%);
+    background-size: 200% 100%;
+    animation: skeletonWave 1.8s var(--ease-in-out) infinite;
+    border-radius: var(--radius-sm);
+}
+
+/* Microinteraction 9: Tooltips on Interactive Elements */
+.tooltip-wrap {
+    position: relative;
+    display: inline-flex;
+}
+
+.tooltip-bubble {
+    position: absolute;
+    bottom: calc(100% + 7px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    background: var(--color-bg-dark);
+    color: var(--color-white);
+    font-family: var(--font-body);
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    padding: 0.3rem 0.65rem;
+    border-radius: var(--radius-xs);
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
+    box-shadow: var(--shadow-tooltip);
+    z-index: 1000;
+}
+
+.tooltip-bubble::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 4px;
+    border-style: solid;
+    border-color: var(--color-bg-dark) transparent transparent transparent;
+}
+
+.tooltip-wrap:hover .tooltip-bubble,
+.tooltip-wrap:focus-within .tooltip-bubble {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* Microinteraction 10: Smooth Dropdowns (Filter & Mobile Menu) */
+.dropdown-menu-box {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    background: var(--color-white);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    padding: var(--space-2);
+    min-width: 180px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px) scale(0.97);
+    transition: all var(--motion-fast) var(--ease-out);
+    z-index: 500;
+}
+
+.dropdown-wrap {
+    position: relative;
+}
+
+.dropdown-wrap.open .dropdown-menu-box,
+.dropdown-wrap:hover .dropdown-menu-box {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+.dropdown-item-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.5rem 0.85rem;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-xs);
+    font-family: var(--font-body);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-dark);
+    cursor: pointer;
+    text-align: left;
+    transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+}
+
+.dropdown-item-btn:hover {
+    background-color: var(--color-bg-soft);
+    color: var(--color-gold-primary);
+}
+
+/* Mobile Nav Toggle & Dropdown Drawer */
+.mobile-nav-toggle {
+    display: none;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    flex-direction: column;
+    gap: 5px;
+    z-index: 1002;
+}
+
+.mobile-nav-toggle span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background-color: var(--color-text-dark);
+    border-radius: 2px;
+    transition: transform var(--motion-base) var(--ease-out), opacity var(--motion-base) var(--ease-out);
+}
+
+.mobile-nav-toggle.open span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+}
+
+.mobile-nav-toggle.open span:nth-child(2) {
+    opacity: 0;
+}
+
+.mobile-nav-toggle.open span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+}
+
+.mobile-nav-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--color-bg-cream);
+    border-bottom: 1px solid var(--color-border);
+    padding: var(--space-4) var(--space-6);
+    box-shadow: var(--shadow-card);
+    flex-direction: column;
+    gap: var(--space-3);
+    transform: translateY(-8px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform var(--motion-base) var(--ease-out), opacity var(--motion-base) var(--ease-out);
+    z-index: 999;
+}
+
+.mobile-nav-dropdown.open {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* --- 4. ACCESSIBILITY: PREFERS-REDUCED-MOTION --- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .btn-gold-pill,
+    .hero-title-script,
+    .sparkle-ambient,
+    .btn-spinner {
+        animation: none !important;
+    }
+}

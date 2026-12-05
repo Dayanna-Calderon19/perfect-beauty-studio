@@ -1,0 +1,400 @@
+/* ==========================================================================
+   ATOMIC DESIGN: MOLECULES (TOKENS-DRIVEN & COMPONENT INTEGRATION)
+   Zero hardcoded colors, normalized 200ms - 300ms transitions, smooth curves
+   ========================================================================== */
+
+/* --- 1. FIGMA 4 CATEGORY CARDS --- */
+.category-card-figma {
+    background-color: var(--color-white);
+    border-radius: var(--radius-card);
+    padding: var(--space-5);
+    box-shadow: var(--shadow-card);
+    border: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--motion-base) var(--ease-card), box-shadow var(--motion-base) var(--ease-out);
+}
+
+.category-card-figma:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-card-hover);
+}
+
+.category-card-image-wrap {
+    width: 100%;
+    height: 180px;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: var(--space-4);
+}
+
+.category-card-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--motion-slow) var(--ease-out);
+}
+
+.category-card-figma:hover .category-card-image {
+    transform: scale(1.04);
+}
+
+.category-card-title {
+    font-family: var(--font-heading);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-dark);
+    margin-bottom: var(--space-2);
+}
+
+.category-card-desc {
+    font-family: var(--font-body);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-body);
+    line-height: var(--leading-normal);
+    margin-bottom: var(--space-6);
+    flex-grow: 1;
+}
+
+.category-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* --- 2. MODAL SERVICE ROW ITEM (FRAMES 6, 7, 8, 9) --- */
+.modal-service-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+    gap: var(--space-4);
+}
+
+.modal-service-item:last-child {
+    border-bottom: none;
+}
+
+.modal-service-thumb-info {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.modal-service-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-md);
+    object-fit: cover;
+}
+
+.modal-service-name {
+    font-family: var(--font-heading);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-dark);
+    margin-bottom: 3px;
+}
+
+.modal-service-duration {
+    font-family: var(--font-body);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.modal-service-price-action {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+}
+
+.modal-service-price {
+    font-family: var(--font-body);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-gold-primary);
+}
+
+.btn-add-pill {
+    background-color: var(--color-gold-primary);
+    color: var(--color-white);
+    border: none;
+    border-radius: var(--radius-pill);
+    padding: 0.45rem 1.15rem;
+    font-family: var(--font-body);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    transition: all var(--motion-fast) var(--ease-spring);
+}
+
+.btn-add-pill:hover {
+    background-color: var(--color-gold-hover);
+}
+
+.btn-add-pill.added {
+    background-color: var(--color-bg-soft);
+    color: var(--color-gold-primary);
+    border: 1px solid var(--color-gold-primary);
+}
+
+/* Floating Drawer inside Category Modal (Frame 6-copia) */
+.modal-bottom-drawer {
+    background-color: var(--color-bg-dark);
+    border-radius: var(--radius-pill);
+    padding: 0.5rem 0.6rem 0.5rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: var(--space-5);
+    color: var(--color-white);
+    box-shadow: var(--shadow-drawer);
+}
+
+.modal-drawer-text {
+    font-family: var(--font-body);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+}
+
+.modal-drawer-btn {
+    background-color: var(--color-gold-primary);
+    color: var(--color-white);
+    border-radius: var(--radius-pill);
+    padding: 0.45rem 1.4rem;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    border: none;
+    cursor: pointer;
+    transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.modal-drawer-btn:hover {
+    background-color: var(--color-gold-hover);
+}
+
+/* --- 3. FIGMA TESTIMONIAL CARDS --- */
+.testimonial-card-figma {
+    background: var(--color-white);
+    border-radius: var(--radius-card);
+    padding: var(--space-8) var(--space-6);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.testimonial-stars {
+    color: var(--color-gold-script);
+    font-size: var(--font-size-lg);
+    letter-spacing: 2px;
+    margin-bottom: var(--space-4);
+}
+
+.testimonial-text {
+    font-family: var(--font-body);
+    font-size: var(--font-size-base);
+    color: var(--color-text-body);
+    line-height: var(--leading-relaxed);
+    margin-bottom: var(--space-6);
+}
+
+.testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.testimonial-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.testimonial-name {
+    font-family: var(--font-body);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-dark);
+}
+
+/* Carousel Dots */
+.carousel-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    margin-top: var(--space-8);
+}
+
+.carousel-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid var(--color-gold-primary);
+    background-color: transparent;
+    cursor: pointer;
+    transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.carousel-dot.active {
+    background-color: var(--color-gold-primary);
+}
+
+/* --- 4. OCHRE CTA BANNER --- */
+.cta-banner-figma {
+    background-color: var(--color-gold-banner);
+    border-radius: var(--radius-card);
+    padding: var(--space-12) var(--space-8);
+    text-align: center;
+    color: var(--color-white);
+    max-width: 1140px;
+    margin: var(--space-16) auto;
+}
+
+.cta-banner-title {
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: var(--space-3);
+}
+
+.cta-banner-desc {
+    font-family: var(--font-body);
+    font-size: var(--font-size-base);
+    color: rgba(255, 255, 255, 0.9);
+    max-width: 600px;
+    margin: 0 auto var(--space-6);
+}
+
+/* --- 5. SCHEDULE CARD (FRAME 10 BOTTOM) --- */
+.schedule-box-figma {
+    background-color: var(--color-bg-schedule);
+    border: 1px solid var(--color-border-schedule);
+    border-radius: var(--radius-card);
+    padding: var(--space-6);
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+}
+
+.schedule-box-img {
+    width: 160px;
+    height: 100px;
+    border-radius: var(--radius-md);
+    object-fit: cover;
+}
+
+.schedule-times-grid {
+    display: flex;
+    align-items: center;
+    gap: var(--space-10);
+    flex-wrap: wrap;
+}
+
+.schedule-time-item h5 {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: 3px;
+}
+
+.schedule-time-item p {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-dark);
+    font-weight: var(--font-weight-bold);
+}
+
+/* --- 6. TIME SLOTS GRID FOR BOOKING MODAL --- */
+.time-slots-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+}
+
+/* --- 7. ADMIN TABLE & ACTION BUTTONS --- */
+.admin-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-body);
+    font-size: var(--font-size-sm);
+}
+
+.admin-data-table th {
+    background-color: var(--color-bg-cream);
+    color: var(--color-text-dark);
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    font-size: var(--font-size-xs);
+    letter-spacing: var(--letter-spacing-wide);
+    padding: var(--space-4) var(--space-4);
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.admin-data-table td {
+    padding: var(--space-4) var(--space-4);
+    border-bottom: 1px solid var(--color-border-subtle);
+    color: var(--color-text-body);
+    vertical-align: middle;
+}
+
+.admin-data-table tr:hover td {
+    background-color: var(--color-bg-soft);
+}
+
+.btn-act {
+    padding: 0.35rem 0.65rem;
+    border-radius: var(--radius-sm);
+    border: none;
+    font-family: var(--font-body);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    transition: all var(--motion-fast) var(--ease-out);
+    margin-left: 2px;
+}
+
+.btn-act-confirm {
+    background-color: var(--color-status-success-bg);
+    color: var(--color-status-success);
+}
+.btn-act-confirm:hover {
+    background-color: var(--color-status-success);
+    color: var(--color-white);
+}
+
+.btn-act-reschedule {
+    background-color: var(--color-status-info-bg);
+    color: var(--color-status-info);
+}
+.btn-act-reschedule:hover {
+    background-color: var(--color-status-info);
+    color: var(--color-white);
+}
+
+.btn-act-cancel {
+    background-color: var(--color-status-danger-bg);
+    color: var(--color-status-danger);
+}
+.btn-act-cancel:hover {
+    background-color: var(--color-status-danger);
+    color: var(--color-white);
+}
+
+.btn-act-delete {
+    background-color: var(--color-bg-subtle);
+    color: var(--color-text-muted);
+}
+.btn-act-delete:hover {
+    background-color: var(--color-status-danger);
+    color: var(--color-white);
+}
