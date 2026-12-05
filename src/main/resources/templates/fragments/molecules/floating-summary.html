@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="floatingSummary" id="floatingBookingBar" class="floating-booking-bar">
+    <div class="floating-bar-info">
+        <span id="floatingCount" class="floating-bar-badge">1 servicio</span>
+        <span id="floatingPrice" class="floating-bar-price">S/ 45.00</span>
+    </div>
+    
+    <button type="button" id="btnOpenBookingFromFloating" class="btn btn-pill btn-primary-gold btn-ripple">
+        <span>Reservar cita</span>
+        <span class="arrow-icon">→</span>
+    </button>
+</div>
+
+</body>
+</html>

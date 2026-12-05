@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="bookingModal" id="bookingWizardModal" class="modal-backdrop-luxury">
+    <div class="booking-modal-box">
+        
+        <!-- Modal Header -->
+        <div class="modal-header-luxury">
+            <div>
+                <span class="eyebrow-gold mb-1">Tu belleza, nuestra prioridad</span>
+                <h3 class="font-heading text-xl text-dark m-0">
+                    Reservar tu Cita
+                </h3>
+            </div>
+            <button type="button" id="closeBookingWizardBtn" class="btn-icon-close" title="Cerrar ventana">
+                <th:block th:replace="~{fragments/atoms/icons :: close}"></th:block>
+            </button>
+        </div>
+
+        <div class="modal-body-luxury">
+            
+            <!-- Wizard Stepper Indicators -->
+            <div class="wizard-stepper">
+                <div class="wizard-step active" id="stepperIndicator1">
+                    <div class="step-circle">1</div>
+                    <span class="step-label">Servicios</span>
+                </div>
+                <div class="flex-grow-1" style="height: 2px; background: var(--color-border-subtle); margin: 0 10px;"></div>
+                <div class="wizard-step" id="stepperIndicator2">
+                    <div class="step-circle">2</div>
+                    <span class="step-label">Fecha y Hora</span>
+                </div>
+                <div class="flex-grow-1" style="height: 2px; background: var(--color-border-subtle); margin: 0 10px;"></div>
+                <div class="wizard-step" id="stepperIndicator3">
+                    <div class="step-circle">3</div>
+                    <span class="step-label">Tus Datos</span>
+                </div>
+            </div>
+
+            <form id="appointmentBookingForm">
+                
+                <!-- STEP 1: RESUMEN DE SERVICIOS -->
+                <div class="wizard-step-pane" id="wizardStepPane1">
+                    <h4 class="font-heading text-lg text-dark mb-3">
+                        Servicios seleccionados para tu sesión
+                    </h4>
+                    
+                    <div id="modalSelectedItemsList" class="modal-selected-items-list">
+                        <!-- Dynamic items will be rendered via JS -->
+                    </div>
+
+                    <div class="d-flex justify-end mt-6">
+                        <button type="button" id="btnStep1Next" class="btn btn-pill btn-primary-gold btn-ripple">
+                            <span>Continuar con fecha y hora</span>
+                            <span class="arrow-icon">→</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 2: SELECCIÓN DE FECHA Y HORARIO -->
+                <div class="wizard-step-pane d-none" id="wizardStepPane2">
+                    <div class="form-group-luxury">
+                        <label class="label-luxury" for="bookingDate">
+                            Selecciona la fecha <span class="required-star">*</span>
+                        </label>
+                        <div class="input-with-icon-wrap">
+                            <span class="input-icon-left">
+                                <th:block th:replace="~{fragments/atoms/icons :: calendar}"></th:block>
+                            </span>
+                            <input type="date" id="bookingDate" class="input-luxury" 
+                                   th:value="${todayDate}" required>
+                        </div>
+                        <div class="form-field-helper">Atendemos de Lunes a Domingo en Chiclayo.</div>
+                    </div>
+
+                    <div class="form-group-luxury">
+                        <label class="label-luxury">
+                            Horarios disponibles <span class="required-star">*</span>
+                        </label>
+                        <input type="hidden" id="bookingSelectedTime" value="10:00 a.m.">
+                        
+                        <!-- Time Slot Chips with Interactive Tooltips -->
+                        <div class="time-slots-grid">
+                            <div class="tooltip-wrap">
+                                <button type="button" class="time-chip" data-time="09:00 a.m.">09:00 a.m.</button>
+                                <span class="tooltip-bubble">Turno mañana</span>
+                            </div>
+                            <div class="tooltip-wrap">
+                                <button type="button" class="time-chip active" data-time="10:00 a.m.">10:00 a.m.</button>
+                                <span class="tooltip-bubble">Recomendado</span>
+                            </div>
+                            <div class="tooltip-wrap">
+                                <button type="button" class="time-chip" data-time="11:00 a.m.">11:00 a.m.</button>
+                                <span class="tooltip-bubble">Disponible</span>
+                            </div>
+                            <div class="tooltip-wrap">
+                                <button type="button" class="time-chip" data-time="12:00 p.m.">12:00 p.m.</button>
+                                <span class="tooltip-bubble">Mediodía</span>
+                            </div>
+                            <div class="tooltip-wrap">
+                                <button type="button" class="time-chip" data-time="02:00 p.m.">02:00 p.m.</button>
+                                <span class="tooltip-bubble">Turno tarde</span>
+                            </div>
+                            <div class="tooltip-wrap">
+                                <button type="button" class="time-chip" data-time="03:00 p.m.">03:00 p.m.</button>
+                                <span class="tooltip-bubble">Disponible</span>
+                            </div>
+                            <div class="tooltip-wrap">
+                                <button type="button" class="time-chip" data-time="04:00 p.m.">04:00 p.m.</button>
+                                <span class="tooltip-bubble">Alta demanda</span>
+                            </div>
+                            <div class="tooltip-wrap">
+                                <button type="button" class="time-chip" data-time="05:00 p.m.">05:00 p.m.</button>
+                                <span class="tooltip-bubble">Disponible</span>
+                            </div>
+                            <div class="tooltip-wrap">
+                                <button type="button" class="time-chip" data-time="06:00 p.m.">06:00 p.m.</button>
+                                <span class="tooltip-bubble">Último turno</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex-between mt-8">
+                        <button type="button" id="btnStep2Back" class="btn btn-pill btn-secondary-outline">
+                            ← Volver
+                        </button>
+                        <button type="button" id="btnStep2Next" class="btn btn-pill btn-primary-gold btn-ripple">
+                            <span>Siguiente: Tus datos</span>
+                            <span class="arrow-icon">→</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 3: DATOS DEL CLIENTE -->
+                <div class="wizard-step-pane d-none" id="wizardStepPane3">
+                    <div class="form-group-luxury">
+                        <label class="label-luxury" for="bookingClientName">
+                            Nombre completo <span class="required-star">*</span>
+                        </label>
+                        <input type="text" id="bookingClientName" class="input-luxury" 
+                               placeholder="Ej. Luciana Torres" required>
+                    </div>
+
+                    <div class="d-flex gap-4">
+                        <div class="form-group-luxury flex-grow-1">
+                            <label class="label-luxury" for="bookingClientPhone">
+                                Celular (WhatsApp) <span class="required-star">*</span>
+                            </label>
+                            <div class="input-with-icon-wrap">
+                                <span class="input-icon-left">
+                                    <th:block th:replace="~{fragments/atoms/icons :: phone}"></th:block>
+                                </span>
+                                <input type="tel" id="bookingClientPhone" class="input-luxury" 
+                                       placeholder="974 812 390" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group-luxury flex-grow-1">
+                            <label class="label-luxury" for="bookingClientEmail">
+                                Correo electrónico
+                            </label>
+                            <input type="email" id="bookingClientEmail" class="input-luxury" 
+                                   placeholder="luciana@correo.com">
+                        </div>
+                    </div>
+
+                    <div class="form-group-luxury">
+                        <label class="label-luxury" for="bookingNotes">
+                            Comentarios o preferencias especiales
+                        </label>
+                        <textarea id="bookingNotes" class="textarea-luxury" rows="2" 
+                                  placeholder="Ej: Tengo piel sensible, prefiero estilista Lucía..."></textarea>
+                    </div>
+
+                    <div class="flex-between mt-8">
+                        <button type="button" id="btnStep3Back" class="btn btn-pill btn-secondary-outline">
+                            ← Volver
+                        </button>
+                        <!-- Submit button with loading spinner state -->
+                        <button type="submit" id="btnSubmitAppointment" class="btn btn-pill-lg btn-primary-gold btn-ripple">
+                            <span id="bookingBtnSpinner" class="btn-spinner d-none"></span>
+                            <span id="bookingBtnText">Confirmar mi cita</span>
+                            <span class="arrow-icon">→</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 4: CELEBRACIÓN Y CONFIRMACIÓN AUTOMÁTICA (Frame 11) -->
+                <div class="wizard-step-pane d-none" id="wizardStepPane4">
+                    <div class="confirmation-success-wrap">
+                        <div class="success-check-icon">
+                            <th:block th:replace="~{fragments/atoms/icons :: check}"></th:block>
+                        </div>
+
+                        <h3 class="font-heading text-2xl text-dark mb-1">
+                            ¡Tu cita está completada!
+                        </h3>
+                        <p class="font-script text-2xl text-gold mb-3">
+                            Gracias por confiar en Perfect Beauty Studio
+                        </p>
+                        <p class="text-base text-body mx-auto mb-6" style="max-width: 480px;">
+                            Esperamos que disfrutes tu experiencia de belleza y cuidado personal en Chiclayo.
+                        </p>
+
+                        <!-- Digital Voucher Card -->
+                        <div class="voucher-card">
+                            <div class="flex-between pb-2 mb-3" style="border-bottom: 1px dashed var(--color-border-subtle);">
+                                <div>
+                                    <span class="text-xs uppercase text-muted">CÓDIGO DE RESERVA</span>
+                                    <h4 id="voucherCode" class="font-heading text-lg text-gold m-0">PBS-2026-001</h4>
+                                </div>
+                                <span class="badge badge-confirmed">Confirmada</span>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: var(--font-size-sm); color: var(--color-text-body);">
+                                <div>
+                                    <strong class="d-block text-dark">Cliente:</strong>
+                                    <span id="voucherClient">Luciana Torres</span>
+                                </div>
+                                <div>
+                                    <strong class="d-block text-dark">Total a pagar:</strong>
+                                    <span id="voucherTotal" class="text-gold font-bold">S/ 105.00</span>
+                                </div>
+                                <div style="grid-column: span 2;">
+                                    <strong class="d-block text-dark">Servicio(s):</strong>
+                                    <span id="voucherServices">Corte de cabello, Peinado para evento</span>
+                                </div>
+                                <div style="grid-column: span 2;">
+                                    <strong class="d-block text-dark">Fecha y Horario:</strong>
+                                    <span id="voucherDateTime">27/10/2026 a las 10:00 a.m.</span>
+                                </div>
+                                <div style="grid-column: span 2;" class="text-xs text-muted">
+                                    <th:block th:replace="~{fragments/atoms/icons :: map-pin}"></th:block>
+                                    <span>Av. Luis Gonzales Nro. 106, Cercado de Chiclayo</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-center gap-4 flex-wrap mt-6">
+                            <a id="btnVoucherWhatsapp" href="#" target="_blank" class="btn btn-pill btn-primary-gold btn-ripple">
+                                <span>Enviar a WhatsApp</span>
+                            </a>
+                            <button type="button" class="btn btn-pill btn-secondary-outline" onclick="closeBookingModal()">
+                                Volver al inicio
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Quick View for Service Details -->
+<div id="serviceDetailsModal" class="modal-backdrop-luxury">
+    <div class="booking-modal-box" style="max-width: 500px;">
+        <div class="modal-header-luxury">
+            <h3 id="modalDetailTitle" class="font-heading text-xl text-dark m-0">
+                Detalles del Servicio
+            </h3>
+            <button type="button" id="closeDetailsModalBtn" class="btn-icon-close">
+                <th:block th:replace="~{fragments/atoms/icons :: close}"></th:block>
+            </button>
+        </div>
+        <div class="modal-body-luxury p-6">
+            <div class="rounded-md overflow-hidden mb-4" style="height: 220px;">
+                <img id="modalDetailImg" src="" alt="Servicio" class="w-100 h-100" style="object-fit: cover;">
+            </div>
+            <p id="modalDetailDesc" class="text-base text-body mb-5">
+                Descripción...
+            </p>
+            <div class="flex-between mb-6">
+                <span id="modalDetailPrice" class="service-price-pill text-md">S/ 0.00</span>
+                <span id="modalDetailDuration" class="text-sm text-muted">0 min</span>
+            </div>
+            <button type="button" id="modalDetailAddBtn" class="btn btn-pill btn-primary-gold btn-ripple w-100">
+                + Agregar a mi cita
+            </button>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

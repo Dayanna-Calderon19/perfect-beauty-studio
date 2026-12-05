@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfect Beauty Studio · Realza tu Belleza en Chiclayo</title>
+
+    <!-- Google Fonts: Playfair Display, Montserrat & Great Vibes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+
+    <!-- Design System CSS (Figma Exact Replica) -->
+    <link rel="stylesheet" th:href="@{/css/design-tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/atomic-atoms.css}">
+    <link rel="stylesheet" th:href="@{/css/atomic-molecules.css}">
+    <link rel="stylesheet" th:href="@{/css/atomic-organisms.css}">
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-body);
+            background-color: var(--color-bg-cream);
+            color: var(--color-text-dark);
+            line-height: var(--leading-normal);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Ambient floating sparkles in Hero */
+        .sparkle-ambient {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--color-gold-sparkle);
+            box-shadow: 0 0 10px var(--color-gold-sparkle);
+            opacity: 0.8;
+            pointer-events: none;
+            animation: floatSoft var(--motion-float) infinite ease-in-out;
+        }
+
+        /* Reveal on scroll */
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity var(--motion-slow) var(--ease-out), transform var(--motion-slow) var(--ease-out);
+        }
+        .reveal-on-scroll.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .btn-admin-nav {
+            padding: var(--space-2) var(--space-4);
+            border-radius: var(--radius-pill);
+            text-decoration: none;
+            font-size: var(--font-size-sm);
+        }
+
+        .contact-section-wrap {
+            padding: var(--space-16) var(--space-6) var(--space-20);
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .contact-grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1.35fr;
+            gap: var(--space-8);
+            margin-bottom: var(--space-10);
+        }
+
+        .banner-confidence-grid {
+            background: var(--color-white);
+            border-radius: var(--radius-card);
+            overflow: hidden;
+            border: 1px solid var(--color-border);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+        }
+
+        .banner-confidence-left {
+            padding: var(--space-10);
+            background: linear-gradient(135deg, var(--color-bg-soft), var(--color-gold-badge));
+        }
+
+        .banner-confidence-map {
+            height: 160px;
+            background: var(--color-bg-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .banner-confidence-map-pin {
+            position: absolute;
+            background: var(--color-white);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-pill);
+            box-shadow: var(--shadow-card);
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-bold);
+            color: var(--color-text-dark);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+
+        /* Carrito de servicios en el formulario (Tokens Reutilizables) */
+        .f10-cart { border: 1px solid var(--color-border); border-radius: var(--radius-input); margin-bottom: var(--space-2); overflow: hidden; background-color: var(--color-white); }
+        .f10-cart-empty { padding: var(--space-3); font-size: var(--font-size-sm); color: var(--color-text-muted); text-align: center; }
+        .f10-cart-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); padding: 0.65rem var(--space-3); border-bottom: 1px solid var(--color-border-subtle); font-size: var(--font-size-sm); }
+        .f10-cart-meta { margin-left: var(--space-2); font-size: var(--font-size-xs); color: var(--color-text-muted); }
+        .f10-cart-right { display: flex; align-items: center; gap: var(--space-2); }
+        .f10-cart-price { font-weight: var(--font-weight-semibold); color: var(--color-gold-primary); }
+        .f10-cart-remove { width: 26px; height: 26px; border-radius: var(--radius-pill); border: none; background-color: var(--color-status-danger-bg); color: var(--color-status-danger); cursor: pointer; line-height: 1; transition: all var(--motion-fast) var(--ease-out); }
+        .f10-cart-remove:hover { background-color: var(--color-status-danger); color: var(--color-white); }
+        .f10-cart-total { display: flex; justify-content: space-between; padding: 0.65rem var(--space-3); font-size: var(--font-size-sm); background-color: var(--color-bg-soft); }
+        .time-slots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--space-2); }
+        .time-chip.disabled, .time-chip:disabled { opacity: 0.45; cursor: not-allowed; text-decoration: line-through; background-color: var(--color-bg-subtle); border-color: var(--color-border); }
+
+        @media (max-width: 768px) {
+            .contact-grid-2col,
+            .banner-confidence-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ================= NAVBAR FIGMA ================= -->
+    <header class="navbar-figma">
+        <div class="nav-container-figma">
+            <a th:href="@{/}" class="brand-figma">
+                <span class="brand-figma-title">Perfect Beauty</span>
+                <span class="brand-figma-sub">STUDIO · CHICLAYO</span>
+            </a>
+
+            <!-- Desktop Nav -->
+            <nav>
+                <ul class="nav-menu-figma">
+                    <li><a href="#inicio" class="nav-link-figma">Inicio</a></li>
+                    <li><a href="#servicios" class="nav-link-figma">Servicios</a></li>
+                    <li><a href="#nosotros" class="nav-link-figma">Nosotros</a></li>
+                    <li><a href="#contacto" class="nav-link-figma">Contacto</a></li>
+                    <li><a th:href="@{/design-system}" class="nav-link-figma text-gold">Design System</a></li>
+                </ul>
+            </nav>
+
+            <div class="d-flex items-center gap-3">
+                <a th:href="@{/admin}" class="btn-act btn-act-reschedule btn-admin-nav" title="Acceso al Panel de Administración">
+                    ⚙️ Admin
+                </a>
+                <button type="button" class="btn-gold-pill" onclick="openFrame10()">
+                    Reservar Cita
+                </button>
+                <!-- Mobile Hamburger Button -->
+                <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Abrir menú" onclick="toggleMobileNav()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Dropdown -->
+        <div class="mobile-nav-dropdown" id="mobileNavDropdown">
+            <a href="#inicio" class="nav-link-figma" onclick="closeMobileNav()">Inicio</a>
+            <a href="#servicios" class="nav-link-figma" onclick="closeMobileNav()">Servicios</a>
+            <a href="#nosotros" class="nav-link-figma" onclick="closeMobileNav()">Nosotros</a>
+            <a href="#contacto" class="nav-link-figma" onclick="closeMobileNav()">Contacto</a>
+            <a th:href="@{/design-system}" class="nav-link-figma text-gold font-bold" onclick="closeMobileNav()">Design System</a>
+            <a th:href="@{/admin}" class="btn-act btn-act-reschedule text-center" onclick="closeMobileNav()">⚙️ Panel Admin</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- ================= HERO SECTION FIGMA ================= -->
+        <section id="inicio" class="hero-figma">
+            <div class="hero-figma-overlay"></div>
+
+            <!-- Ambient Gold Sparkles -->
+            <div class="sparkle-ambient" style="top: 25%; left: 18%; animation-delay: 0s;"></div>
+            <div class="sparkle-ambient" style="top: 40%; right: 22%; animation-delay: 1.5s; width: 6px; height: 6px;"></div>
+            <div class="sparkle-ambient" style="bottom: 30%; left: 35%; animation-delay: 2.8s;"></div>
+
+            <div class="hero-figma-content">
+                <span class="hero-location-text">CHICLAYO, PERÚ</span>
+                <h1 class="hero-title-main">Realza tu Belleza</h1>
+                <span class="hero-title-script">Celebra tu esencia.</span>
+                <p class="hero-description">
+                    Una experiencia única de belleza, bienestar y cuidado personal creada especialmente para ti.
+                </p>
+                <div class="hero-actions-figma">
+                    <button type="button" class="btn-gold-pill" onclick="openFrame10()">
+                        Reservar Cita
+                    </button>
+                    <a href="#servicios" class="btn-link-explore">
+                        Explorar servicios <span class="text-lg">→</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= NUESTROS SERVICIOS (FIGMA FRAME 5) ================= -->
+        <section id="servicios" class="services-section-figma reveal-on-scroll">
+            <span class="section-eyebrow">NUESTROS SERVICIOS</span>
+            <h2 class="section-heading">Belleza en cada detalle</h2>
+
+            <div class="categories-grid-figma">
+                <!-- 1. Corte & Peinado -->
+                <div class="category-card-figma js-tilt-card">
+                    <div class="category-card-image-wrap">
+                       <img src="/img/corte.jpg" alt="Corte y Peinado"class="category-card-image">
+                    </div>
+                    <h3 class="category-card-title">Corte & Peinado</h3>
+                    <p class="category-card-desc">Cortes modernos y peinados personalizados para cada ocasión.</p>
+                    <div class="category-card-footer">
+                        <span class="badge-price-desde">Desde S/ 60</span>
+                        <a href="javascript:void(0)" class="link-ver-detalles" onclick="openCategoryModal('corteModal')">
+                            Ver detalles <span>→</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 2. Maquillaje -->
+                <div class="category-card-figma js-tilt-card">
+                    <div class="category-card-image-wrap">
+                        <img src="/img/maquillaje.jpg" alt="Maquillaje" class="category-card-image">
+                    </div>
+                    <h3 class="category-card-title">Maquillaje</h3>
+                    <p class="category-card-desc">Luces radiante en tus momentos más importantes.</p>
+                    <div class="category-card-footer">
+                        <span class="badge-price-desde">Desde S/ 80</span>
+                        <a href="javascript:void(0)" class="link-ver-detalles" onclick="openCategoryModal('maquillajeModal')">
+                            Ver detalles <span>→</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 3. Coloración -->
+                <div class="category-card-figma js-tilt-card">
+                    <div class="category-card-image-wrap">
+                        <img src="/img/coloracion.jpg" alt="Coloración" class="category-card-image">
+                    </div>
+                    <h3 class="category-card-title">Coloración</h3>
+                    <p class="category-card-desc">Dale vida a tu cabello con técnicas avanzadas y tonos que realzan tu belleza.</p>
+                    <div class="category-card-footer">
+                        <span class="badge-price-desde">Desde S/ 70</span>
+                        <a href="javascript:void(0)" class="link-ver-detalles" onclick="openCategoryModal('coloracionModal')">
+                            Ver detalles <span>→</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 4. Spa & tratamientos -->
+                <div class="category-card-figma js-tilt-card">
+                    <div class="category-card-image-wrap">
+                        <img src="/img/spa.jpg" alt="Spa & Tratamientos" class="category-card-image">
+                    </div>
+                    <h3 class="category-card-title">Spa & tratamientos</h3>
+                    <p class="category-card-desc">Relájate y renueva tu piel con tratamientos faciales y corporales.</p>
+                    <div class="category-card-footer">
+                        <span class="badge-price-desde">Desde S/ 80</span>
+                        <a href="javascript:void(0)" class="link-ver-detalles" onclick="openCategoryModal('spaModal')">
+                            Ver detalles <span>→</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        
+<!-- ================= NOSOTROS SECTION FIGMA ================= -->
+<section id="nosotros" class="nosotros-section-figma reveal-on-scroll">
+
+    <h2 class="section-heading text-center mb-8">Nosotros</h2>
+
+    <div class="nosotros-grid-figma">
+
+        <!-- IMAGEN -->
+        <div class="nosotros-img-frame js-tilt-card">
+            <img src="/img/nosotras.jpg"
+                 alt="Equipo de Perfect Beauty Studio"
+                 class="category-card-image">
+        </div>
+
+        <!-- CONTENIDO -->
+        <div>
+            <span class="section-eyebrow">NUESTRA HISTORIA</span>
+
+            <h3 class="font-heading text-xl text-dark mb-4">
+                Más de 10 años creando belleza en Chiclayo
+            </h3>
+
+            <p class="text-sm text-body mb-3">
+                Perfect Beauty Studio nació en el corazón de Chiclayo con una visión clara: ofrecer servicios de belleza de nivel premium de forma cercana y accesible.
+            </p>
+
+            <p class="text-sm text-body mb-4">
+                Nuestro equipo de profesionales certificados se capacita constantemente en las últimas tendencias internacionales, usando productos de primera calidad para garantizar resultados que te sorprenderán.
+            </p>
+
+            <!-- MÉTRICAS -->
+            <div class="metrics-2x2-figma">
+
+                <div class="metric-box-figma">
+                    <div class="metric-val-figma js-counter" data-target="10" data-suffix="+">10+</div>
+                    <div class="metric-lbl-figma">Años de experiencia</div>
+                </div>
+
+                <div class="metric-box-figma">
+                    <div class="metric-val-figma js-counter" data-target="5000" data-suffix="+">5,000+</div>
+                    <div class="metric-lbl-figma">Clientas satisfechas</div>
+                </div>
+
+                <div class="metric-box-figma">
+                    <div class="metric-val-figma js-counter" data-target="6" data-suffix="">6</div>
+                    <div class="metric-lbl-figma">Especialidades</div>
+                </div>
+
+                <div class="metric-box-figma">
+                    <div class="metric-val-figma js-counter" data-target="98" data-suffix="%">98%</div>
+                    <div class="metric-lbl-figma">Recomendarían el servicio</div>
+                </div>
+
+            </div>
+
+            <button type="button" class="btn-gold-pill" onclick="openFrame10()">
+                Agenda tu cita
+            </button>
+
+        </div>
+
+    </div>
+</section>
+
+        <!-- ================= HISTORIAS DE BELLEZA REAL FIGMA ================= -->
+        <section class="testimonials-section-figma reveal-on-scroll">
+            <span class="section-eyebrow">LO QUE DICEN NUESTRAS CLIENTAS</span>
+            <h2 class="section-heading">Historias de belleza real</h2>
+            <p class="text-sm text-muted">Cada visita es una experiencia.</p>
+
+            <div class="testimonials-grid-figma">
+                <!-- 1. María López -->
+                <div class="testimonial-card-figma js-tilt-card">
+                    <div>
+                        <div class="testimonial-stars">★★★★★</div>
+                        <p class="testimonial-text">
+                            "Me encantó la atención y el resultado. Todo el equipo fue muy amable y profesional."
+                        </p>
+                    </div>
+                    <div class="testimonial-author">
+                        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80" alt="María López" class="testimonial-avatar">
+                        <span class="testimonial-name">María López</span>
+                    </div>
+                </div>
+
+                <!-- 2. Andrea Torres -->
+                <div class="testimonial-card-figma js-tilt-card">
+                    <div>
+                        <div class="testimonial-stars">★★★★★</div>
+                        <p class="testimonial-text">
+                            "Mi maquillaje quedó hermoso y la atención fue excelente. Definitivamente volveré."
+                        </p>
+                    </div>
+                    <div class="testimonial-author">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" alt="Andrea Torres" class="testimonial-avatar">
+                        <span class="testimonial-name">Andrea Torres</span>
+                    </div>
+                </div>
+
+                <!-- 3. Lucía Mendoza -->
+                <div class="testimonial-card-figma js-tilt-card">
+                    <div>
+                        <div class="testimonial-stars">★★★★★</div>
+                        <p class="testimonial-text">
+                            "Un lugar muy bonito, elegante y acogedor. Me encantó mi experiencia desde que llegué."
+                        </p>
+                    </div>
+                    <div class="testimonial-author">
+                        <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=120&q=80" alt="Lucía Mendoza" class="testimonial-avatar">
+                        <span class="testimonial-name">Lucía Mendoza</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dots -->
+            <div class="carousel-dots">
+                <span class="carousel-dot active"></span>
+                <span class="carousel-dot"></span>
+                <span class="carousel-dot"></span>
+            </div>
+        </section>
+
+        <!-- ================= BANNER OCRE CALL TO ACTION FIGMA ================= -->
+        <section class="cta-banner-figma reveal-on-scroll">
+            <h2 class="cta-banner-title">¿Lista para realzar tu belleza?</h2>
+            <p class="cta-banner-desc">
+                Déjate consentir por nuestros especialistas y disfruta una experiencia pensada para ti.
+            </p>
+            <button type="button" class="btn-white-pill" onclick="openFrame10()">
+                Reservar mi cita
+            </button>
+        </section>
+
+        <!-- ================= CONTÁCTANOS (FIGMA FRAME 16) ================= -->
+        <section id="contacto" class="reveal-on-scroll contact-section-wrap">
+            <div class="text-center mb-6">
+                <span class="section-eyebrow">ESTAMOS PARA TI</span>
+                <h2 class="section-heading">CONTÁCTANOS</h2>
+                <p class="text-base text-body mx-auto">
+                    Nos encantaría saber de ti. Contáctanos, llámanos o visítanos, ¡será un gusto atenderte!
+                </p>
+            </div>
+
+            <div class="contact-grid-2col">
+                <!-- Left Info Card -->
+                <div class="category-card-figma js-tilt-card p-6">
+                    <div class="mb-4">
+                        <strong class="text-sm text-dark d-block">📍 Dirección</strong>
+                        <span class="text-sm text-body">Av. Luis Gonzales 106, Cercado de Chiclayo</span>
+                    </div>
+                    <div class="mb-4">
+                        <strong class="text-sm text-dark d-block">💬 WhatsApp</strong>
+                        <span class="text-sm text-body">+51 901769355</span>
+                    </div>
+                    <div class="mb-4">
+                        <strong class="text-sm text-dark d-block">📷 Instagram</strong>
+                        <span class="text-sm text-body">@perfectbeautystudio.chiclayo</span>
+                    </div>
+                    <div class="mb-4">
+                        <strong class="text-sm text-dark d-block">📘 Facebook</strong>
+                        <span class="text-sm text-body">Perfect Beauty Studio Chiclayo</span>
+                    </div>
+                   <div class="rounded-md overflow-hidden w-100" style="height: 180px;">
+    <img 
+        src="/img/salon1.jpg" 
+        alt="Salón de belleza Perfect Beauty Studio"
+        class="w-100 h-100"
+        style="object-fit: cover; object-position: center; display: block;"
+    >
+</div>
+                </div>
+
+                <!-- Right Form Card -->
+                <div class="category-card-figma p-6">
+                    <h3 class="font-heading text-xl mb-4">Envíanos un mensaje</h3>
+                    <form onsubmit="handleContactMessageSubmit(event)">
+                        <div class="mb-3">
+                            <label class="label-figma">Nombre completo <span class="req">*</span></label>
+                            <input type="text" class="input-figma" placeholder="Ingresa tu nombre" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="label-figma">Correo electrónico <span class="req">*</span></label>
+                            <input type="email" class="input-figma" placeholder="correo@ejemplo.com" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="label-figma">Asunto <span class="req">*</span></label>
+                            <input type="text" class="input-figma" placeholder="Motivo de tu consulta" required>
+                        </div>
+                        <div class="mb-5">
+                            <label class="label-figma">Mensaje <span class="req">*</span></label>
+                            <textarea class="input-figma" rows="3" placeholder="Escribe tu mensaje aquí..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn-gold-pill w-100">
+                            Enviar Mensaje →
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Bottom Map & Confidence Banner -->
+            <div class="banner-confidence-grid">
+                <div class="banner-confidence-left">
+                    <h3 class="font-heading text-xl text-gold font-italic">
+                        Belleza, bienestar y confianza
+                    </h3>
+                    <p class="text-sm text-body mt-2">
+                        Visítanos en nuestra sede exclusiva en el corazón de Chiclayo.
+                    </p>
+                </div>
+                <div class="banner-confidence-map">
+                    <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=600&q=80" alt="Mapa Chiclayo" class="w-100 h-100" style="object-fit: cover; opacity: 0.7;">
+                    <div class="banner-confidence-map-pin">
+                        📍 Perfect Beauty Studio Chiclayo
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= FOOTER FIGMA ================= -->
+    <footer class="footer-figma">
+        <div class="footer-container-figma">
+            <!-- Brand -->
+            <div>
+                <h4 class="font-heading text-xl text-white mb-1">
+                    Perfect Beauty Studio
+                </h4>
+                <p class="font-heading font-italic text-gold-accent text-md mb-3">
+                    Realza tu belleza, celebra tu esencia.
+                </p>
+                <span class="text-xs text-muted">RUC: 20615815692 · Chiclayo</span>
+            </div>
+
+            <!-- Menú -->
+            <div>
+                <h5 class="footer-col-title">MENÚ</h5>
+                <ul class="footer-nav-list">
+                    <li><a href="#inicio">Inicio</a></li>
+                    <li><a href="#servicios">Servicios</a></li>
+                    <li><a href="#nosotros">Nosotros</a></li>
+                    <li><a href="#contacto">Contacto</a></li>
+                    <li><a th:href="@{/design-system}">Design System</a></li>
+                </ul>
+            </div>
+
+            <!-- Contáctanos -->
+            <div>
+                <h5 class="footer-col-title">CONTÁCTANOS</h5>
+                <div class="footer-contact-item">
+                    <span>📍</span> <span>Chiclayo, Lambayeque</span>
+                </div>
+                <div class="footer-contact-item">
+                    <span>📞</span> <span>+51 901769355</span>
+                </div>
+                <div class="footer-contact-item">
+                    <span>✉️</span> <span>contacto@perfectbeauty.com</span>
+                </div>
+            </div>
+
+            <!-- Síguenos -->
+            <div>
+                <h5 class="footer-col-title">SÍGUENOS</h5>
+                <div class="footer-social-icons">
+                    <a href="https://instagram.com" target="_blank" class="text-white text-decoration-none" aria-label="Instagram">📷</a>
+                    <a href="https://facebook.com" target="_blank" class="text-white text-decoration-none" aria-label="Facebook">📘</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-copy-text">
+            © 2026 Perfect Beauty · Todos los derechos reservados.
+        </div>
+    </footer>
+
+   
+<!-- ================= MODALS FIGMA (FRAMES 6, 7, 8, 9) ================= -->
+
+<!-- Modal 1: Corte & Peinado (Frame 6) -->
+<div id="corteModal" class="figma-modal-backdrop">
+
+    <div class="category-modal-card">
+
+        <!-- ENCABEZADO -->
+        <div class="category-modal-header">
+            <h3>Corte & Peinado</h3>
+
+            <button type="button"
+                    class="btn-close-modal"
+                    onclick="closeModals()">
+                ✕
+            </button>
+        </div>
+
+        <!-- SERVICIO 1: CORTE DE CABELLO -->
+        <div class="modal-service-item">
+
+            <div class="modal-service-thumb-info">
+                <img th:src="@{/img/corte1.jpg}"
+                     alt="Corte de cabello"
+                     class="modal-service-thumb">
+
+                <div class="modal-service-details">
+                    <div class="modal-service-name">
+                        Corte de cabello
+                    </div>
+
+                    <div class="modal-service-duration">
+                        ⏱ 45 min
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-service-price-action">
+                <span class="modal-service-price">S/ 45</span>
+
+                <button type="button"
+                        class="btn-add-pill"
+                        data-sid="1"
+                        onclick="toggleAddService(this, 1, 'Corte de cabello', 45, 45, 'corteModal')">
+                    + Agregar
+                </button>
+            </div>
+
+        </div>
+
+        <!-- SERVICIO 2: LAVADO Y SECADO -->
+        <div class="modal-service-item">
+
+            <div class="modal-service-thumb-info">
+                <img th:src="@{/img/lavado1.jpg}"
+                     alt="Lavado y secado"
+                     class="modal-service-thumb">
+
+                <div class="modal-service-details">
+                    <div class="modal-service-name">
+                        Lavado y secado
+                    </div>
+
+                    <div class="modal-service-duration">
+                        ⏱ 30 min
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-service-price-action">
+                <span class="modal-service-price">S/ 25</span>
+
+                <button type="button"
+                        class="btn-add-pill"
+                        data-sid="2"
+                        onclick="toggleAddService(this, 2, 'Lavado y secado', 25, 30, 'corteModal')">
+                    + Agregar
+                </button>
+            </div>
+
+        </div>
+
+        <!-- SERVICIO 3: PEINADO PARA EVENTO -->
+        <div class="modal-service-item">
+
+            <div class="modal-service-thumb-info">
+                <img th:src="@{/img/peinado1.jpg}"
+                     alt="Peinado para evento"
+                     class="modal-service-thumb">
+
+                <div class="modal-service-details">
+                    <div class="modal-service-name">
+                        Peinado para evento
+                    </div>
+
+                    <div class="modal-service-duration">
+                        ⏱ 1 h
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-service-price-action">
+                <span class="modal-service-price">S/ 60</span>
+
+                <button type="button"
+                        class="btn-add-pill"
+                        data-sid="3"
+                        onclick="toggleAddService(this, 3, 'Peinado para evento', 60, 60, 'corteModal')">
+                    + Agregar
+                </button>
+            </div>
+
+        </div>
+
+        <!-- RESUMEN INFERIOR / DRAWER -->
+        <div id="corteModalDrawer"
+             class="modal-bottom-drawer d-none">
+
+            <span class="modal-drawer-text"
+                  id="corteModalDrawerText">
+                1 servicio · S/ 45
+            </span>
+
+            <button type="button"
+                    class="modal-drawer-btn"
+                    onclick="openFrame10FromCategory()">
+                Reservar
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
+
+    <!-- Modal 2: Maquillaje (Frame 7) -->
+    <div id="maquillajeModal" class="figma-modal-backdrop">
+        <div class="category-modal-card">
+            <div class="category-modal-header">
+                <h3>Maquillaje</h3>
+                <button type="button" class="btn-close-modal" onclick="closeModals()">✕</button>
+            </div>
+            <div class="modal-service-item">
+                <div class="modal-service-thumb-info">
+                    <img th:src="@{/img/maquillaje1.jpg}" alt="Maquillaje social" class="modal-service-thumb">
+                    <div>
+                        <div class="modal-service-name">Maquillaje social</div>
+                        <div class="modal-service-duration">⏱ 1 h</div>
+                    </div>
+                </div>
+                <div class="modal-service-price-action">
+                    <span class="modal-service-price">S/ 80</span>
+                    <button type="button" class="btn-add-pill" data-sid="4" onclick="toggleAddService(this, 4, 'Maquillaje social', 80, 60, 'maquillajeModal')">+ Agregar</button>
+                </div>
+            </div>
+            <div class="modal-service-item">
+                <div class="modal-service-thumb-info">
+                    <img th:src="@{/img/maquillaje2.jpg}" alt="Novia" class="modal-service-thumb">
+                    <div>
+                        <div class="modal-service-name">Maquillaje de novia</div>
+                        <div class="modal-service-duration">⏱ 2 h</div>
+                    </div>
+                </div>
+                <div class="modal-service-price-action">
+                    <span class="modal-service-price">S/ 200</span>
+                    <button type="button" class="btn-add-pill" data-sid="5" onclick="toggleAddService(this, 5, 'Maquillaje de novia', 200, 120, 'maquillajeModal')">+ Agregar</button>
+                </div>
+            </div>
+            <div class="modal-service-item">
+                <div class="modal-service-thumb-info">
+                    <img th:src="@{/img/cejas1.jpg}" alt="Cejas" class="modal-service-thumb">
+                    <div>
+                        <div class="modal-service-name">Diseño de cejas</div>
+                        <div class="modal-service-duration">⏱ 20 min</div>
+                    </div>
+                </div>
+                <div class="modal-service-price-action">
+                    <span class="modal-service-price">S/ 20</span>
+                    <button type="button" class="btn-add-pill" data-sid="6" onclick="toggleAddService(this, 6, 'Diseño de cejas', 20, 20, 'maquillajeModal')">+ Agregar</button>
+                </div>
+            </div>
+            <div id="maquillajeModalDrawer" class="modal-bottom-drawer d-none">
+                <span class="modal-drawer-text" id="maquillajeModalDrawerText">1 servicio · S/ 80</span>
+                <button type="button" class="modal-drawer-btn" onclick="openFrame10FromCategory()">Reservar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Coloración (Frame 8) -->
+    <div id="coloracionModal" class="figma-modal-backdrop">
+        <div class="category-modal-card">
+            <div class="category-modal-header">
+                <h3>Coloración</h3>
+                <button type="button" class="btn-close-modal" onclick="closeModals()">✕</button>
+            </div>
+            <div class="modal-service-item">
+                <div class="modal-service-thumb-info">
+                    <img th:src="@{/img/coloracion1.jpg}" alt="Tinte" class="modal-service-thumb">
+                    <div>
+                        <div class="modal-service-name">Tinte completo</div>
+                        <div class="modal-service-duration">⏱ 2 h</div>
+                    </div>
+                </div>
+                <div class="modal-service-price-action">
+                    <span class="modal-service-price">S/ 120</span>
+                    <button type="button" class="btn-add-pill" data-sid="7" onclick="toggleAddService(this, 7, 'Tinte completo', 120, 120, 'coloracionModal')">+ Agregar</button>
+                </div>
+            </div>
+            <div class="modal-service-item">
+                <div class="modal-service-thumb-info">
+                    <img th:src="@{/img/raiz1.jpg}" alt="Retoque de raíz" class="modal-service-thumb">
+                    <div>
+                        <div class="modal-service-name">Retoque de raíz</div>
+                        <div class="modal-service-duration">⏱ 1 h 30 min</div>
+                    </div>
+                </div>
+                <div class="modal-service-price-action">
+                    <span class="modal-service-price">S/ 90</span>
+                    <button type="button" class="btn-add-pill" data-sid="8" onclick="toggleAddService(this, 8, 'Retoque de raíz', 90, 90, 'coloracionModal')">+ Agregar</button>
+                </div>
+            </div>
+            <div class="modal-service-item">
+                <div class="modal-service-thumb-info">
+                    <img th:src="@{/img/balayage1.jpg}" alt="Balayage" class="modal-service-thumb">
+                        <div class="modal-service-name">Balayage</div>
+                        <div class="modal-service-duration">⏱ 3 h</div>
+                    </div>
+                </div>
+                <div class="modal-service-price-action">
+                    <span class="modal-service-price">S/ 250</span>
+                    <button type="button" class="btn-add-pill" data-sid="9" onclick="toggleAddService(this, 9, 'Balayage', 250, 180, 'coloracionModal')">+ Agregar</button>
+                </div>
+            </div>
+            <div id="coloracionModalDrawer" class="modal-bottom-drawer d-none">
+                <span class="modal-drawer-text" id="coloracionModalDrawerText">1 servicio · S/ 120</span>
+                <button type="button" class="modal-drawer-btn" onclick="openFrame10FromCategory()">Reservar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Spa & tratamientos (Frame 9) -->
+    <div id="spaModal" class="figma-modal-backdrop">
+        <div class="category-modal-card">
+            <div class="category-modal-header">
+                <h3>Spa & tratamientos</h3>
+                <button type="button" class="btn-close-modal" onclick="closeModals()">✕</button>
+            </div>
+            <div class="modal-service-item">
+                <div class="modal-service-thumb-info">
+                    <img th:src="@{/img/limpieza_facial1.jpg}" alt="Limpieza facial" class="modal-service-thumb">
+                    <div>
+                        <div class="modal-service-name">Limpieza facial</div>
+                        <div class="modal-service-duration">⏱ 1 h</div>
+                    </div>
+                </div>
+                <div class="modal-service-price-action">
+                    <span class="modal-service-price">S/ 60</span>
+                    <button type="button" class="btn-add-pill" data-sid="10" onclick="toggleAddService(this, 10, 'Limpieza facial', 60, 60, 'spaModal')">+ Agregar</button>
+                </div>
+            </div>
+            <div class="modal-service-item">
+                <div class="modal-service-thumb-info">
+                    <img th:src="@{/img/masaje_relajante1.jpg}" alt="Masaje" class="modal-service-thumb">
+                    <div>
+                        <div class="modal-service-name">Masaje relajante</div>
+                        <div class="modal-service-duration">⏱ 1 h</div>
+                    </div>
+                </div>
+                <div class="modal-service-price-action">
+                    <span class="modal-service-price">S/ 90</span>
+                    <button type="button" class="btn-add-pill" data-sid="11" onclick="toggleAddService(this, 11, 'Masaje relajante', 90, 60, 'spaModal')">+ Agregar</button>
+                </div>
+            </div>
+            <div class="modal-service-item">
+                <div class="modal-service-thumb-info">
+                    <img th:src="@{/img/dia_de_spa1.jpg}" alt="Día de spa" class="modal-service-thumb">
+                    <div>
+                        <div class="modal-service-name">Día de spa</div>
+                        <div class="modal-service-duration">⏱ 2 h</div>
+                    </div>
+                </div>
+                <div class="modal-service-price-action">
+                    <span class="modal-service-price">S/ 180</span>
+                    <button type="button" class="btn-add-pill" data-sid="12" onclick="toggleAddService(this, 12, 'Día de spa', 180, 120, 'spaModal')">+ Agregar</button>
+                </div>
+            </div>
+            <div id="spaModalDrawer" class="modal-bottom-drawer d-none">
+                <span class="modal-drawer-text" id="spaModalDrawerText">1 servicio · S/ 60</span>
+                <button type="button" class="modal-drawer-btn" onclick="openFrame10FromCategory()">Reservar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= FIGMA FRAME 10 (RESERVAR TU CITA) ================= -->
+    <div id="frame10Modal" class="figma-modal-backdrop">
+        <div class="frame10-modal-box">
+            
+            <!-- Top Banner -->
+            <div class="frame10-banner-top">
+                <div class="frame10-banner-overlay"></div>
+                <div class="frame10-banner-content">
+                    <span class="text-xs uppercase text-gold-accent font-bold" style="letter-spacing: 0.2em;">
+                        TU BELLEZA, NUESTRA PRIORIDAD
+                    </span>
+                    <h2 class="font-heading text-2xl my-1">RESERVAR TU CITA</h2>
+                    <p class="text-sm text-white" style="opacity: 0.9;">
+                        ¡Disfruta de una experiencia única de belleza, bienestar y cuidado personal!
+                    </p>
+                </div>
+                <button type="button" class="btn-close-modal text-white" onclick="closeModals()" style="position: absolute; top: 1.5rem; right: 1.5rem;" aria-label="Cerrar modal">✕</button>
+            </div>
+
+            <!-- 3 Columns Layout -->
+            <div class="frame10-grid-3col">
+                <!-- Left: 2 Photo Cards -->
+                <div>
+                    <div class="frame10-photo-card js-tilt-card">
+                        <img th:src="@{/img/salon1.jpg}" alt="Salon 1">
+                        <div class="frame10-script-overlay">
+                            "Tu momento, es ahora"
+                        </div>
+                    </div>
+                    <div class="frame10-photo-card js-tilt-card">
+                        <img th:src="@{/img/salon2.jpg}" alt="Salon 2">
+                    </div>
+                </div>
+
+                <!-- Center: Form Card -->
+                <div class="frame10-form-card">
+                    <h3 class="font-heading text-xl text-dark mb-4">
+                        Completa tus datos
+                    </h3>
+                    <form id="frame10Form" onsubmit="handleFrame10Submit(event)">
+                        <div class="mb-3">
+                            <label class="label-figma">Nombre completo <span class="req">*</span></label>
+                            <input type="text" id="f10Name" class="input-figma" placeholder="Ingresa tu nombre" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="label-figma">Correo electrónico <span class="req">*</span></label>
+                            <input type="email" id="f10Email" class="input-figma" placeholder="ejemplo@correo.com" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="label-figma">Teléfono <span class="req">*</span></label>
+                            <input type="tel" id="f10Phone" class="input-figma" placeholder="Ingresa tu número" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="label-figma">Servicios elegidos <span class="req">*</span></label>
+                            <div id="f10Cart" class="f10-cart"></div>
+                            <select id="f10AddService" class="input-figma" onchange="addServiceFromSelect(this)">
+                                <option value="">+ Agregar un servicio…</option>
+                                <option th:each="s : ${allServices}" th:if="${s.active}" th:value="${s.id}"
+                                        th:text="${s.name + ' - ' + s.formattedPrice}"
+                                        th:attr="data-name=${s.name},data-price=${s.price},data-duration=${s.durationMinutes}">Servicio</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="label-figma">Fecha <span class="req">*</span></label>
+                            <input type="date" id="f10Date" class="input-figma" required onchange="refreshAvailability()">
+                        </div>
+                        <div class="mb-3">
+                            <label class="label-figma">Horario <span class="req">*</span></label>
+                            <input type="hidden" id="f10Time" value="">
+                            <div id="f10Slots" class="time-slots-grid"></div>
+                            <div id="f10SlotsMsg" class="text-xs text-muted mt-2"></div>
+                            <button type="button" id="f10NextDayBtn" class="btn-link-explore d-none" onclick="goToNextAvailableDay()">Ir al próximo día disponible →</button>
+                        </div>
+                        <div class="mb-5">
+                            <label class="label-figma">¿Algún comentario adicional?</label>
+                            <textarea id="f10Notes" class="input-figma" rows="2" placeholder="Notas para tu estilista..."></textarea>
+                        </div>
+                        <!-- Submit Button with Microinteraction Spinner State -->
+                        <button type="submit" id="f10SubmitBtn" class="btn-gold-pill w-100">
+                            <span id="f10BtnSpinner" class="btn-spinner d-none"></span>
+                            <span id="f10BtnText">Confirmar cita →</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right: WhatsApp Help Card -->
+                <div class="frame10-help-card js-tilt-card">
+                    <div class="text-2xl mb-2" style="color: var(--color-whatsapp);">💬</div>
+                    <strong class="text-sm text-dark d-block">¿Necesitas ayuda?</strong>
+                    <p class="text-xs text-body my-2">
+                        Nuestro equipo estará encantado de atenderte directamente por chat.
+                    </p>
+                    <a href="https://wa.me/51901769355" target="_blank" class="btn-gold-pill text-xs py-2 px-3">
+                        Chat WhatsApp
+                    </a>
+                    <img th:src="@{/img/atencion.jpg}" alt="Atención">
+                </div>
+            </div>
+
+            <!-- Bottom: Horario de Atención Box -->
+            <div class="schedule-box-figma">
+                <img th:src="@{/img/horario.jpg}" alt="Horario" class="schedule-box-img">
+                <div class="flex-grow-1">
+                    <h4 class="font-heading text-lg mb-2">Horario de atención</h4>
+                    <div class="schedule-times-grid">
+                        <div class="schedule-time-item">
+                            <h5>Lunes - Viernes</h5>
+                            <p>9:00 a.m. - 8:00 p.m.</p>
+                        </div>
+                        <div class="schedule-time-item">
+                            <h5>Sábados</h5>
+                            <p>9:00 a.m. - 6:00 p.m.</p>
+                        </div>
+                        <div class="schedule-time-item">
+                            <h5>Domingos</h5>
+                            <p>10:00 a.m. - 4:00 p.m.</p>
+                        </div>
+                    </div>
+                    <div class="text-xs text-muted mt-2">
+                        ℹ️ Te recomendamos reservar con anticipación para asegurar tu horario preferido.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= FIGMA FRAME 11 (CITA COMPLETADA) ================= -->
+    <div id="frame11Modal" class="figma-modal-backdrop">
+        <div class="frame11-box">
+            <!-- Left Visual Column -->
+            <div class="frame11-left-visual">
+                <img th:src="@{/img/cita_completada.jpg}" alt="Cita completada" class="frame11-left-overlay">
+                <div class="frame11-left-text">
+                    <span class="text-xs uppercase text-gold-accent font-bold" style="letter-spacing: 0.2em;">TU BELLEZA, NUESTRA PRIORIDAD</span>
+                    <h3 class="font-heading text-2xl my-2">¡Tu cita está completada!</h3>
+                    <p class="font-heading font-italic text-gold-accent text-lg">
+                        Gracias por confiar en nosotros
+                    </p>
+                    <p class="text-sm text-white mt-4" style="opacity: 0.85;">
+                        Te esperamos pronto
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Detail Card -->
+            <div class="frame11-right-card">
+                <div class="check-gold-circle">✓</div>
+                <h3 class="font-heading text-xl text-dark mb-2">
+                    ¡Tu cita ha sido completada!
+                </h3>
+                <p class="text-sm text-muted mb-4">
+                    Gracias por confiar en Perfect Beauty Studio.<br>Esperamos que hayas disfrutado tu experiencia.
+                </p>
+
+                <div class="frame11-details-list">
+                    <div class="frame11-detail-row">
+                        <span>✂️</span>
+                        <div>
+                            <strong class="d-block text-xs text-muted">SERVICIO</strong>
+                            <span id="f11Service" class="font-semibold text-dark">Corte y Peinado</span>
+                        </div>
+                    </div>
+                    <div class="frame11-detail-row">
+                        <span>📅</span>
+                        <div>
+                            <strong class="d-block text-xs text-muted">FECHA</strong>
+                            <span id="f11Date" class="font-semibold text-dark">27 de octubre de 2026</span>
+                        </div>
+                    </div>
+                    <div class="frame11-detail-row">
+                        <span>⏱</span>
+                        <div>
+                            <strong class="d-block text-xs text-muted">HORARIO</strong>
+                            <span id="f11Time" class="font-semibold text-dark">10:30 a.m.</span>
+                        </div>
+                    </div>
+                    <div class="frame11-detail-row">
+                        <span>📍</span>
+                        <div>
+                            <strong class="d-block text-xs text-muted">UBICACIÓN</strong>
+                            <span class="text-sm text-dark">Av. Luis Gonzales 106, Cercado de Chiclayo</span>
+                        </div>
+                    </div>
+                    <div class="frame11-detail-row">
+                        <span>💬</span>
+                        <span class="text-xs text-muted">Si tienes alguna duda, contáctanos por WhatsApp</span>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-gold-pill w-100" onclick="closeModals()">
+                    🏠 Volver al inicio
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Scripts for Spectacular Experience -->
+    <script>
+        // Set today's date in form
+        const datePicker = document.getElementById('f10Date');
+        if (datePicker) {
+            const t = new Date();
+            const p = n => String(n).padStart(2, '0');
+            datePicker.min = datePicker.value = `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`;
+        }
+
+        // Mobile Nav Drawer Toggle
+        function toggleMobileNav() {
+            const toggle = document.getElementById('mobileNavToggle');
+            const menu = document.getElementById('mobileNavDropdown');
+            if (toggle && menu) {
+                toggle.classList.toggle('open');
+                menu.classList.toggle('open');
+            }
+        }
+
+        function closeMobileNav() {
+            const toggle = document.getElementById('mobileNavToggle');
+            const menu = document.getElementById('mobileNavDropdown');
+            if (toggle) toggle.classList.remove('open');
+            if (menu) menu.classList.remove('open');
+        }
+
+        // 1. Reveal Elements on Scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                }
+            });
+        }, { threshold: 0.15 });
+
+        document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
+
+        // 2. 3D Tilt Card Effect
+        document.querySelectorAll('.js-tilt-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -6;
+                const rotateY = ((x - centerX) / centerX) * 6;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.015, 1.015, 1.015)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+            });
+        });
+
+        // 3. Open Category Details Modal (Frame 6, 7, 8, 9)
+        function openCategoryModal(modalId) {
+            closeModals();
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.add('active');
+        }
+
+        // 4. Open Frame 10 (Full Booking Modal)
+        function openFrame10() {
+            closeModals();
+            document.getElementById('frame10Modal').classList.add('active');
+            renderCart();
+            refreshAvailability();
+        }
+
+        function openFrame10FromCategory() { openFrame10(); }
+
+        // Close all modals
+        function closeModals() {
+            document.querySelectorAll('.figma-modal-backdrop').forEach(m => m.classList.remove('active'));
+        }
+
+        // Close on backdrop click
+        document.querySelectorAll('.figma-modal-backdrop').forEach(backdrop => {
+            backdrop.addEventListener('click', (e) => {
+                if (e.target === backdrop) closeModals();
+            });
+        });
+
+        // 5. Carrito de servicios (compartido entre los modales de categoría y el formulario de reserva)
+        const cart = new Map(); // id -> { id, name, price, duration }
+
+        function toggleAddService(btn, id, name, price, duration, modalId) {
+            if (cart.has(id)) cart.delete(id);
+            else cart.set(id, { id, name, price, duration });
+            syncCartUI();
+        }
+
+        function addServiceFromSelect(sel) {
+            const opt = sel.options[sel.selectedIndex];
+            if (!opt.value) return;
+            const id = Number(opt.value);
+            if (!cart.has(id)) {
+                cart.set(id, { id, name: opt.dataset.name, price: parseFloat(opt.dataset.price), duration: parseInt(opt.dataset.duration, 10) });
+            }
+            sel.value = '';
+            syncCartUI();
+        }
+
+        function removeFromCart(id) {
+            cart.delete(id);
+            syncCartUI();
+        }
+
+        function cartTotals() {
+            let total = 0, minutes = 0;
+            cart.forEach(i => { total += i.price; minutes += i.duration; });
+            return { total, minutes, count: cart.size };
+        }
+
+        // Sincroniza botones "Agregar", barras inferiores y la lista del formulario
+        function syncCartUI() {
+            document.querySelectorAll('.btn-add-pill').forEach(btn => {
+                const on = cart.has(Number(btn.dataset.sid));
+                btn.classList.toggle('added', on);
+                btn.textContent = on ? '✓ Agregado' : '+ Agregar';
+            });
+            const t = cartTotals();
+            document.querySelectorAll('.modal-bottom-drawer').forEach(drawer => {
+                drawer.classList.toggle('d-none', t.count === 0);
+                const txt = drawer.querySelector('.modal-drawer-text');
+                if (txt) txt.textContent = `${t.count} servicio${t.count > 1 ? 's' : ''} · S/ ${t.total.toFixed(2)}`;
+            });
+            renderCart();
+            refreshAvailability();
+        }
+
+        function renderCart() {
+            const box = document.getElementById('f10Cart');
+            if (!box) return;
+            if (cart.size === 0) {
+                box.innerHTML = '<div class="f10-cart-empty">Aún no elegiste servicios. Agrega uno abajo.</div>';
+                return;
+            }
+            let html = '';
+            cart.forEach(i => {
+                html += `<div class="f10-cart-row">
+                    <div><strong>${i.name}</strong><span class="f10-cart-meta">${i.duration} min</span></div>
+                    <div class="f10-cart-right">
+                        <span class="f10-cart-price">S/ ${i.price.toFixed(2)}</span>
+                        <button type="button" class="f10-cart-remove" title="Quitar servicio" aria-label="Quitar ${i.name}" onclick="removeFromCart(${i.id})">✕</button>
+                    </div>
+                </div>`;
+            });
+            const t = cartTotals();
+            html += `<div class="f10-cart-total"><span>Duración: ${t.minutes} min</span><strong>Total: S/ ${t.total.toFixed(2)}</strong></div>`;
+            box.innerHTML = html;
+        }
+
+        // 5b. Disponibilidad: bloquea fecha/horas ya ocupadas según los servicios elegidos
+        function localDateStr(d = new Date()) {
+            const p = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+        }
+
+        let availabilityReq = 0;
+        async function refreshAvailability() {
+            const dateEl = document.getElementById('f10Date');
+            const grid = document.getElementById('f10Slots');
+            if (!dateEl || !grid) return;
+            const msg = document.getElementById('f10SlotsMsg');
+            const nextBtn = document.getElementById('f10NextDayBtn');
+            const timeEl = document.getElementById('f10Time');
+            if (!dateEl.value) { grid.innerHTML = ''; msg.textContent = 'Elige una fecha para ver los horarios.'; return; }
+            if (dateEl.value < localDateStr()) { dateEl.value = localDateStr(); }
+
+            const req = ++availabilityReq;
+            const duration = Math.max(cartTotals().minutes, 60);
+            try {
+                const res = await fetch(`/api/disponibilidad?date=${dateEl.value}&duration=${duration}`);
+                const slots = await res.json();
+                if (req !== availabilityReq) return; // respuesta vieja
+                const free = slots.filter(x => x.available);
+                if (timeEl.value && !free.some(x => x.time === timeEl.value)) timeEl.value = '';
+
+                grid.innerHTML = '';
+                slots.forEach(x => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'time-chip' + (x.available ? '' : ' disabled') + (x.time === timeEl.value ? ' active' : '');
+                    b.textContent = x.time;
+                    if (!x.available) { b.disabled = true; b.title = x.reason; }
+                    b.onclick = () => {
+                        timeEl.value = x.time;
+                        grid.querySelectorAll('.time-chip').forEach(c => c.classList.remove('active'));
+                        b.classList.add('active');
+                    };
+                    grid.appendChild(b);
+                });
+
+                if (slots.length === 0) msg.textContent = 'Tus servicios duran demasiado para caber en el horario de este día.';
+                else if (free.length === 0) msg.textContent = 'Este día ya no tiene horarios disponibles.';
+                else msg.textContent = `${free.length} horario${free.length > 1 ? 's' : ''} disponible${free.length > 1 ? 's' : ''}. Los tachados ya están ocupados.`;
+                nextBtn.classList.toggle('d-none', free.length > 0);
+            } catch (err) {
+                console.warn(err);
+                msg.textContent = 'No se pudo consultar la disponibilidad.';
+            }
+        }
+
+        async function goToNextAvailableDay() {
+            const dateEl = document.getElementById('f10Date');
+            const start = new Date(dateEl.value + 'T00:00');
+            start.setDate(start.getDate() + 1);
+            const duration = Math.max(cartTotals().minutes, 60);
+            const res = await fetch(`/api/disponibilidad/dias?from=${localDateStr(start)}&days=60&duration=${duration}`);
+            const days = await res.json();
+            const next = days.find(d => d.available > 0);
+            if (next) { dateEl.value = next.date; refreshAvailability(); }
+            else showLuxuryToast('Sin disponibilidad', 'No hay horarios libres en los próximos 60 días.');
+        }
+
+        // 6. Handle booking submission with Loading State & Confetti celebration
+        async function handleFrame10Submit(e) {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('f10SubmitBtn');
+            const spinner = document.getElementById('f10BtnSpinner');
+            const btnText = document.getElementById('f10BtnText');
+
+            const date = document.getElementById('f10Date').value;
+            const time = document.getElementById('f10Time').value;
+            if (cart.size === 0) { showLuxuryToast('Falta un servicio', 'Agrega al menos un servicio a tu cita.'); return; }
+            if (!time) { showLuxuryToast('Falta el horario', 'Elige un horario disponible.'); return; }
+
+            const resetBtn = () => {
+                submitBtn.classList.remove('loading');
+                submitBtn.disabled = false;
+                spinner.classList.add('d-none');
+                btnText.textContent = 'Confirmar cita →';
+            };
+            submitBtn.classList.add('loading');
+            submitBtn.disabled = true;
+            spinner.classList.remove('d-none');
+            btnText.textContent = 'Confirmando tu cita...';
+
+            const payload = {
+                clientName: document.getElementById('f10Name').value.trim(),
+                clientPhone: document.getElementById('f10Phone').value.trim(),
+                clientEmail: document.getElementById('f10Email').value.trim(),
+                appointmentDate: date,
+                appointmentTime: time,
+                notes: document.getElementById('f10Notes').value.trim(),
+                serviceIds: Array.from(cart.keys())
+            };
+            const serviceText = Array.from(cart.values()).map(i => i.name).join(', ');
+
+            try {
+                const res = await fetch('/api/citas', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    showLuxuryToast('No se pudo reservar', err.error || 'Intenta nuevamente.');
+                    document.getElementById('f10Time').value = '';
+                    refreshAvailability(); // el horario pudo ocuparse mientras llenabas el formulario
+                    resetBtn();
+                    return;
+                }
+            } catch (err) {
+                console.warn(err);
+                showLuxuryToast('Error de conexión', 'No pudimos contactar al servidor.');
+                resetBtn();
+                return;
+            }
+
+            resetBtn();
+            fireGoldConfetti();
+            document.getElementById('f11Service').textContent = serviceText;
+            document.getElementById('f11Date').textContent =
+                new Date(date + 'T00:00').toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('f11Time').textContent = time;
+
+            cart.clear();
+            document.getElementById('f10Time').value = '';
+            syncCartUI();
+            closeModals();
+            document.getElementById('frame11Modal').classList.add('active');
+        }
+
+        function handleContactMessageSubmit(e) {
+            e.preventDefault();
+            showLuxuryToast('Mensaje Enviado', 'Nos pondremos en contacto contigo a la brevedad.');
+            e.target.reset();
+        }
+
+        function showLuxuryToast(title, msg) {
+            let toast = document.createElement('div');
+            toast.className = 'toast-luxury';
+            toast.innerHTML = `
+                <div class="text-xl">✨</div>
+                <div>
+                    <strong class="d-block text-sm text-dark">${title}</strong>
+                    <span class="text-xs text-body">${msg}</span>
+                </div>
+            `;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3200);
+        }
+
+        // 7. Gold Ribbon & Sparkle Confetti Cannon
+        function fireGoldConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            const colors = ['#C59B4E', '#B88A44', '#E2B96B', '#FFF5DF', '#FFFFFF', '#D4AF37'];
+
+            for (let i = 0; i < 110; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    w: Math.random() * 8 + 4,
+                    h: Math.random() * 14 + 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vx: (Math.random() - 0.5) * 18,
+                    vy: (Math.random() - 0.5) * 18 - 6,
+                    rot: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 10,
+                    opacity: 1
+                });
+            }
+
+            let frame;
+            function render() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let alive = false;
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.38; // gravity
+                    p.rot += p.rotSpeed;
+                    p.opacity -= 0.012;
+
+                    if (p.opacity > 0) {
+                        alive = true;
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate((p.rot * Math.PI) / 180);
+                        ctx.fillStyle = p.color;
+                        ctx.globalAlpha = Math.max(0, p.opacity);
+                        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                        ctx.restore();
+                    }
+                });
+
+                if (alive) {
+                    frame = requestAnimationFrame(render);
+                } else {
+                    cancelAnimationFrame(frame);
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            render();
+        }
+
+        // 8. Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar-figma');
+            if (navbar) {
+                if (window.scrollY > 30) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

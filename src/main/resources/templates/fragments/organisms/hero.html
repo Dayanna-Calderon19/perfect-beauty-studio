@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<section th:fragment="hero" id="inicio" class="hero-section">
+    <div class="hero-overlay"></div>
+    
+    <div class="hero-content animate-fadeInUp">
+        <span class="hero-location-badge">
+            <th:block th:replace="~{fragments/atoms/icons :: map-pin}"></th:block>
+            Chiclayo, Perú
+        </span>
+
+        <h1 class="heading-hero heading-hero-light">
+            Realza tu Belleza
+        </h1>
+        <span class="subtitle-script">
+            Celebra tu esencia.
+        </span>
+
+        <p class="hero-tagline">
+            Una experiencia única de belleza, bienestar y cuidado personal, creada especialmente para ti. Déjate consentir por profesionales certificados.
+        </p>
+
+        <div class="hero-cta-group">
+            <button type="button" id="btnHeroOpenBooking" class="btn btn-pill-lg btn-primary-gold btn-ripple">
+                <span>Reservar cita</span>
+                <span class="arrow-icon">→</span>
+            </button>
+            <a href="#servicios" class="btn btn-pill-lg btn-white-pill">
+                <span>Explorar servicios</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+</body>
+</html>

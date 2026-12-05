@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Status Badge -->
+<span th:fragment="statusBadge(status)"
+      th:class="'badge ' + ${status.badgeClass}"
+      th:text="${status.label}">
+    Pendiente
+</span>
+
+<!-- Gold Pill Button Fragment -->
+<button th:fragment="btnPrimary(text, id)"
+        type="button"
+        th:id="${id}"
+        class="btn btn-pill btn-primary-gold btn-ripple">
+    <span th:text="${text}">Reservar cita</span>
+</button>
+
+<!-- Secondary Outline Pill Button Fragment -->
+<button th:fragment="btnSecondary(text, id)"
+        type="button"
+        th:id="${id}"
+        class="btn btn-pill btn-secondary-outline">
+    <span th:text="${text}">Ver más</span>
+</button>
+
+</body>
+</html>

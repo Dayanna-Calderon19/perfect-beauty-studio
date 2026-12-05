@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<footer th:fragment="footer" id="contacto" class="footer-luxury">
+    <div class="footer-container">
+        <!-- Brand Info -->
+        <div>
+            <div class="mb-4">
+                <span class="brand-title text-white text-xl">Perfect Beauty</span>
+                <span class="brand-subtitle d-block text-gold">STUDIO · CHICLAYO</span>
+            </div>
+            <p class="text-sm text-muted mb-4" style="line-height: var(--leading-relaxed); max-width: 320px;">
+                Un espacio de lujo pensado para ti. Cuidado capilar, estilismo, maquillaje y spa en Chiclayo con los más altos estándares de calidad.
+            </p>
+            <div class="text-xs text-gold">
+                RUC: 20615815692 · ACTIVO Y HABIDO
+            </div>
+        </div>
+
+        <!-- Links -->
+        <div>
+            <h4 class="font-body text-sm font-bold uppercase tracking-wide text-white mb-4">
+                Navegación
+            </h4>
+            <ul class="d-flex flex-column gap-2 p-0 m-0" style="list-style: none;">
+                <li><a href="#inicio" class="text-muted text-sm">Inicio</a></li>
+                <li><a href="#servicios" class="text-muted text-sm">Servicios</a></li>
+                <li><a href="#nosotros" class="text-muted text-sm">Nosotros</a></li>
+                <li><a th:href="@{/design-system}" class="text-gold text-sm font-semibold">Design System</a></li>
+                <li><a th:href="@{/admin}" class="text-muted text-sm">Panel Admin</a></li>
+            </ul>
+        </div>
+
+        <!-- Horarios -->
+        <div>
+            <h4 class="font-body text-sm font-bold uppercase tracking-wide text-white mb-4">
+                Horario de Atención
+            </h4>
+            <div class="d-flex flex-column gap-2 text-sm text-muted">
+                <div>
+                    <strong class="d-block text-white">Lunes - Viernes:</strong>
+                    9:00 a.m. - 8:00 p.m.
+                </div>
+                <div>
+                    <strong class="d-block text-white">Sábados:</strong>
+                    9:00 a.m. - 8:00 p.m.
+                </div>
+                <div>
+                    <strong class="d-block text-white">Domingos:</strong>
+                    10:00 a.m. - 4:00 p.m.
+                </div>
+            </div>
+        </div>
+
+        <!-- Ubicación & Contacto -->
+        <div>
+            <h4 class="font-body text-sm font-bold uppercase tracking-wide text-white mb-4">
+                Encuéntranos
+            </h4>
+            <p class="text-sm text-muted" style="line-height: var(--leading-normal);">
+                Av. Luis Gonzales Nro. 106<br>
+                Cercado de Chiclayo, Lambayeque
+            </p>
+            <div class="mt-4">
+                <a href="https://wa.me/51979456123" target="_blank" class="btn btn-pill-sm btn-primary-gold text-xs">
+                    WhatsApp Directo
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <div>
+            &copy; 2026 Perfect Beauty Studio Perú S.A.C. Todos los derechos reservados.
+        </div>
+        <div>
+            Implementación con Spring Boot, Atomic Design & Design Systems
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<header th:fragment="navbar" class="navbar-luxury">
+    <div class="nav-container">
+        <!-- Brand Logo -->
+        <a th:href="@{/}" class="nav-brand">
+            <span class="brand-title">Perfect Beauty</span>
+            <span class="brand-subtitle">STUDIO · CHICLAYO</span>
+        </a>
+
+        <!-- Navigation Links -->
+        <nav>
+            <ul class="nav-links">
+                <li><a th:href="@{/#inicio}" class="nav-link">Inicio</a></li>
+                <li><a th:href="@{/#servicios}" class="nav-link">Servicios</a></li>
+                <li><a th:href="@{/#nosotros}" class="nav-link">Nosotros</a></li>
+                <li><a th:href="@{/#contacto}" class="nav-link">Contacto</a></li>
+                <li><a th:href="@{/design-system}" class="nav-link text-gold font-bold">Design System</a></li>
+            </ul>
+        </nav>
+
+        <!-- CTA & Admin Switch -->
+        <div class="nav-actions">
+            <a th:href="@{/admin}" class="btn btn-pill-sm btn-secondary-outline" title="Panel Administrador">
+                <span>Admin</span>
+            </a>
+
+            <button type="button" id="btnNavOpenBooking" class="btn btn-pill btn-primary-gold btn-ripple">
+                <span>Reservar cita</span>
+                <span id="navCartBadge" class="badge badge-gold-subtle d-none">0</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+</body>
+</html>

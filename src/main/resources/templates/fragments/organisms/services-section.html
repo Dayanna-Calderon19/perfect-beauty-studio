@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<section th:fragment="servicesSection" id="servicios" class="services-section">
+    <div class="section-header-centered">
+        <span class="eyebrow-gold">Nuestros Servicios</span>
+        <h2 class="section-title">Belleza en cada detalle</h2>
+        <p class="text-base text-body mt-2">
+            Selecciona uno o más servicios para armar tu cita personalizada.
+        </p>
+    </div>
+
+    <!-- Category Filter Tabs -->
+    <div class="category-tabs-nav">
+        <button type="button" class="category-tab-btn active" data-category="ALL">
+            Todos los servicios
+        </button>
+        <button type="button" class="category-tab-btn" data-category="CORTE_PEINADO">
+            Corte & Peinado
+        </button>
+        <button type="button" class="category-tab-btn" data-category="MAQUILLAJE">
+            Maquillaje
+        </button>
+        <button type="button" class="category-tab-btn" data-category="COLORACION">
+            Coloración
+        </button>
+        <button type="button" class="category-tab-btn" data-category="SPA_TRATAMIENTOS">
+            Spa & tratamientos
+        </button>
+    </div>
+
+    <!-- Services Grid -->
+    <div class="services-grid-container">
+        <th:block th:each="service : ${allServices}">
+            <th:block th:replace="~{fragments/molecules/service-card :: serviceCard(${service})}"></th:block>
+        </th:block>
+    </div>
+</section>
+
+</body>
+</html>

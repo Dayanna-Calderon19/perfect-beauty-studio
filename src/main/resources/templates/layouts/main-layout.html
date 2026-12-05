@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:replace="~{::title}">Perfect Beauty Studio · Chiclayo</title>
+
+    <!-- Google Fonts: Playfair Display (Serif), Montserrat (Geometric Sans), Great Vibes (Cursive) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&display=swap" rel="stylesheet">
+
+    <!-- Design System CSS (Atomic Design Hierarchy) -->
+    <link rel="stylesheet" th:href="@{/css/design-tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/atomic-atoms.css}">
+    <link rel="stylesheet" th:href="@{/css/atomic-molecules.css}">
+    <link rel="stylesheet" th:href="@{/css/atomic-organisms.css}">
+
+    <style>
+        /* Base Reset */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--color-bg-body);
+            color: var(--color-text-main);
+            line-height: var(--leading-normal);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar Organism -->
+    <div th:replace="~{fragments/organisms/navbar :: navbar}"></div>
+
+    <!-- Main Content Container -->
+    <main>
+        <div th:replace="~{::content}"></div>
+    </main>
+
+    <!-- Floating Summary Bar Molecule -->
+    <div th:replace="~{fragments/molecules/floating-summary :: floatingSummary}"></div>
+
+    <!-- Booking Modal Organism -->
+    <div th:replace="~{fragments/organisms/booking-modal :: bookingModal}"></div>
+
+    <!-- Footer Organism -->
+    <div th:replace="~{fragments/organisms/footer :: footer}"></div>
+
+    <!-- Interaction Scripts -->
+    <script th:src="@{/js/main.js}"></script>
+    <script th:src="@{/js/booking-system.js}"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<section th:fragment="aboutSection" id="nosotros" class="about-section">
+    <div class="about-container">
+        <!-- Team / Salon Visual Frame -->
+        <div class="about-image-frame hover-lift">
+            <img src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=80" 
+                 alt="Equipo Perfect Beauty Studio Chiclayo" class="about-image">
+        </div>
+
+        <!-- Narrative & Animated Metrics -->
+        <div class="about-narrative">
+            <span class="eyebrow-gold">Nuestra Historia</span>
+            <h2 class="section-title mb-4">
+                Más de 10 años creando belleza en Chiclayo
+            </h2>
+
+            <p class="text-base text-body mb-4" style="line-height: var(--leading-relaxed);">
+                Perfect Beauty Studio nació en el corazón de Chiclayo con una visión clara: ofrecer servicios de belleza de nivel premium de forma cercana y accesible.
+            </p>
+            <p class="text-base text-body mb-6" style="line-height: var(--leading-relaxed);">
+                Nuestro equipo de profesionales certificados se capacita constantemente en las últimas tendencias internacionales, usando productos de primera calidad para garantizar resultados que te sorprenderán.
+            </p>
+
+            <!-- 2x2 Metric Counters with Animated Values -->
+            <div class="about-metrics-grid">
+                <div class="metric-item">
+                    <div class="metric-number counter-animate" data-target="10" data-suffix="+">0</div>
+                    <div class="metric-label">Años de experiencia</div>
+                </div>
+
+                <div class="metric-item">
+                    <div class="metric-number counter-animate" data-target="5000" data-suffix="+">0</div>
+                    <div class="metric-label">Clientas satisfechas</div>
+                </div>
+
+                <div class="metric-item">
+                    <div class="metric-number counter-animate" data-target="6" data-suffix="">0</div>
+                    <div class="metric-label">Especialidades</div>
+                </div>
+
+                <div class="metric-item">
+                    <div class="metric-number counter-animate" data-target="98" data-suffix="%">0</div>
+                    <div class="metric-label">Recomendarían el servicio</div>
+                </div>
+            </div>
+
+            <div class="mt-8">
+                <button type="button" class="btn btn-pill-lg btn-primary-gold btn-ripple" onclick="openBookingModal()">
+                    <span>Agenda tu cita</span>
+                    <span class="arrow-icon">→</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+</body>
+</html>
