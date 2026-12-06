@@ -30,7 +30,7 @@ public class ConfiguracionSeguridad {
                     "/favicon.ico"
                 ).permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/servicios", "/api/disponibilidad", "/api/disponibilidad/**").permitAll()
-                .requestMatchers("/reservar", "/mis-citas", "/mis-citas/**", "/mi-perfil", "/mi-perfil/**", "/api/mis-citas", "/api/perfil/**").authenticated()
+                .requestMatchers("/reservar", "/mis-citas", "/mis-citas/**", "/mi-perfil", "/mi-perfil/**", "/api/mis-citas", "/api/mis-citas/**", "/api/perfil/**").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/citas").authenticated()
                 .requestMatchers(
                     "/admin/**",

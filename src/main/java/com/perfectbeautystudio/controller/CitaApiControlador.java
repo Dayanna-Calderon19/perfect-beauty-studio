@@ -80,6 +80,37 @@ public class CitaApiControlador {
         return citaServicio.obtenerPorPerfil(usuarioActual.getPerfilId());
     }
 
+    @PostMapping("/mis-citas/{id}/cancelar")
+    public ResponseEntity<?> cancelarMiCita(@PathVariable Long id,
+                                            @AuthenticationPrincipal UsuarioAutenticado usuarioActual) {
+        try {
+            Cita cancelada = citaServicio.cancelarPorCliente(id, usuarioActual.getPerfilId());
+            return ResponseEntity.ok(Map.of("exito", true, "mensaje", "Tu cita fue cancelada correctamente.", "cita", cancelada));
+        } catch (IllegalStateException ex) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", ex.getMessage()));
+        }
+    }
+
+    @PutMapping("/mis-citas/{id}/reprogramar")
+    public ResponseEntity<?> reprogramarMiCita(@PathVariable Long id,
+                                               @RequestBody Map<String, String> payload,
+                                               @AuthenticationPrincipal UsuarioAutenticado usuarioActual) {
+        try {
+            LocalDate nuevaFecha = LocalDate.parse(payload.get("nuevaFecha"));
+            String nuevaHora = payload.get("nuevaHora");
+            Cita reprogramada = citaServicio.reprogramarPorCliente(id, usuarioActual.getPerfilId(), nuevaFecha, nuevaHora);
+            return ResponseEntity.ok(Map.of(
+                    "exito", true,
+                    "mensaje", "Cita reprogramada para el " + reprogramada.getFechaFormateada() + " a las " + reprogramada.getHoraCita(),
+                    "cita", reprogramada
+            ));
+        } catch (IllegalStateException ex) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", ex.getMessage()));
+        } catch (Exception ex) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Datos de reprogramación inválidos."));
+        }
+    }
+
     @PatchMapping("/citas/{id}/status")
     public ResponseEntity<?> actualizarEstadoCita(@PathVariable Long id,
                                                   @Valid @RequestBody ActualizacionEstadoDto dto) {

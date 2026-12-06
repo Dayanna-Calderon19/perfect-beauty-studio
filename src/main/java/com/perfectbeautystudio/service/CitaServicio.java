@@ -119,6 +119,28 @@ public class CitaServicio {
         return citaRepositorio.save(cita);
     }
 
+    @Transactional
+    public synchronized Cita reprogramarPorCliente(Long citaId, Long perfilId, LocalDate nuevaFecha, String nuevaHora) {
+        Cita cita = citaRepositorio.findById(citaId)
+                .orElseThrow(() -> new IllegalStateException("Cita no encontrada."));
+        if (cita.getPerfil() == null || !cita.getPerfil().getId().equals(perfilId)) {
+            throw new IllegalStateException("No tienes permiso para reprogramar esta cita.");
+        }
+        if (cita.getEstado() == EstadoCita.CANCELADA || cita.getEstado() == EstadoCita.COMPLETADA) {
+            throw new IllegalStateException("No puedes reprogramar una cita " + cita.getEstado().getEtiqueta().toLowerCase() + ".");
+        }
+        String horaNormalizada = DisponibilidadServicio.formatearHora(
+                DisponibilidadServicio.convertirAMinutos(nuevaHora));
+        List<Long> servicioIds = cita.getServicios().stream().map(Servicio::getId).toList();
+        if (!disponibilidadServicio.estaDisponible(nuevaFecha, horaNormalizada, cita.getDuracionTotalMinutos(), citaId, servicioIds)) {
+            throw new IllegalStateException("Ese horario ya no está disponible. Elige otro.");
+        }
+        cita.setFechaCita(nuevaFecha);
+        cita.setHoraCita(horaNormalizada);
+        cita.setEstado(EstadoCita.REPROGRAMADA);
+        return citaRepositorio.save(cita);
+    }
+
     @Transactional(readOnly = true)
     public Optional<Cita> buscarPorId(Long id) {
         return citaRepositorio.findById(id);
