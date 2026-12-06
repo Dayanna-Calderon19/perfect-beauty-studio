@@ -37,7 +37,10 @@ public class ConfiguracionSeguridad {
                     "/api/citas/**",
                     "/api/servicios/**",
                     "/api/stats",
-                    "/api/clientes"
+                    "/api/clientes",
+                    "/api/clientes/**",
+                    "/api/bloqueos/**",
+                    "/api/reportes/**"
                 ).hasRole("ADMIN")
                 .anyRequest().authenticated()
             )

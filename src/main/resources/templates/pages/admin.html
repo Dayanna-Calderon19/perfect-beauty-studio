@@ -1626,10 +1626,26 @@
         }
     }
 
+    function handleAdminUnauthorized(res) {
+        if (res && res.status === 401) {
+            showToast('Sesión expirada', 'Tu sesión expiró. Redirigiendo al inicio de sesión...');
+            setTimeout(() => { window.location.href = '/iniciar-sesion?requerido=true'; }, 900);
+            return true;
+        }
+        return false;
+    }
+
     async function loadClientsDirectory() {
         const tbody = document.getElementById('clientsTableBody');
-        const res = await fetch('/api/clientes');
-        if (!res.ok) return;
+        const res = await fetch('/api/clientes', { credentials: 'same-origin' });
+        if (handleAdminUnauthorized(res)) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Sesión expirada. Redirigiendo...</td></tr>';
+            return;
+        }
+        if (!res.ok) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No se pudo cargar el directorio de clientes.</td></tr>';
+            return;
+        }
         const clients = await res.json();
         if (clients.length === 0) {
             tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Sin clientes registrados aún.</td></tr>';
@@ -1654,7 +1670,12 @@
         const box = document.getElementById('clientHistoryContent');
         box.innerHTML = '<p class="text-xs text-muted">Cargando historial...</p>';
         document.getElementById('clientHistoryModal').classList.add('active');
-        const res = await fetch(`/api/clientes/${encodeURIComponent(telefono)}/citas`);
+        const res = await fetch(`/api/clientes/${encodeURIComponent(telefono)}/citas`, { credentials: 'same-origin' });
+        if (handleAdminUnauthorized(res)) return;
+        if (!res.ok) {
+            box.innerHTML = '<p class="text-sm text-muted">No se pudo cargar el historial.</p>';
+            return;
+        }
         const citas = await res.json();
         if (!citas.length) {
             box.innerHTML = '<p class="text-sm text-muted">No se encontraron citas.</p>';
