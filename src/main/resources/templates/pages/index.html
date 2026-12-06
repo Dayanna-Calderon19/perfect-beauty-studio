@@ -249,6 +249,86 @@
         .mobile-drawer-account-btn.danger:hover {
             background: #FFEBEE;
         }
+        /* Modales Responsivos de Mi Perfil y Mis Citas */
+        .perfil-tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--color-border-subtle);
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+        }
+        .perfil-tab-btn {
+            flex: 1;
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--color-border);
+            background: var(--color-white);
+            font-family: var(--font-body);
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--color-text-muted);
+            cursor: pointer;
+        }
+        .perfil-tab-btn.active {
+            background: var(--color-gold-primary);
+            border-color: var(--color-gold-primary);
+            color: #fff;
+        }
+        .perfil-tab-pane { display: none; }
+        .perfil-tab-pane.active { display: block; }
+        .modal-alert-inline {
+            display: none;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.83rem;
+            margin-bottom: 14px;
+        }
+        .modal-scroll-body {
+            max-height: 68dvh;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .mc-card {
+            background: var(--color-bg-soft);
+            border: 1px solid var(--color-border-schedule);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 10px;
+        }
+        .mc-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .mc-card-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .mc-inline-confirm {
+            background: #FFEBEE;
+            border: 1px solid #FFCDD2;
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin-bottom: 10px;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        @media (max-width: 640px) {
+            .modal-responsive-card {
+                width: 96% !important;
+                max-height: 92dvh !important;
+                padding: 18px 16px !important;
+            }
+            .mc-card-actions .btn-act {
+                flex: 1;
+                justify-content: center;
+                min-height: 38px;
+            }
+        }
 
         .contact-section-wrap {
             padding: var(--space-16) var(--space-6) var(--space-20);
@@ -354,25 +434,25 @@
 
                     <div th:if="${usuarioActual != null}" class="user-menu-wrap" id="userMenuWrap">
                         <button type="button" class="user-pill-btn" onclick="toggleUserDropdown(event)" aria-expanded="false">
-                            <span class="user-avatar-circle" th:text="${#strings.substring(usuarioActual.nombreCompleto, 0, 1)}">U</span>
+                            <span class="user-avatar-circle js-user-avatar-initial" th:text="${#strings.substring(usuarioActual.nombreCompleto, 0, 1)}">U</span>
                             <span class="user-status-dot" title="Sesión activa"></span>
-                            <span th:text="${#strings.abbreviate(usuarioActual.nombreCompleto, 16)}">Usuario</span>
+                            <span class="js-user-display-name" th:text="${#strings.abbreviate(usuarioActual.nombreCompleto, 16)}">Usuario</span>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
                         </button>
                         <div class="user-dropdown-menu" id="userDropdownMenu">
                             <div class="user-dropdown-head">
-                                <div class="text-sm font-bold text-dark" th:text="${usuarioActual.nombreCompleto}">Usuario</div>
+                                <div class="text-sm font-bold text-dark js-user-display-name" th:text="${usuarioActual.nombreCompleto}">Usuario</div>
                                 <div class="text-xs text-muted" th:text="${usuarioActual.correo}">correo@ejemplo.com</div>
                                 <span class="badge-price-desde mt-1" style="display:inline-block; font-size:0.7rem;" th:text="${usuarioActual.rol.etiqueta}">Cliente</span>
                             </div>
-                            <a th:href="@{/mi-perfil}" class="user-dropdown-link">
+                            <button type="button" class="user-dropdown-link" onclick="clienteModales.abrirPerfil()">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                                 Mi Perfil
-                            </a>
-                            <a th:if="${!usuarioActual.esAdmin()}" th:href="@{/mis-citas}" class="user-dropdown-link">
+                            </button>
+                            <button th:if="${!usuarioActual.esAdmin()}" type="button" class="user-dropdown-link" onclick="clienteModales.abrirMisCitas()">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                                 Mis Citas
-                            </a>
+                            </button>
                             <a th:if="${usuarioActual.esAdmin()}" th:href="@{/admin}" class="user-dropdown-link">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
                                 Panel Admin
@@ -421,22 +501,22 @@
 
         <div class="mobile-drawer-bottom">
             <div th:if="${usuarioActual != null}" class="mobile-user-card" style="margin-bottom:8px;">
-                <span class="user-avatar-circle" th:text="${#strings.substring(usuarioActual.nombreCompleto, 0, 1)}">U</span>
+                <span class="user-avatar-circle js-user-avatar-initial" th:text="${#strings.substring(usuarioActual.nombreCompleto, 0, 1)}">U</span>
                 <div style="min-width:0; flex:1;">
-                    <div class="text-sm font-bold text-dark" th:text="${usuarioActual.nombreCompleto}">Usuario</div>
+                    <div class="text-sm font-bold text-dark js-user-display-name" th:text="${usuarioActual.nombreCompleto}">Usuario</div>
                     <div class="text-xs text-muted" style="overflow:hidden; text-overflow:ellipsis;" th:text="${usuarioActual.correo}">correo</div>
                 </div>
             </div>
 
             <th:block th:if="${usuarioActual != null}">
-                <a th:href="@{/mi-perfil}" class="mobile-drawer-account-btn" onclick="closeMobileNav()">
+                <button type="button" class="mobile-drawer-account-btn" onclick="clienteModales.abrirPerfil()">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                     Mi Perfil
-                </a>
-                <a th:if="${!usuarioActual.esAdmin()}" th:href="@{/mis-citas}" class="mobile-drawer-account-btn" onclick="closeMobileNav()">
+                </button>
+                <button th:if="${!usuarioActual.esAdmin()}" type="button" class="mobile-drawer-account-btn" onclick="clienteModales.abrirMisCitas()">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                     Mis Citas
-                </a>
+                </button>
                 <a th:if="${usuarioActual.esAdmin()}" th:href="@{/admin}" class="mobile-drawer-account-btn" onclick="closeMobileNav()">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
                     Panel Admin
@@ -1257,6 +1337,106 @@
         </div>
     </div>
 
+    <!-- ================= MODAL MI PERFIL (RESPONSIVO) ================= -->
+    <div th:if="${usuarioActual != null}" id="modalMiPerfil" class="figma-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloModalPerfil">
+        <div class="category-modal-card modal-responsive-card" style="max-width: 500px;">
+            <div class="category-modal-header">
+                <div>
+                    <span class="section-eyebrow" style="display:block; margin-bottom:2px;" th:text="${usuarioActual.rol.etiqueta}">Cliente</span>
+                    <h3 id="tituloModalPerfil" style="margin:0;">Mi Perfil</h3>
+                </div>
+                <button type="button" class="btn-close-modal" onclick="closeModals()" aria-label="Cerrar">✕</button>
+            </div>
+
+            <div class="perfil-tabs">
+                <button type="button" id="tabBtnPerfil_datos" class="perfil-tab-btn active" onclick="clienteModales.tabPerfil('datos')">Datos Personales</button>
+                <button type="button" id="tabBtnPerfil_seguridad" class="perfil-tab-btn" onclick="clienteModales.tabPerfil('seguridad')">Seguridad</button>
+            </div>
+
+            <div class="modal-scroll-body">
+                <div id="tabPanePerfil_datos" class="perfil-tab-pane active">
+                    <div id="perfilModalAlert" class="modal-alert-inline"></div>
+                    <form onsubmit="clienteModales.guardarPerfil(event)">
+                        <div class="mb-3">
+                            <label class="label-figma">Correo electrónico</label>
+                            <input type="email" class="input-figma" th:value="${usuarioActual.correo}" disabled style="background:#F5F0E8;">
+                        </div>
+                        <div class="mb-3">
+                            <label class="label-figma" for="mpNombre">Nombre completo <span class="req">*</span></label>
+                            <input id="mpNombre" type="text" class="input-figma" th:value="${usuarioActual.nombreCompleto}" minlength="3" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="label-figma" for="mpTelefono">Teléfono celular <span class="req">*</span></label>
+                            <input id="mpTelefono" type="tel" class="input-figma" th:value="${usuarioActual.telefono}" placeholder="9 dígitos" required>
+                        </div>
+                        <button type="submit" id="btnGuardarPerfil" class="btn-gold-pill w-100">Guardar Cambios</button>
+                    </form>
+                </div>
+
+                <div id="tabPanePerfil_seguridad" class="perfil-tab-pane">
+                    <div id="passModalAlert" class="modal-alert-inline"></div>
+                    <form onsubmit="clienteModales.guardarPass(event)">
+                        <div class="mb-3">
+                            <label class="label-figma" for="mpNuevaPass">Nueva contraseña <span class="req">*</span></label>
+                            <div style="position:relative; display:flex; align-items:center;">
+                                <input id="mpNuevaPass" type="password" class="input-figma" placeholder="Mínimo 6 caracteres" minlength="6" required style="padding-right:64px;">
+                                <button type="button" onclick="clienteModales.togglePass('mpNuevaPass', this)" style="position:absolute; right:10px; border:none; background:none; color:var(--color-text-muted); font-size:0.75rem; font-weight:600; cursor:pointer;">Ver</button>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="label-figma" for="mpConfirmarPass">Confirmar contraseña <span class="req">*</span></label>
+                            <div style="position:relative; display:flex; align-items:center;">
+                                <input id="mpConfirmarPass" type="password" class="input-figma" placeholder="Repite tu contraseña" minlength="6" required style="padding-right:64px;">
+                                <button type="button" onclick="clienteModales.togglePass('mpConfirmarPass', this)" style="position:absolute; right:10px; border:none; background:none; color:var(--color-text-muted); font-size:0.75rem; font-weight:600; cursor:pointer;">Ver</button>
+                            </div>
+                        </div>
+                        <button type="submit" id="btnGuardarPass" class="btn-gold-pill w-100">Actualizar Contraseña</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL MIS CITAS (RESPONSIVO) ================= -->
+    <div th:if="${usuarioActual != null}" id="modalMisCitas" class="figma-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloModalMisCitas">
+        <div class="category-modal-card modal-responsive-card" style="max-width: 680px;">
+            <div class="category-modal-header">
+                <div>
+                    <span class="section-eyebrow" style="display:block; margin-bottom:2px;">HISTORIAL Y GESTIÓN</span>
+                    <h3 id="tituloModalMisCitas" style="margin:0;">Mis Citas</h3>
+                </div>
+                <button type="button" class="btn-close-modal" onclick="closeModals()" aria-label="Cerrar">✕</button>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+                <div class="d-flex gap-2" style="flex-wrap:wrap;">
+                    <button type="button" class="btn-gold-pill mc-filter-pill py-1 px-3 text-xs" onclick="clienteModales.filtrarCitas('ACTIVAS', this)">Activas (<span id="mcCntActivas">0</span>)</button>
+                    <button type="button" class="btn-white-pill mc-filter-pill py-1 px-3 text-xs" onclick="clienteModales.filtrarCitas('HISTORIAL', this)">Historial (<span id="mcCntHistorial">0</span>)</button>
+                    <button type="button" class="btn-white-pill mc-filter-pill py-1 px-3 text-xs" onclick="clienteModales.filtrarCitas('TODAS', this)">Todas (<span id="mcCntTodas">0</span>)</button>
+                </div>
+                <a th:href="@{/reservar}" class="btn-link-explore text-xs text-gold font-bold">+ Nueva cita</a>
+            </div>
+
+            <div id="misCitasAlert" class="modal-alert-inline"></div>
+
+            <div id="misCitasReprogramarPanel" style="display:none; background:var(--color-bg-schedule); border:1px solid var(--color-border-schedule); border-radius:14px; padding:14px; margin-bottom:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <strong class="text-sm">Reprogramar cita <span id="mcReprogCodigo" class="text-gold"></span></strong>
+                    <button type="button" class="btn-act btn-act-delete" onclick="document.getElementById('misCitasReprogramarPanel').style.display='none'">Cerrar</button>
+                </div>
+                <div class="mb-3">
+                    <label class="label-figma" for="mcReprogFecha">Nueva fecha</label>
+                    <input id="mcReprogFecha" type="date" class="input-figma" onchange="clienteModales.cargarHorariosReprogramar()">
+                </div>
+                <input id="mcReprogHora" type="hidden">
+                <div id="mcReprogSlots" class="time-slots-grid mb-3"></div>
+                <button type="button" class="btn-gold-pill w-100 text-xs" onclick="clienteModales.confirmarReprogramar()">Confirmar Nuevo Horario</button>
+            </div>
+
+            <div class="modal-scroll-body" id="misCitasCardsContainer"></div>
+        </div>
+    </div>
+
     <!-- ================= MODAL ADVERTENCIA DE AUTENTICACIÓN ================= -->
     <div id="modalRequiereAuth" class="figma-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloRequiereAuth">
         <div class="category-modal-card" style="max-width: 460px; text-align:center;">
@@ -1391,6 +1571,7 @@
     </div>
 
     <!-- Interactive Scripts for Spectacular Experience -->
+    <script th:src="@{/js/cliente-modales.js}"></script>
     <script th:inline="javascript">
         window.usuarioAutenticado = /*[[${usuarioActual != null}]]*/ false;
     </script>
