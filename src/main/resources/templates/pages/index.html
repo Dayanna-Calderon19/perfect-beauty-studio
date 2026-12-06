@@ -158,9 +158,18 @@
             </nav>
 
             <div class="d-flex items-center gap-3">
-                <a th:href="@{/admin}" class="btn-act btn-act-reschedule btn-admin-nav" title="Acceso al Panel de Administración">
-                    ⚙️ Admin
+                <a th:if="${usuarioActual == null}" th:href="@{/iniciar-sesion}" class="btn-act btn-act-reschedule btn-admin-nav" title="Iniciar sesión">
+                    Iniciar sesión
                 </a>
+                <a th:if="${usuarioActual != null and usuarioActual.esAdmin()}" th:href="@{/admin}" class="btn-act btn-act-reschedule btn-admin-nav" title="Acceso al Panel de Administración">
+                    Panel Admin
+                </a>
+                <a th:if="${usuarioActual != null and !usuarioActual.esAdmin()}" th:href="@{/mis-citas}" class="btn-act btn-act-reschedule btn-admin-nav" title="Ver mis citas">
+                    Mis citas
+                </a>
+                <form th:if="${usuarioActual != null}" th:action="@{/cerrar-sesion}" method="post" style="display:inline;">
+                    <button type="submit" class="btn-act btn-act-cancel btn-admin-nav" style="cursor:pointer;">Salir</button>
+                </form>
                 <button type="button" class="btn-gold-pill" onclick="openFrame10()">
                     Reservar Cita
                 </button>
@@ -180,7 +189,9 @@
             <a href="#nosotros" class="nav-link-figma" onclick="closeMobileNav()">Nosotros</a>
             <a href="#contacto" class="nav-link-figma" onclick="closeMobileNav()">Contacto</a>
             <a th:href="@{/design-system}" class="nav-link-figma text-gold font-bold" onclick="closeMobileNav()">Design System</a>
-            <a th:href="@{/admin}" class="btn-act btn-act-reschedule text-center" onclick="closeMobileNav()">⚙️ Panel Admin</a>
+            <a th:if="${usuarioActual == null}" th:href="@{/iniciar-sesion}" class="btn-act btn-act-reschedule text-center" onclick="closeMobileNav()">Iniciar sesión</a>
+            <a th:if="${usuarioActual != null and usuarioActual.esAdmin()}" th:href="@{/admin}" class="btn-act btn-act-reschedule text-center" onclick="closeMobileNav()">Panel Admin</a>
+            <a th:if="${usuarioActual != null and !usuarioActual.esAdmin()}" th:href="@{/mis-citas}" class="btn-act btn-act-reschedule text-center" onclick="closeMobileNav()">Mis citas</a>
         </div>
     </header>
 
@@ -889,26 +900,30 @@
                         Completa tus datos
                     </h3>
                     <form id="frame10Form" onsubmit="handleFrame10Submit(event)">
+                        <div id="f10ErrorBox" class="d-none" style="background:#FFEBEE; color:#C62828; border:1px solid #FFCDD2; border-radius:10px; padding:10px 12px; font-size:0.84rem; margin-bottom:14px;"></div>
                         <div class="mb-3">
                             <label class="label-figma">Nombre completo <span class="req">*</span></label>
-                            <input type="text" id="f10Name" class="input-figma" placeholder="Ingresa tu nombre" required>
+                            <input type="text" id="f10Name" class="input-figma" placeholder="Ingresa tu nombre"
+                                   th:value="${usuarioActual != null ? usuarioActual.nombreCompleto : ''}" minlength="3" required>
                         </div>
                         <div class="mb-3">
                             <label class="label-figma">Correo electrónico <span class="req">*</span></label>
-                            <input type="email" id="f10Email" class="input-figma" placeholder="ejemplo@correo.com" required>
+                            <input type="email" id="f10Email" class="input-figma" placeholder="ejemplo@correo.com"
+                                   th:value="${usuarioActual != null ? usuarioActual.correo : ''}" required>
                         </div>
                         <div class="mb-3">
                             <label class="label-figma">Teléfono <span class="req">*</span></label>
-                            <input type="tel" id="f10Phone" class="input-figma" placeholder="Ingresa tu número" required>
+                            <input type="tel" id="f10Phone" class="input-figma" placeholder="Ingresa tu número (9 dígitos)"
+                                   th:value="${usuarioActual != null and usuarioActual.telefono != null ? usuarioActual.telefono : ''}" required>
                         </div>
                         <div class="mb-3">
                             <label class="label-figma">Servicios elegidos <span class="req">*</span></label>
                             <div id="f10Cart" class="f10-cart"></div>
                             <select id="f10AddService" class="input-figma" onchange="addServiceFromSelect(this)">
                                 <option value="">+ Agregar un servicio…</option>
-                                <option th:each="s : ${allServices}" th:if="${s.active}" th:value="${s.id}"
-                                        th:text="${s.name + ' - ' + s.formattedPrice}"
-                                        th:attr="data-name=${s.name},data-price=${s.price},data-duration=${s.durationMinutes}">Servicio</option>
+                                <option th:each="s : ${todosServicios}" th:if="${s.activo}" th:value="${s.id}"
+                                        th:text="${s.nombre + ' - ' + s.precioFormateado}"
+                                        th:attr="data-name=${s.nombre},data-price=${s.precio},data-duration=${s.duracionMinutos}">Servicio</option>
                             </select>
                         </div>
                         <div class="mb-3">
@@ -971,6 +986,47 @@
                         ℹ️ Te recomendamos reservar con anticipación para asegurar tu horario preferido.
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL CONFIRMACIÓN PREVIA DE DETALLES ================= -->
+    <div id="modalConfirmarReserva" class="figma-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloConfirmarReserva">
+        <div class="category-modal-card" style="max-width: 560px;">
+            <div class="category-modal-header">
+                <div>
+                    <span class="section-eyebrow" style="margin-bottom:2px; display:block;">REVISA TU RESERVA</span>
+                    <h3 id="tituloConfirmarReserva" style="margin:0;">Confirma los detalles de tu cita</h3>
+                </div>
+                <button type="button" class="btn-close-modal" onclick="cerrarModalConfirmacion()" aria-label="Cerrar">✕</button>
+            </div>
+            <div style="display:grid; gap:14px; font-size:0.9rem;">
+                <div style="background:var(--color-bg-soft); border:1px solid var(--color-border-schedule); border-radius:12px; padding:14px;">
+                    <div class="text-xs text-muted uppercase font-bold mb-2">Datos del Cliente</div>
+                    <div><strong>Nombre:</strong> <span id="confNombre"></span></div>
+                    <div><strong>Teléfono:</strong> <span id="confTelefono"></span></div>
+                    <div><strong>Correo:</strong> <span id="confCorreo"></span></div>
+                    <div id="confNotasWrap" class="d-none"><strong>Notas:</strong> <span id="confNotas"></span></div>
+                </div>
+                <div style="background:var(--color-white); border:1px solid var(--color-border); border-radius:12px; padding:14px;">
+                    <div class="text-xs text-muted uppercase font-bold mb-2">Servicios Seleccionados</div>
+                    <div id="confServiciosLista" style="display:grid; gap:6px;"></div>
+                    <div style="border-top:1px solid var(--color-border-subtle); margin-top:10px; padding-top:10px; display:flex; justify-content:space-between; font-weight:700;">
+                        <span>Duración estimada: <span id="confDuracion"></span></span>
+                        <span class="text-gold">Total: <span id="confTotal"></span></span>
+                    </div>
+                </div>
+                <div style="background:var(--color-bg-schedule); border:1px solid var(--color-border-schedule); border-radius:12px; padding:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <div>
+                        <div class="text-xs text-muted uppercase font-bold">Fecha y Horario</div>
+                        <div><strong id="confFecha"></strong> · <strong id="confHora" class="text-gold"></strong></div>
+                    </div>
+                    <span class="status-pill PENDIENTE" style="background:var(--color-status-warning-bg); color:var(--color-status-warning); padding:4px 12px; border-radius:999px; font-size:0.75rem; font-weight:700;">Pendiente de confirmación</span>
+                </div>
+            </div>
+            <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:20px;">
+                <button type="button" class="btn-white-pill" onclick="cerrarModalConfirmacion()">Editar datos</button>
+                <button type="button" id="btnConfirmarReservaFinal" class="btn-gold-pill" onclick="confirmarReservaDefinitiva()">Confirmar y Reservar</button>
             </div>
         </div>
     </div>
@@ -1219,22 +1275,24 @@
 
             const req = ++availabilityReq;
             const duration = Math.max(cartTotals().minutes, 60);
+            const idsParam = Array.from(cart.keys()).join(',');
+            const queryIds = idsParam ? `&servicioIds=${idsParam}` : '';
             try {
-                const res = await fetch(`/api/disponibilidad?date=${dateEl.value}&duration=${duration}`);
+                const res = await fetch(`/api/disponibilidad?date=${dateEl.value}&duration=${duration}${queryIds}`);
                 const slots = await res.json();
                 if (req !== availabilityReq) return; // respuesta vieja
-                const free = slots.filter(x => x.available);
-                if (timeEl.value && !free.some(x => x.time === timeEl.value)) timeEl.value = '';
+                const free = slots.filter(x => x.disponible);
+                if (timeEl.value && !free.some(x => x.hora === timeEl.value)) timeEl.value = '';
 
                 grid.innerHTML = '';
                 slots.forEach(x => {
                     const b = document.createElement('button');
                     b.type = 'button';
-                    b.className = 'time-chip' + (x.available ? '' : ' disabled') + (x.time === timeEl.value ? ' active' : '');
-                    b.textContent = x.time;
-                    if (!x.available) { b.disabled = true; b.title = x.reason; }
+                    b.className = 'time-chip' + (x.disponible ? '' : ' disabled') + (x.hora === timeEl.value ? ' active' : '');
+                    b.textContent = x.hora;
+                    if (!x.disponible) { b.disabled = true; b.title = x.motivo; }
                     b.onclick = () => {
-                        timeEl.value = x.time;
+                        timeEl.value = x.hora;
                         grid.querySelectorAll('.time-chip').forEach(c => c.classList.remove('active'));
                         b.classList.add('active');
                     };
@@ -1256,10 +1314,12 @@
             const start = new Date(dateEl.value + 'T00:00');
             start.setDate(start.getDate() + 1);
             const duration = Math.max(cartTotals().minutes, 60);
-            const res = await fetch(`/api/disponibilidad/dias?from=${localDateStr(start)}&days=60&duration=${duration}`);
+            const idsParam = Array.from(cart.keys()).join(',');
+            const queryIds = idsParam ? `&servicioIds=${idsParam}` : '';
+            const res = await fetch(`/api/disponibilidad/dias?from=${localDateStr(start)}&days=60&duration=${duration}${queryIds}`);
             const days = await res.json();
-            const next = days.find(d => d.available > 0);
-            if (next) { dateEl.value = next.date; refreshAvailability(); }
+            const next = days.find(d => d.disponibles > 0);
+            if (next) { dateEl.value = next.fecha; refreshAvailability(); }
             else showLuxuryToast('Sin disponibilidad', 'No hay horarios libres en los próximos 60 días.');
         }
 
@@ -1271,63 +1331,130 @@
             const spinner = document.getElementById('f10BtnSpinner');
             const btnText = document.getElementById('f10BtnText');
 
+            const errBox = document.getElementById('f10ErrorBox');
+            const showFormError = (msg) => {
+                if (errBox) {
+                    errBox.textContent = msg;
+                    errBox.classList.remove('d-none');
+                }
+                showLuxuryToast('Revisa los datos', msg);
+            };
+            if (errBox) { errBox.classList.add('d-none'); errBox.textContent = ''; }
+
             const date = document.getElementById('f10Date').value;
             const time = document.getElementById('f10Time').value;
-            if (cart.size === 0) { showLuxuryToast('Falta un servicio', 'Agrega al menos un servicio a tu cita.'); return; }
-            if (!time) { showLuxuryToast('Falta el horario', 'Elige un horario disponible.'); return; }
+            const nombreVal = document.getElementById('f10Name').value.trim();
+            const telVal = document.getElementById('f10Phone').value.replace(/\s+/g, '');
+            const emailVal = document.getElementById('f10Email').value.trim();
 
-            const resetBtn = () => {
-                submitBtn.classList.remove('loading');
-                submitBtn.disabled = false;
-                spinner.classList.add('d-none');
-                btnText.textContent = 'Confirmar cita →';
-            };
-            submitBtn.classList.add('loading');
-            submitBtn.disabled = true;
-            spinner.classList.remove('d-none');
-            btnText.textContent = 'Confirmando tu cita...';
+            if (nombreVal.length < 3) { showFormError('Ingresa tu nombre completo (mínimo 3 caracteres).'); return; }
+            if (!/^9\d{8}$/.test(telVal) && telVal.length < 6) { showFormError('Ingresa un teléfono celular válido (9 dígitos).'); return; }
+            if (emailVal && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) { showFormError('El correo electrónico no tiene un formato válido.'); return; }
+            if (cart.size === 0) { showFormError('Agrega al menos un servicio a tu cita.'); return; }
+            if (!time) { showFormError('Elige un horario disponible.'); return; }
 
-            const payload = {
-                clientName: document.getElementById('f10Name').value.trim(),
-                clientPhone: document.getElementById('f10Phone').value.trim(),
-                clientEmail: document.getElementById('f10Email').value.trim(),
-                appointmentDate: date,
-                appointmentTime: time,
-                notes: document.getElementById('f10Notes').value.trim(),
-                serviceIds: Array.from(cart.keys())
+            const notasVal = document.getElementById('f10Notes').value.trim();
+            window._reservaPendiente = {
+                payload: {
+                    nombreCliente: nombreVal,
+                    telefonoCliente: document.getElementById('f10Phone').value.trim(),
+                    correoCliente: emailVal,
+                    fechaCita: date,
+                    horaCita: time,
+                    notas: notasVal,
+                    servicioIds: Array.from(cart.keys())
+                },
+                serviceText: Array.from(cart.values()).map(i => i.name).join(', '),
+                date,
+                time
             };
-            const serviceText = Array.from(cart.values()).map(i => i.name).join(', ');
+
+            document.getElementById('confNombre').textContent = nombreVal;
+            document.getElementById('confTelefono').textContent = document.getElementById('f10Phone').value.trim();
+            document.getElementById('confCorreo').textContent = emailVal || 'No registrado';
+            const notasWrap = document.getElementById('confNotasWrap');
+            if (notasVal) {
+                document.getElementById('confNotas').textContent = notasVal;
+                notasWrap.classList.remove('d-none');
+            } else {
+                notasWrap.classList.add('d-none');
+            }
+
+            const listaEl = document.getElementById('confServiciosLista');
+            listaEl.innerHTML = '';
+            cart.forEach(item => {
+                const row = document.createElement('div');
+                row.style.cssText = 'display:flex; justify-content:space-between;';
+                row.innerHTML = `<span>${item.name} (${item.duration} min)</span><strong>S/ ${item.price.toFixed(2)}</strong>`;
+                listaEl.appendChild(row);
+            });
+
+            const totals = cartTotals();
+            document.getElementById('confDuracion').textContent = `${totals.minutes} min`;
+            document.getElementById('confTotal').textContent = `S/ ${totals.total.toFixed(2)}`;
+            document.getElementById('confFecha').textContent = new Date(date + 'T00:00').toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('confHora').textContent = time;
+
+            document.getElementById('modalConfirmarReserva').classList.add('active');
+        }
+
+        function cerrarModalConfirmacion() {
+            document.getElementById('modalConfirmarReserva').classList.remove('active');
+        }
+
+        async function confirmarReservaDefinitiva() {
+            const pendiente = window._reservaPendiente;
+            if (!pendiente) return;
+
+            const btnFinal = document.getElementById('btnConfirmarReservaFinal');
+            const errBox = document.getElementById('f10ErrorBox');
+            const showFormError = (msg) => {
+                if (errBox) {
+                    errBox.textContent = msg;
+                    errBox.classList.remove('d-none');
+                }
+                showLuxuryToast('No se pudo reservar', msg);
+            };
+
+            btnFinal.disabled = true;
+            btnFinal.textContent = 'Confirmando...';
 
             try {
                 const res = await fetch('/api/citas', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
+                    body: JSON.stringify(pendiente.payload)
                 });
                 if (!res.ok) {
                     const err = await res.json().catch(() => ({}));
-                    showLuxuryToast('No se pudo reservar', err.error || 'Intenta nuevamente.');
+                    cerrarModalConfirmacion();
+                    showFormError(err.error || 'No se pudo reservar. Intenta nuevamente.');
                     document.getElementById('f10Time').value = '';
-                    refreshAvailability(); // el horario pudo ocuparse mientras llenabas el formulario
-                    resetBtn();
+                    refreshAvailability();
+                    btnFinal.disabled = false;
+                    btnFinal.textContent = 'Confirmar y Reservar';
                     return;
                 }
             } catch (err) {
                 console.warn(err);
                 showLuxuryToast('Error de conexión', 'No pudimos contactar al servidor.');
-                resetBtn();
+                btnFinal.disabled = false;
+                btnFinal.textContent = 'Confirmar y Reservar';
                 return;
             }
 
-            resetBtn();
+            btnFinal.disabled = false;
+            btnFinal.textContent = 'Confirmar y Reservar';
+            cerrarModalConfirmacion();
             fireGoldConfetti();
-            document.getElementById('f11Service').textContent = serviceText;
+            document.getElementById('f11Service').textContent = pendiente.serviceText;
             document.getElementById('f11Date').textContent =
-                new Date(date + 'T00:00').toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' });
-            document.getElementById('f11Time').textContent = time;
+                new Date(pendiente.date + 'T00:00').toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('f11Time').textContent = pendiente.time;
 
             cart.clear();
             document.getElementById('f10Time').value = '';
+            window._reservaPendiente = null;
             syncCartUI();
             closeModals();
             document.getElementById('frame11Modal').classList.add('active');
@@ -1343,7 +1470,9 @@
             let toast = document.createElement('div');
             toast.className = 'toast-luxury';
             toast.innerHTML = `
-                <div class="text-xl">✨</div>
+                <div style="color: var(--color-gold-primary); display:flex; align-items:center;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </div>
                 <div>
                     <strong class="d-block text-sm text-dark">${title}</strong>
                     <span class="text-xs text-body">${msg}</span>

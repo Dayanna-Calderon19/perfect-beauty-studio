@@ -3,1030 +3,1329 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel de Administración · Perfect Beauty Studio Chiclayo</title>
-
-    <!-- Google Fonts -->
+    <title>Panel Administrativo · Perfect Beauty Studio Chiclayo</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-
-    <!-- Design System & Animations CSS -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/design-tokens.css}">
     <link rel="stylesheet" th:href="@{/css/animations.css}">
     <link rel="stylesheet" th:href="@{/css/atomic-atoms.css}">
     <link rel="stylesheet" th:href="@{/css/atomic-molecules.css}">
     <link rel="stylesheet" th:href="@{/css/atomic-organisms.css}">
-
     <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: var(--font-body); background-color: var(--color-bg-cream); color: var(--color-text-dark); }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: var(--font-body);
+            background-color: var(--color-bg-body);
+            color: var(--color-text-dark);
+            display: flex;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        .icon-svg { width: 17px; height: 17px; flex-shrink: 0; }
+        .icon-svg-lg { width: 22px; height: 22px; flex-shrink: 0; }
         .admin-sidebar-figma {
-            width: 270px;
+            width: 264px;
             background: var(--color-white);
             border-right: 1px solid var(--color-border);
             padding: var(--space-8) var(--space-6);
             display: flex;
             flex-direction: column;
-            min-height: 100vh;
             position: fixed;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            z-index: 100;
+            top: 0; left: 0; bottom: 0;
+            z-index: var(--z-sticky);
         }
-
-        .admin-main-viewport {
-            margin-left: 270px;
-            padding: var(--space-10) var(--space-12);
-            min-height: 100vh;
-        }
-
         .admin-nav-link-btn {
             display: flex;
             align-items: center;
-            gap: var(--space-3);
-            padding: 0.85rem 1.15rem;
-            border-radius: var(--radius-md);
-            color: var(--color-text-body);
-            text-decoration: none;
-            font-size: var(--font-size-base);
-            font-weight: var(--font-weight-semibold);
-            transition: all var(--motion-fast) var(--ease-out);
-            cursor: pointer;
+            gap: 12px;
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 12px;
             border: none;
             background: transparent;
-            width: 100%;
+            color: var(--color-text-body);
+            font-family: var(--font-body);
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-semibold);
+            cursor: pointer;
             text-align: left;
+            transition: all 0.2s ease;
         }
-
-        .admin-nav-link-btn:hover {
-            background-color: var(--color-bg-soft);
-            color: var(--color-gold-primary);
-        }
-
+        .admin-nav-link-btn:hover { background: var(--color-bg-soft); color: var(--color-gold-primary); }
         .admin-nav-link-btn.active {
-            background-color: var(--color-gold-primary);
+            background: var(--color-gold-primary);
             color: var(--color-white);
-            box-shadow: var(--shadow-gold-glow);
+            box-shadow: 0 4px 12px rgba(184, 138, 68, 0.25);
         }
-
-        .admin-tab-pane {
-            display: none;
-            animation: popBounceIn var(--motion-slow) var(--ease-out) forwards;
-        }
-
-        .admin-tab-pane.active {
-            display: block;
-        }
-
+        .admin-main-viewport { flex: 1; margin-left: 264px; padding: var(--space-8) var(--space-10); min-width: 0; }
+        .admin-tab-pane { display: none; animation: fadeInUp 0.25s ease-out; }
+        .admin-tab-pane.active { display: block; }
         .kpi-card-admin {
             background: var(--color-white);
-            border-radius: var(--radius-card);
-            padding: var(--space-6);
             border: 1px solid var(--color-border);
-            box-shadow: var(--shadow-card);
-            display: flex;
-            align-items: center;
-            gap: var(--space-5);
-            transition: transform var(--motion-base) var(--ease-out);
-        }
-
-        .kpi-card-admin:hover {
-            transform: translateY(-4px);
-        }
-
-        .kpi-icon-admin {
-            width: 52px;
-            height: 52px;
             border-radius: var(--radius-lg);
-            background: var(--color-bg-soft);
-            color: var(--color-gold-primary);
+            padding: var(--space-6);
+            box-shadow: var(--shadow-sm);
             display: flex;
             align-items: center;
-            justify-content: center;
-            font-size: var(--font-size-2xl);
+            gap: var(--space-4);
         }
-
-        /* Switch toggle for services */
-        .toggle-switch {
-            position: relative;
-            display: inline-block;
-            width: 44px;
-            height: 24px;
+        .kpi-icon-admin {
+            width: 50px; height: 50px; border-radius: var(--radius-md);
+            background: var(--color-bg-soft); color: var(--color-gold-primary);
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
+        .admin-data-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); }
+        .admin-data-table th {
+            text-align: left; padding: var(--space-4);
+            border-bottom: 1.5px solid var(--color-border);
+            color: var(--color-text-muted); font-size: var(--font-size-xs);
+            text-transform: uppercase; letter-spacing: 0.05em; font-weight: var(--font-weight-bold);
+        }
+        .admin-data-table td { padding: var(--space-4); border-bottom: 1px solid var(--color-border-subtle); vertical-align: middle; }
+        .admin-data-table tr:hover td { background: var(--color-bg-soft); }
+        .status-pill {
+            display: inline-flex; align-items: center; padding: 4px 12px;
+            border-radius: var(--radius-pill); font-size: 0.75rem; font-weight: var(--font-weight-bold);
+        }
+        .status-pill.PENDIENTE { background: var(--color-status-warning-bg); color: var(--color-status-warning); }
+        .status-pill.CONFIRMADA { background: var(--color-status-success-bg); color: var(--color-status-success); }
+        .status-pill.REPROGRAMADA { background: #E3F2FD; color: #1565C0; }
+        .status-pill.CANCELADA { background: var(--color-status-danger-bg); color: var(--color-status-danger); }
+        .status-pill.COMPLETADA { background: #F3E5F5; color: #4A148C; }
+        .btn-act {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 6px 11px; border-radius: var(--radius-sm);
+            font-size: 0.75rem; font-weight: var(--font-weight-semibold);
+            border: none; cursor: pointer; transition: all 0.2s ease;
+        }
+        .btn-act-confirm { background: var(--color-status-success-bg); color: var(--color-status-success); }
+        .btn-act-confirm:hover { background: var(--color-status-success); color: var(--color-white); }
+        .btn-act-complete { background: #F3E5F5; color: #4A148C; }
+        .btn-act-complete:hover { background: #4A148C; color: var(--color-white); }
+        .btn-act-reschedule { background: #E3F2FD; color: #1565C0; }
+        .btn-act-reschedule:hover { background: #1565C0; color: var(--color-white); }
+        .btn-act-cancel { background: var(--color-status-danger-bg); color: var(--color-status-danger); }
+        .btn-act-cancel:hover { background: var(--color-status-danger); color: var(--color-white); }
+        .btn-act-delete { background: var(--color-bg-subtle); color: var(--color-text-dark); }
+        .btn-act-delete:hover { background: var(--color-text-dark); color: var(--color-white); }
+        .toggle-switch { position: relative; display: inline-block; width: 44px; height: 24px; }
         .toggle-switch input { opacity: 0; width: 0; height: 0; }
-        .slider {
-            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
-            background-color: var(--color-border-input);
-            transition: var(--motion-base) var(--ease-out);
-            border-radius: 24px;
-        }
-        .slider:before {
-            position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
-            background-color: var(--color-white);
-            transition: var(--motion-base) var(--ease-out);
-            border-radius: 50%;
-        }
+        .slider { position: absolute; cursor: pointer; inset: 0; background-color: #CCC; transition: .3s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
         input:checked + .slider { background-color: var(--color-gold-primary); }
         input:checked + .slider:before { transform: translateX(20px); }
-
-        .card-surface-box {
-            background: var(--color-white);
-            border-radius: var(--radius-card);
-            padding: var(--space-8);
-            border: 1px solid var(--color-border);
-            box-shadow: var(--shadow-card);
+        .table-responsive { overflow-x: auto; }
+        .modal-error-box {
+            display: none; background: #FFEBEE; color: #C62828; border: 1px solid #FFCDD2;
+            border-radius: 10px; padding: 10px 12px; font-size: 0.83rem; margin-bottom: 14px;
         }
-
-        .table-responsive {
-            overflow-x: auto;
+        .modal-error-box.visible { display: block; }
+        .time-slots-grid-admin {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 8px;
         }
-
-        @media (max-width: 900px) {
-            .admin-sidebar-figma {
-                position: relative;
-                width: 100%;
-                min-height: auto;
-            }
-            .admin-main-viewport {
-                margin-left: 0;
-                padding: var(--space-6);
-            }
+        .time-chip-admin {
+            padding: 8px 6px; border-radius: 10px; border: 1px solid var(--color-border-input);
+            background: var(--color-white); font-size: 0.78rem; font-weight: 600; cursor: pointer;
+            color: var(--color-text-dark); transition: all 0.15s ease;
+        }
+        .time-chip-admin.active { background: var(--color-gold-primary); color: #fff; border-color: var(--color-gold-primary); }
+        .time-chip-admin:disabled { opacity: 0.42; cursor: not-allowed; text-decoration: line-through; background: #F4EFE8; }
+        .schedule-row-edit {
+            display: grid; grid-template-columns: 110px 1fr 1fr 80px 70px 70px; gap: 8px; align-items: center;
+            padding: 8px 0; border-bottom: 1px solid var(--color-border-subtle); font-size: 0.82rem;
+        }
+        @media (max-width: 960px) {
+            body { flex-direction: column; }
+            .admin-sidebar-figma { position: relative; width: 100%; min-height: auto; }
+            .admin-main-viewport { margin-left: 0; padding: var(--space-6); }
+            .schedule-row-edit { grid-template-columns: 1fr 1fr; }
         }
     </style>
 </head>
 <body>
 
-    <!-- ================= ADMIN SIDEBAR (FIGURA 4 & 6) ================= -->
-    <aside class="admin-sidebar-figma">
-        <div class="mb-8" style="padding-bottom: var(--space-6); border-bottom: 1px solid var(--color-border);">
-            <a th:href="@{/}" class="text-decoration-none" style="color: inherit;">
-                <h3 class="font-heading text-xl text-dark mb-1">
-                    Perfect Beauty
-                </h3>
-                <span class="text-xs uppercase text-gold font-bold" style="letter-spacing: 0.25em;">
-                    ADMIN PANEL
-                </span>
-            </a>
+<aside class="admin-sidebar-figma">
+    <div class="mb-8" style="padding-bottom: var(--space-6); border-bottom: 1px solid var(--color-border);">
+        <a th:href="@{/}" class="text-decoration-none" style="color: inherit;">
+            <h3 class="font-heading text-xl text-dark mb-1">Perfect Beauty</h3>
+            <span class="text-xs uppercase text-gold font-bold" style="letter-spacing: 0.25em;">PANEL ADMIN</span>
+        </a>
+    </div>
+
+    <nav class="d-flex flex-column gap-2">
+        <button type="button" class="admin-nav-link-btn active" onclick="switchAdminTab('dashboardTab', this)">
+            <th:block th:replace="~{fragments/atoms/icons :: dashboard}"></th:block>
+            <span>Dashboard</span>
+        </button>
+        <button type="button" class="admin-nav-link-btn" onclick="switchAdminTab('citasTab', this)">
+            <th:block th:replace="~{fragments/atoms/icons :: calendar}"></th:block>
+            <span>Gestión de Citas</span>
+        </button>
+        <button type="button" class="admin-nav-link-btn" onclick="switchAdminTab('clientesTab', this)">
+            <th:block th:replace="~{fragments/atoms/icons :: users}"></th:block>
+            <span>Clientes</span>
+        </button>
+        <button type="button" class="admin-nav-link-btn" onclick="switchAdminTab('serviciosTab', this)">
+            <th:block th:replace="~{fragments/atoms/icons :: scissors}"></th:block>
+            <span>Servicios</span>
+        </button>
+        <button type="button" class="admin-nav-link-btn" onclick="switchAdminTab('bloqueosTab', this)">
+            <th:block th:replace="~{fragments/atoms/icons :: sliders}"></th:block>
+            <span>Agenda y Bloqueos</span>
+        </button>
+        <button type="button" class="admin-nav-link-btn" onclick="switchAdminTab('reportesTab', this)">
+            <th:block th:replace="~{fragments/atoms/icons :: trending-up}"></th:block>
+            <span>Reportes CSV</span>
+        </button>
+        <button type="button" class="admin-nav-link-btn" onclick="switchAdminTab('perfilTab', this)">
+            <th:block th:replace="~{fragments/atoms/icons :: user}"></th:block>
+            <span>Mi Perfil</span>
+        </button>
+    </nav>
+
+    <div style="margin-top: auto; padding-top: var(--space-6); border-top: 1px solid var(--color-border);">
+        <a th:href="@{/}" class="btn-gold-pill w-100 text-xs text-center">← Ver Sitio Web</a>
+    </div>
+</aside>
+
+<main class="admin-main-viewport">
+
+    <div class="flex-between mb-8" style="flex-wrap:wrap; gap:14px;">
+        <div>
+            <span class="section-eyebrow">CHICLAYO · PANEL DE GESTIÓN</span>
+            <h1 class="font-heading text-3xl text-dark my-1">
+                Bienvenida, <span th:text="${usuarioActual.nombreCompleto}">Administradora</span>
+            </h1>
+            <p class="text-sm text-body">Gestión de citas, horarios por servicio, catálogo y reportes en Supabase.</p>
         </div>
 
-        <nav class="d-flex flex-column gap-2">
-            <button type="button" class="admin-nav-link-btn active" onclick="switchAdminTab('dashboardTab', this)">
-                <span>📊</span> <span>Dashboard</span>
-            </button>
-            <button type="button" class="admin-nav-link-btn" onclick="switchAdminTab('citasTab', this)">
-                <span>📅</span> <span>Gestión de Citas</span>
-            </button>
-            <button type="button" class="admin-nav-link-btn" onclick="switchAdminTab('clientesTab', this)">
-                <span>👥</span> <span>Clientes</span>
-            </button>
-            <button type="button" class="admin-nav-link-btn" onclick="switchAdminTab('serviciosTab', this)">
-                <span>✂️</span> <span>Servicios</span>
-            </button>
-            <button type="button" class="admin-nav-link-btn" onclick="switchAdminTab('reportesTab', this)">
-                <span>📈</span> <span>Reportes</span>
-            </button>
-        </nav>
-
-        <div style="margin-top: auto; padding-top: var(--space-6); border-top: 1px solid var(--color-border);">
-            <a th:href="@{/}" class="btn-gold-pill w-100 text-xs text-center">
-                ← Ver Sitio Web
-            </a>
-        </div>
-    </aside>
-
-    <!-- ================= MAIN CONTENT VIEWPORT ================= -->
-    <main class="admin-main-viewport">
-        
-        <!-- Topbar -->
-        <div class="flex-between mb-8">
-            <div>
-                <span class="section-eyebrow">CHICLAYO · PANEL DE GESTIÓN</span>
-                <h1 class="font-heading text-3xl text-dark my-1">
-                    Buenos Días, Administradora
-                </h1>
-                <p class="text-sm text-body">
-                    Sistema web de gestión de citas y reservas en tiempo real.
-                </p>
+        <div class="d-flex items-center gap-3" style="flex-wrap:wrap;">
+            <div class="card-surface-box py-2 px-4 text-xs font-semibold rounded-pill d-flex items-center gap-2">
+                <th:block th:replace="~{fragments/atoms/icons :: calendar}"></th:block>
+                <span th:text="${fechaActualFormateada}">05 de diciembre, 2026</span>
             </div>
-
-            <div class="d-flex items-center gap-4">
-                <div class="card-surface-box py-2 px-4 text-xs font-semibold rounded-pill">
-                    📅 <span th:text="${currentDateFormatted}">30 de agosto, 2026</span>
-                </div>
-                <button type="button" class="btn-gold-pill" onclick="openNewAppointmentModal()">
-                    + Nueva Cita
-                </button>
-            </div>
-        </div>
-
-        <!-- ================= TAB 1: DASHBOARD (FIGURA 4 & 6) ================= -->
-        <div id="dashboardTab" class="admin-tab-pane active">
-            <!-- 4 KPI Cards from Wireframe -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-6); margin-bottom: var(--space-10);">
-                <!-- Citas de Hoy -->
-                <div class="kpi-card-admin">
-                    <div class="kpi-icon-admin">📅</div>
-                    <div>
-                        <div id="kpiToday" class="font-heading text-3xl font-bold text-dark" th:text="${stats.totalToday}">6</div>
-                        <div class="text-xs font-bold uppercase text-muted">Citas de Hoy</div>
-                        <span class="text-xs text-success font-semibold">
-                            <span id="kpiConfirmed" th:text="${stats.confirmedToday}">2</span> confirmadas
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Ocupación -->
-                <div class="kpi-card-admin">
-                    <div class="kpi-icon-admin">⏳</div>
-                    <div>
-                        <div id="kpiOccupancy" class="font-heading text-3xl font-bold text-dark" th:text="${stats.occupancyPercentage} + '%'">75%</div>
-                        <div class="text-xs font-bold uppercase text-muted">Ocupación</div>
-                        <span class="text-xs text-muted">de capacidad diaria</span>
-                    </div>
-                </div>
-
-                <!-- Ingresos del Día -->
-                <div class="kpi-card-admin">
-                    <div class="kpi-icon-admin">💰</div>
-                    <div>
-                        <div id="kpiIncome" class="font-heading text-3xl font-bold text-gold" th:text="${stats.formattedTodayIncome}">S/ 395.00</div>
-                        <div class="text-xs font-bold uppercase text-muted">Ingresos del Día</div>
-                        <span class="text-xs text-muted">no cancelados</span>
-                    </div>
-                </div>
-
-                <!-- Clientas Activas -->
-                <div class="kpi-card-admin">
-                    <div class="kpi-icon-admin">👥</div>
-                    <div>
-                        <div id="kpiClients" class="font-heading text-3xl font-bold text-dark" th:text="${stats.totalClients}">48</div>
-                        <div class="text-xs font-bold uppercase text-muted">Clientas Registradas</div>
-                        <span class="text-xs text-muted">en Chiclayo</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Tabla Resumen Rápido (Figura 4) -->
-            <div class="card-surface-box">
-                <div class="flex-between mb-6">
-                    <div>
-                        <h3 class="font-heading text-xl text-dark">
-                            Próximas Citas para Hoy
-                        </h3>
-                        <p class="text-xs text-muted">
-                            Actualiza los estados inmediatamente con un clic.
-                        </p>
-                    </div>
-                    <button type="button" class="btn-link-explore text-gold text-sm" onclick="switchAdminTab('citasTab', document.querySelectorAll('.admin-nav-link-btn')[1])">
-                        Ver todas las citas →
-                    </button>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="admin-data-table" id="dashboardQuickTable">
-                        <thead>
-                            <tr>
-                                <th>Código</th>
-                                <th>Cliente</th>
-                                <th>Servicio</th>
-                                <th>Hora</th>
-                                <th>Total</th>
-                                <th>Estado</th>
-                                <th class="text-right">Acciones Rápidas</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr th:each="app : ${appointments}" th:data-id="${app.id}" th:data-client="${app.clientName}" th:data-time="${app.appointmentTime}" th:data-status="${app.status.name()}">
-                                <td><strong class="text-gold" th:text="${app.code}">PBS-001</strong></td>
-                                <td>
-                                    <strong th:text="${app.clientName}">Luciana Torres</strong><br>
-                                    <span class="text-xs text-muted" th:text="${app.clientPhone}">974 812 390</span>
-                                </td>
-                                <td th:text="${app.serviceNames}">Corte y peinado</td>
-                                <td><span class="badge-price-desde" th:text="${app.appointmentTime}">9:00 am</span></td>
-                                <td><strong th:text="${app.formattedPrice}">S/ 105.00</strong></td>
-                                <td>
-                                    <span th:class="'status-pill ' + ${app.status.name()}" th:text="${app.status.label}">Confirmada</span>
-                                </td>
-                                <td class="text-right">
-                                    <div class="tooltip-wrap">
-                                        <button type="button" class="btn-act btn-act-confirm btn-action-confirm">✓ Confirmar</button>
-                                        <span class="tooltip-bubble">Confirmar cita</span>
-                                    </div>
-                                    <div class="tooltip-wrap">
-                                        <button type="button" class="btn-act btn-act-reschedule btn-action-reschedule">🔄 Reprogramar</button>
-                                        <span class="tooltip-bubble">Cambiar fecha u hora</span>
-                                    </div>
-                                    <div class="tooltip-wrap">
-                                        <button type="button" class="btn-act btn-act-cancel btn-action-cancel">✕ Cancelar</button>
-                                        <span class="tooltip-bubble">Anular cita</span>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= TAB 2: GESTIÓN DE CITAS ================= -->
-        <div id="citasTab" class="admin-tab-pane">
-            <div class="card-surface-box">
-                
-                <!-- Filters & Search Toolbar with Dropdown and Tooltips -->
-                <div class="flex-between flex-wrap gap-4 mb-6">
-                    <div class="d-flex items-center gap-2 flex-wrap">
-                        <button type="button" class="btn-gold-pill py-2 px-3 text-xs" onclick="filterTableByStatus('TODAS', this)">Todas</button>
-                        <button type="button" class="btn-white-pill py-2 px-3 text-xs" onclick="filterTableByStatus('CONFIRMADA', this)">Confirmadas</button>
-                        <button type="button" class="btn-white-pill py-2 px-3 text-xs" onclick="filterTableByStatus('PENDIENTE', this)">Pendientes</button>
-                        <button type="button" class="btn-white-pill py-2 px-3 text-xs" onclick="filterTableByStatus('CANCELADA', this)">Canceladas</button>
-                        
-                        <!-- Dropdown Filter for Quick Access -->
-                        <div class="dropdown-wrap" id="statusFilterDropdownWrap">
-                            <button type="button" class="btn-white-pill py-2 px-3 text-xs" onclick="toggleStatusDropdown(event)">
-                                <span>Filtrar por Estado ▾</span>
-                            </button>
-                            <div class="dropdown-menu-box" id="adminStatusDropdown">
-                                <button type="button" class="dropdown-item-btn" onclick="selectStatusFilter('TODAS')">🔘 Todas</button>
-                                <button type="button" class="dropdown-item-btn" onclick="selectStatusFilter('CONFIRMADA')">✅ Confirmadas</button>
-                                <button type="button" class="dropdown-item-btn" onclick="selectStatusFilter('PENDIENTE')">⏳ Pendientes</button>
-                                <button type="button" class="dropdown-item-btn" onclick="selectStatusFilter('CANCELADA')">❌ Canceladas</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div style="max-width: 320px; width: 100%;">
-                        <input type="text" id="appointmentSearchBox" class="input-figma" placeholder="Buscar por cliente, servicio o teléfono..." oninput="handleLiveSearch(this)">
-                    </div>
-                </div>
-
-                <!-- Complete Table -->
-                <div class="table-responsive">
-                    <table class="admin-data-table" id="fullAppointmentsTable">
-                        <thead>
-                            <tr>
-                                <th>Código</th>
-                                <th>Cliente</th>
-                                <th>Servicio</th>
-                                <th>Fecha</th>
-                                <th>Hora</th>
-                                <th>Total</th>
-                                <th>Estado</th>
-                                <th class="text-right">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody id="fullAppointmentsBody">
-                            <tr th:each="app : ${appointments}" th:data-status="${app.status.name()}" th:data-id="${app.id}" th:data-client="${app.clientName}" th:data-time="${app.appointmentTime}">
-                                <td><strong class="text-gold" th:text="${app.code}">PBS-001</strong></td>
-                                <td class="col-client-data">
-                                    <strong th:text="${app.clientName}">Luciana Torres</strong><br>
-                                    <span class="text-xs text-muted" th:text="${app.clientPhone}">974 812 390</span>
-                                </td>
-                                <td class="col-service-data" th:text="${app.serviceNames}">Corte y peinado</td>
-                                <td th:text="${app.formattedDate}">27/10/2026</td>
-                                <td><span class="badge-price-desde" th:text="${app.appointmentTime}">9:00 am</span></td>
-                                <td><strong th:text="${app.formattedPrice}">S/ 105.00</strong></td>
-                                <td class="col-status-cell">
-                                    <span th:class="'status-pill ' + ${app.status.name()}" th:text="${app.status.label}">Confirmada</span>
-                                </td>
-                                <td class="text-right">
-                                    <div class="tooltip-wrap">
-                                        <button type="button" class="btn-act btn-act-confirm btn-action-confirm">✓</button>
-                                        <span class="tooltip-bubble">Confirmar</span>
-                                    </div>
-                                    <div class="tooltip-wrap">
-                                        <button type="button" class="btn-act btn-act-reschedule btn-action-reschedule">🔄</button>
-                                        <span class="tooltip-bubble">Reprogramar</span>
-                                    </div>
-                                    <div class="tooltip-wrap">
-                                        <button type="button" class="btn-act btn-act-cancel btn-action-cancel">✕</button>
-                                        <span class="tooltip-bubble">Cancelar</span>
-                                    </div>
-                                    <div class="tooltip-wrap">
-                                        <button type="button" class="btn-act btn-act-delete btn-action-delete">🗑</button>
-                                        <span class="tooltip-bubble">Eliminar</span>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= TAB 3: CLIENTES (FIGURA 6) ================= -->
-        <div id="clientesTab" class="admin-tab-pane">
-            <div class="card-surface-box">
-                <div class="flex-between mb-6">
-                    <div>
-                        <h3 class="font-heading text-xl text-dark">
-                            Directorio de Clientas Registradas
-                        </h3>
-                        <p class="text-xs text-muted">
-                            Historial de visitas y datos de contacto en Chiclayo.
-                        </p>
-                    </div>
-                    <button type="button" class="btn-gold-pill" onclick="openNewAppointmentModal()">
-                        + Registrar Clienta
-                    </button>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="admin-data-table" id="clientsDirectoryTable">
-                        <thead>
-                            <tr>
-                                <th>Nombre</th>
-                                <th>Teléfono (WhatsApp)</th>
-                                <th>Correo Electrónico</th>
-                                <th>Total Citas</th>
-                                <th>Último Servicio</th>
-                                <th class="text-right">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody id="clientsTableBody">
-                            <!-- Populated dynamically via JavaScript fetch -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= TAB 4: SERVICIOS (FIGURA 6) ================= -->
-        <div id="serviciosTab" class="admin-tab-pane">
-            <div class="card-surface-box">
-                <div class="flex-between mb-6">
-                    <div>
-                        <h3 class="font-heading text-xl text-dark">
-                            Catálogo de Servicios del Salón
-                        </h3>
-                        <p class="text-xs text-muted">
-                            Activa, desactiva o agrega nuevos servicios al catálogo.
-                        </p>
-                    </div>
-                    <button type="button" class="btn-gold-pill" onclick="openNewServiceModal()">
-                        + Nuevo Servicio
-                    </button>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="admin-data-table">
-                        <thead>
-                            <tr>
-                                <th>Servicio</th>
-                                <th>Categoría</th>
-                                <th>Precio</th>
-                                <th>Duración</th>
-                                <th>Estado Activo</th>
-                                <th class="text-right">Acción</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr th:each="s : ${services}">
-                                <td>
-                                    <strong th:text="${s.name}">Corte de cabello</strong>
-                                    <div class="text-xs text-muted" th:text="${s.description}">Incluye asesoría</div>
-                                </td>
-                                <td><span class="badge-price-desde" th:text="${s.category.displayName}">Corte</span></td>
-                                <td><strong class="text-gold" th:text="${s.formattedPrice}">S/ 45.00</strong></td>
-                                <td th:text="${s.formattedDuration}">45 min</td>
-                                <td>
-                                    <label class="toggle-switch">
-                                        <input type="checkbox" th:checked="${s.active}" class="srv-toggle-checkbox" th:data-id="${s.id}">
-                                        <span class="slider"></span>
-                                    </label>
-                                </td>
-                                <td class="text-right">
-                                    <button class="btn-act btn-act-delete" onclick="alert('Configuración guardada')">Editar</button>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= TAB 5: REPORTES (FIGURA 6) ================= -->
-        <div id="reportesTab" class="admin-tab-pane">
-            <div class="card-surface-box">
-                <h3 class="font-heading text-xl text-dark mb-2">
-                    Reportes y Exportación de Datos
-                </h3>
-                <p class="text-xs text-muted mb-6">Descarga informes en formato Excel / PDF para el control de caja y fidelización.</p>
-
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-6);">
-                    <div class="card-surface-box text-center p-6" style="background: var(--color-bg-body);">
-                        <div class="text-3xl mb-2">📊</div>
-                        <h4 class="text-md text-dark mb-1">Citas del Mes</h4>
-                        <p class="text-xs text-muted mb-4">Métricas de ocupación y asistencia.</p>
-                        <button type="button" class="btn-gold-pill text-xs py-2 px-4" onclick="triggerReportDownload('Citas')">Descargar</button>
-                    </div>
-
-                    <div class="card-surface-box text-center p-6" style="background: var(--color-bg-body);">
-                        <div class="text-3xl mb-2">👥</div>
-                        <h4 class="text-md text-dark mb-1">Reporte de Clientes</h4>
-                        <p class="text-xs text-muted mb-4">Fidelización y recurrencia.</p>
-                        <button type="button" class="btn-gold-pill text-xs py-2 px-4" onclick="triggerReportDownload('Clientes')">Descargar</button>
-                    </div>
-
-                    <div class="card-surface-box text-center p-6" style="background: var(--color-bg-body);">
-                        <div class="text-3xl mb-2">✂️</div>
-                        <h4 class="text-md text-dark mb-1">Servicios Más Pedidos</h4>
-                        <p class="text-xs text-muted mb-4">Balayage, maquillaje, corte.</p>
-                        <button type="button" class="btn-gold-pill text-xs py-2 px-4" onclick="triggerReportDownload('Servicios')">Descargar</button>
-                    </div>
-
-                    <div class="card-surface-box text-center p-6" style="background: var(--color-bg-body);">
-                        <div class="text-3xl mb-2">💰</div>
-                        <h4 class="text-md text-dark mb-1">Reporte de Ingresos</h4>
-                        <p class="text-xs text-muted mb-4">Facturación y proyecciones.</p>
-                        <button type="button" class="btn-gold-pill text-xs py-2 px-4" onclick="triggerReportDownload('Ingresos')">Descargar</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    </main>
-
-    <!-- ================= MODAL: NUEVA CITA MANUAL (ADMIN) ================= -->
-    <div id="newAppointmentModal" class="figma-modal-backdrop">
-        <div class="category-modal-card" style="max-width: 580px;">
-            <div class="category-modal-header">
-                <h3>+ Agendar Cita Manual</h3>
-                <button type="button" class="btn-close-modal" onclick="closeAdminModals()">✕</button>
-            </div>
-            <form onsubmit="handleAdminCreateAppointment(event)">
-                <div class="mb-3">
-                    <label class="label-figma">Nombre de la Clienta <span class="req">*</span></label>
-                    <input type="text" id="adminNewClientName" class="input-figma" placeholder="Ej. Camila Flores" required>
-                </div>
-                <div class="d-flex gap-4 mb-3">
-                    <div class="flex-grow-1">
-                        <label class="label-figma">Teléfono WhatsApp <span class="req">*</span></label>
-                        <input type="tel" id="adminNewClientPhone" class="input-figma" placeholder="974 812 390" required>
-                    </div>
-                    <div class="flex-grow-1">
-                        <label class="label-figma">Correo Electrónico</label>
-                        <input type="email" id="adminNewClientEmail" class="input-figma" placeholder="camila@gmail.com">
-                    </div>
-                </div>
-                <div class="mb-3">
-                    <label class="label-figma">Servicio a Realizar <span class="req">*</span></label>
-                    <select id="adminNewServiceId" class="input-figma" required>
-                        <option th:each="s : ${services}" th:value="${s.id}" th:text="${s.name + ' - ' + s.formattedPrice}"></option>
-                    </select>
-                </div>
-                <div class="d-flex gap-4 mb-5">
-                    <div class="flex-grow-1">
-                        <label class="label-figma">Fecha de Cita <span class="req">*</span></label>
-                        <input type="date" id="adminNewDate" class="input-figma" required>
-                    </div>
-                    <div class="flex-grow-1">
-                        <label class="label-figma">Horario <span class="req">*</span></label>
-                        <select id="adminNewTime" class="input-figma" required>
-                            <option value="09:00 a.m.">09:00 a.m.</option>
-                            <option value="10:00 a.m.">10:00 a.m.</option>
-                            <option value="11:00 a.m.">11:00 a.m.</option>
-                            <option value="02:00 p.m.">02:00 p.m.</option>
-                            <option value="03:00 p.m.">03:00 p.m.</option>
-                            <option value="04:00 p.m.">04:00 p.m.</option>
-                            <option value="05:00 p.m.">05:00 p.m.</option>
-                            <option value="06:00 p.m.">06:00 p.m.</option>
-                        </select>
-                    </div>
-                </div>
-                <button type="submit" id="adminSubmitBtn" class="btn-gold-pill w-100">
-                    <span id="adminBtnSpinner" class="btn-spinner d-none"></span>
-                    <span id="adminBtnText">✓ Guardar y Confirmar Cita</span>
-                </button>
+            <button type="button" class="btn-gold-pill" onclick="openNewAppointmentModal()">+ Nueva Cita</button>
+            <form th:action="@{/cerrar-sesion}" method="post" style="display:inline;">
+                <button type="submit" class="btn-white-pill py-2 px-3 text-xs" style="cursor:pointer;">Cerrar sesión</button>
             </form>
         </div>
     </div>
 
-    <!-- ================= MODAL: REPROGRAMAR CITA ================= -->
-    <div id="rescheduleModal" class="figma-modal-backdrop">
-        <div class="category-modal-card" style="max-width: 480px;">
-            <div class="category-modal-header">
-                <h3>🔄 Reprogramar Cita</h3>
-                <button type="button" class="btn-close-modal" onclick="closeAdminModals()">✕</button>
-            </div>
-            <form onsubmit="handleRescheduleSubmit(event)">
-                <input type="hidden" id="rescheduleAppId">
-                <p class="text-sm text-body mb-4">
-                    Reprogramando turno para: <strong id="rescheduleClientName" class="text-dark">Cliente</strong>
-                </p>
-                <div class="mb-3">
-                    <label class="label-figma">Nueva Fecha <span class="req">*</span></label>
-                    <input type="date" id="rescheduleNewDate" class="input-figma" required>
-                </div>
-                <div class="mb-5">
-                    <label class="label-figma">Nuevo Horario <span class="req">*</span></label>
-                    <select id="rescheduleNewTime" class="input-figma" required>
-                        <option value="09:00 a.m.">09:00 a.m.</option>
-                        <option value="10:00 a.m.">10:00 a.m.</option>
-                        <option value="11:00 a.m.">11:00 a.m.</option>
-                        <option value="02:00 p.m.">02:00 p.m.</option>
-                        <option value="03:00 p.m.">03:00 p.m.</option>
-                        <option value="04:00 p.m.">04:00 p.m.</option>
-                        <option value="05:00 p.m.">05:00 p.m.</option>
-                    </select>
-                </div>
-                <button type="submit" class="btn-gold-pill w-100">
-                    Confirmar Nueva Fecha y Hora
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- ================= MODAL: NUEVO SERVICIO ================= -->
-    <div id="newServiceModal" class="figma-modal-backdrop">
-        <div class="category-modal-card" style="max-width: 500px;">
-            <div class="category-modal-header">
-                <h3>✂️ Agregar Nuevo Servicio</h3>
-                <button type="button" class="btn-close-modal" onclick="closeAdminModals()">✕</button>
-            </div>
-            <form onsubmit="handleCreateService(event)">
-                <div class="mb-3">
-                    <label class="label-figma">Nombre del Servicio <span class="req">*</span></label>
-                    <input type="text" id="newSrvName" class="input-figma" placeholder="Ej. Ondas Glamour" required>
-                </div>
-                <div class="mb-3">
-                    <label class="label-figma">Categoría <span class="req">*</span></label>
-                    <select id="newSrvCategory" class="input-figma" required>
-                        <option value="CORTE_PEINADO">Corte & Peinado</option>
-                        <option value="MAQUILLAJE">Maquillaje</option>
-                        <option value="COLORACION">Coloración</option>
-                        <option value="SPA_TRATAMIENTOS">Spa & tratamientos</option>
-                    </select>
-                </div>
-                <div class="d-flex gap-4 mb-3">
-                    <div class="flex-grow-1">
-                        <label class="label-figma">Precio (S/) <span class="req">*</span></label>
-                        <input type="number" step="0.50" id="newSrvPrice" class="input-figma" placeholder="75.00" required>
-                    </div>
-                    <div class="flex-grow-1">
-                        <label class="label-figma">Duración (min) <span class="req">*</span></label>
-                        <input type="number" id="newSrvDuration" class="input-figma" placeholder="45" required>
-                    </div>
-                </div>
-                <div class="mb-5">
-                    <label class="label-figma">Descripción</label>
-                    <textarea id="newSrvDesc" class="input-figma" rows="2" placeholder="Detalles del tratamiento..."></textarea>
-                </div>
-                <button type="submit" class="btn-gold-pill w-100">
-                    Guardar en Catálogo
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- Administrative Logic & Microinteractions -->
-    <script>
-        // Set default dates
-        const adminDateElem = document.getElementById('adminNewDate');
-        if (adminDateElem) adminDateElem.value = new Date().toISOString().split('T')[0];
-        const reschedDateElem = document.getElementById('rescheduleNewDate');
-        if (reschedDateElem) reschedDateElem.value = new Date().toISOString().split('T')[0];
-
-        // Status Dropdown Microinteraction
-        function toggleStatusDropdown(e) {
-            e.stopPropagation();
-            const wrap = document.getElementById('statusFilterDropdownWrap');
-            if (wrap) wrap.classList.toggle('open');
-        }
-
-        function selectStatusFilter(status) {
-            const wrap = document.getElementById('statusFilterDropdownWrap');
-            if (wrap) wrap.classList.remove('open');
-            filterTableByStatus(status, null);
-        }
-
-        document.addEventListener('click', () => {
-            const wrap = document.getElementById('statusFilterDropdownWrap');
-            if (wrap) wrap.classList.remove('open');
-        });
-
-        // Event delegation for table action buttons
-        document.addEventListener('click', (e) => {
-            const btnConfirm = e.target.closest('.btn-action-confirm');
-            const btnReschedule = e.target.closest('.btn-action-reschedule');
-            const btnCancel = e.target.closest('.btn-action-cancel');
-            const btnDelete = e.target.closest('.btn-action-delete');
-
-            if (btnConfirm) {
-                const tr = btnConfirm.closest('tr');
-                const id = tr.getAttribute('data-id');
-                updateStatus(id, 'CONFIRMADA');
-            } else if (btnReschedule) {
-                const tr = btnReschedule.closest('tr');
-                const id = tr.getAttribute('data-id');
-                const client = tr.getAttribute('data-client') || 'Cliente';
-                const time = tr.getAttribute('data-time') || '10:00 a.m.';
-                openRescheduleModal(id, client, time);
-            } else if (btnCancel) {
-                const tr = btnCancel.closest('tr');
-                const id = tr.getAttribute('data-id');
-                updateStatus(id, 'CANCELADA');
-            } else if (btnDelete) {
-                const tr = btnDelete.closest('tr');
-                const id = tr.getAttribute('data-id');
-                deleteAppointmentRow(id);
-            }
-        });
-
-        // Event listener for toggle service active switches
-        document.addEventListener('change', (e) => {
-            const toggle = e.target.closest('.srv-toggle-checkbox');
-            if (toggle) {
-                const id = toggle.getAttribute('data-id');
-                toggleServiceActive(id);
-            }
-        });
-
-        // 1. Tab Switching
-        function switchAdminTab(tabId, btn) {
-            document.querySelectorAll('.admin-nav-link-btn').forEach(b => b.classList.remove('active'));
-            document.querySelectorAll('.admin-tab-pane').forEach(p => p.classList.remove('active'));
-
-            btn.classList.add('active');
-            const targetPane = document.getElementById(tabId);
-            if (targetPane) {
-                targetPane.classList.add('active');
-                if (tabId === 'clientesTab') {
-                    loadClientsDirectory();
-                }
-            }
-        }
-
-        // 2. Filter Table by Status
-        function filterTableByStatus(status, btn) {
-            if (btn) {
-                document.querySelectorAll('#citasTab .btn-gold-pill, #citasTab .btn-white-pill').forEach(b => {
-                    b.className = 'btn-white-pill py-2 px-3 text-xs';
-                });
-                btn.className = 'btn-gold-pill py-2 px-3 text-xs';
-            }
-
-            const rows = document.querySelectorAll('#fullAppointmentsBody tr');
-            rows.forEach(r => {
-                const rowStatus = r.getAttribute('data-status');
-                if (status === 'TODAS' || rowStatus === status) {
-                    r.style.display = '';
-                } else {
-                    r.style.display = 'none';
-                }
-            });
-        }
-
-        // 3. Live Search
-        function handleLiveSearch(input) {
-            const query = input.value.toLowerCase().trim();
-            const rows = document.querySelectorAll('#fullAppointmentsBody tr');
-            rows.forEach(r => {
-                const text = r.textContent.toLowerCase();
-                r.style.display = text.includes(query) ? '' : 'none';
-            });
-        }
-
-        // 4. Update Status via REST
-        async function updateStatus(id, newStatus) {
-            try {
-                const res = await fetch(`/api/citas/${id}/status`, {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ status: newStatus })
-                });
-                const data = await res.json();
-                if (res.ok) {
-                    showToast('Estado Actualizado', `La cita #${id} ahora está ${newStatus}`);
-                    document.querySelectorAll(`tr[data-id="${id}"]`).forEach(tr => {
-                        tr.setAttribute('data-status', newStatus);
-                        const pill = tr.querySelector('.status-pill');
-                        if (pill) {
-                            pill.className = `status-pill ${newStatus}`;
-                            pill.textContent = newStatus === 'CONFIRMADA' ? 'Confirmada' : (newStatus === 'CANCELADA' ? 'Cancelada' : 'Reprogramada');
-                        }
-                    });
-                    refreshStats();
-                }
-            } catch (err) {
-                console.error(err);
-            }
-        }
-
-        // 5. Reschedule Modal & Action
-        function openRescheduleModal(id, clientName, currentTime) {
-            document.getElementById('rescheduleAppId').value = id;
-            document.getElementById('rescheduleClientName').textContent = clientName;
-            document.getElementById('rescheduleModal').classList.add('active');
-        }
-
-        async function handleRescheduleSubmit(e) {
-            e.preventDefault();
-            const id = document.getElementById('rescheduleAppId').value;
-            const newDate = document.getElementById('rescheduleNewDate').value;
-            const newTime = document.getElementById('rescheduleNewTime').value;
-
-            try {
-                const res = await fetch(`/api/citas/${id}/reschedule`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ newDate, newTime })
-                });
-                if (res.ok) {
-                    closeAdminModals();
-                    showToast('Cita Reprogramada', `Nuevo horario: ${newDate} a las ${newTime}`);
-                    setTimeout(() => location.reload(), 600);
-                }
-            } catch (err) {
-                console.error(err);
-            }
-        }
-
-        // 6. Delete Appointment
-        async function deleteAppointmentRow(id) {
-            if (!confirm('¿Estás seguro de eliminar este registro permanentemente?')) return;
-            try {
-                const res = await fetch(`/api/citas/${id}`, { method: 'DELETE' });
-                if (res.ok) {
-                    document.querySelectorAll(`tr[data-id="${id}"]`).forEach(tr => {
-                        tr.style.opacity = '0';
-                        setTimeout(() => tr.remove(), 250);
-                    });
-                    showToast('Cita Eliminada', 'El turno ha sido retirado.');
-                    refreshStats();
-                }
-            } catch (err) {
-                console.error(err);
-            }
-        }
-
-        // 7. Admin Create Appointment with Loading State
-        function openNewAppointmentModal() {
-            document.getElementById('newAppointmentModal').classList.add('active');
-        }
-
-        async function handleAdminCreateAppointment(e) {
-            e.preventDefault();
-
-            const submitBtn = document.getElementById('adminSubmitBtn');
-            const spinner = document.getElementById('adminBtnSpinner');
-            const btnText = document.getElementById('adminBtnText');
-
-            if (submitBtn && spinner && btnText) {
-                submitBtn.disabled = true;
-                spinner.classList.remove('d-none');
-                btnText.textContent = 'Guardando cita...';
-            }
-
-            const clientName = document.getElementById('adminNewClientName').value.trim();
-            const clientPhone = document.getElementById('adminNewClientPhone').value.trim();
-            const clientEmail = document.getElementById('adminNewClientEmail').value.trim();
-            const serviceId = Number(document.getElementById('adminNewServiceId').value);
-            const appointmentDate = document.getElementById('adminNewDate').value;
-            const appointmentTime = document.getElementById('adminNewTime').value;
-
-            const payload = {
-                clientName,
-                clientPhone,
-                clientEmail,
-                serviceIds: [serviceId],
-                appointmentDate,
-                appointmentTime,
-                notes: 'Registrado desde panel administrativo'
-            };
-
-            try {
-                const res = await fetch('/api/citas', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                if (res.ok) {
-                    setTimeout(() => {
-                        closeAdminModals();
-                        showToast('¡Cita Registrada!', `Agendada para ${clientName}`);
-                        setTimeout(() => location.reload(), 600);
-                    }, 400);
-                }
-            } catch (err) {
-                console.error(err);
-                if (submitBtn && spinner && btnText) {
-                    submitBtn.disabled = false;
-                    spinner.classList.add('d-none');
-                    btnText.textContent = '✓ Guardar y Confirmar Cita';
-                }
-            }
-        }
-
-        // 8. Clients Directory Loading
-        async function loadClientsDirectory() {
-            try {
-                const res = await fetch('/api/clientes');
-                if (res.ok) {
-                    const clients = await res.json();
-                    const tbody = document.getElementById('clientsTableBody');
-                    let html = '';
-                    clients.forEach(c => {
-                        html += `
-                            <tr>
-                                <td><strong>${c.name}</strong></td>
-                                <td><span>📞 ${c.phone}</span></td>
-                                <td><span class="text-muted">${c.email}</span></td>
-                                <td><span class="badge-price-desde">${c.totalVisits} cita(s)</span></td>
-                                <td>${c.lastService || 'General'}</td>
-                                <td class="text-right">
-                                    <button class="btn-act btn-act-confirm" onclick="showToast('Ficha de Clienta', 'Historial verificado.')">Ver Ficha</button>
-                                </td>
-                            </tr>
-                        `;
-                    });
-                    tbody.innerHTML = html;
-                }
-            } catch (e) {
-                console.warn(e);
-            }
-        }
-
-        // 9. New Service Creation
-        function openNewServiceModal() {
-            document.getElementById('newServiceModal').classList.add('active');
-        }
-
-        async function handleCreateService(e) {
-            e.preventDefault();
-            const name = document.getElementById('newSrvName').value.trim();
-            const category = document.getElementById('newSrvCategory').value;
-            const price = parseFloat(document.getElementById('newSrvPrice').value);
-            const durationMinutes = parseInt(document.getElementById('newSrvDuration').value, 10);
-            const description = document.getElementById('newSrvDesc').value.trim();
-
-            const payload = { name, category, price, durationMinutes, description };
-
-            try {
-                const res = await fetch('/api/servicios', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                if (res.ok) {
-                    closeAdminModals();
-                    showToast('Servicio Creado', `${name} agregado al catálogo.`);
-                    setTimeout(() => location.reload(), 600);
-                }
-            } catch (err) {
-                console.error(err);
-            }
-        }
-
-        async function toggleServiceActive(id) {
-            try {
-                await fetch(`/api/servicios/${id}/toggle`, { method: 'PATCH' });
-                showToast('Catálogo', 'Disponibilidad actualizada.');
-            } catch (err) {
-                console.error(err);
-            }
-        }
-
-        // 10. Refresh Stats
-        async function refreshStats() {
-            try {
-                const res = await fetch('/api/stats');
-                if (res.ok) {
-                    const s = await res.json();
-                    document.getElementById('kpiToday').textContent = s.totalToday;
-                    document.getElementById('kpiConfirmed').textContent = s.confirmedToday;
-                    document.getElementById('kpiOccupancy').textContent = s.occupancyPercentage + '%';
-                    document.getElementById('kpiIncome').textContent = s.formattedTodayIncome;
-                    document.getElementById('kpiClients').textContent = s.totalClients;
-                }
-            } catch (e) {
-                console.warn(e);
-            }
-        }
-
-        function closeAdminModals() {
-            document.querySelectorAll('.figma-modal-backdrop').forEach(m => m.classList.remove('active'));
-        }
-
-        function showToast(title, msg) {
-            let toast = document.createElement('div');
-            toast.className = 'toast-luxury';
-            toast.innerHTML = `
-                <div class="text-xl">✨</div>
+    <!-- TAB 1: DASHBOARD -->
+    <div id="dashboardTab" class="admin-tab-pane active">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-6); margin-bottom: var(--space-10);">
+            <div class="kpi-card-admin">
+                <div class="kpi-icon-admin"><th:block th:replace="~{fragments/atoms/icons :: calendar}"></th:block></div>
                 <div>
-                    <strong class="d-block text-sm text-dark">${title}</strong>
-                    <span class="text-xs text-body">${msg}</span>
+                    <div id="kpiToday" class="font-heading text-3xl font-bold text-dark" th:text="${estadisticas.totalHoy}">0</div>
+                    <div class="text-xs font-bold uppercase text-muted">Citas de Hoy</div>
+                    <span class="text-xs text-success font-semibold"><span id="kpiConfirmed" th:text="${estadisticas.confirmadasHoy}">0</span> confirmadas</span>
                 </div>
-            `;
-            document.body.appendChild(toast);
-            setTimeout(() => toast.remove(), 3200);
+            </div>
+            <div class="kpi-card-admin">
+                <div class="kpi-icon-admin"><th:block th:replace="~{fragments/atoms/icons :: clock}"></th:block></div>
+                <div>
+                    <div id="kpiOccupancy" class="font-heading text-3xl font-bold text-dark" th:text="${estadisticas.porcentajeOcupacion} + '%'">0%</div>
+                    <div class="text-xs font-bold uppercase text-muted">Ocupación</div>
+                    <span class="text-xs text-muted">de capacidad diaria</span>
+                </div>
+            </div>
+            <div class="kpi-card-admin">
+                <div class="kpi-icon-admin"><th:block th:replace="~{fragments/atoms/icons :: dollar}"></th:block></div>
+                <div>
+                    <div id="kpiIncome" class="font-heading text-3xl font-bold text-gold" th:text="${estadisticas.ingresosHoyFormateado}">S/ 0.00</div>
+                    <div class="text-xs font-bold uppercase text-muted">Ingresos del Día</div>
+                    <span class="text-xs text-muted">no cancelados</span>
+                </div>
+            </div>
+            <div class="kpi-card-admin">
+                <div class="kpi-icon-admin"><th:block th:replace="~{fragments/atoms/icons :: users}"></th:block></div>
+                <div>
+                    <div id="kpiClients" class="font-heading text-3xl font-bold text-dark" th:text="${estadisticas.totalClientes}">0</div>
+                    <div class="text-xs font-bold uppercase text-muted">Clientas Registradas</div>
+                    <span class="text-xs text-muted">en Chiclayo</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-surface-box">
+            <div class="flex-between mb-6">
+                <div>
+                    <h3 class="font-heading text-xl text-dark">Últimas Citas Registradas</h3>
+                    <p class="text-xs text-muted">Actualiza los estados inmediatamente con validación en servidor.</p>
+                </div>
+                <button type="button" class="btn-link-explore text-gold text-sm" onclick="switchAdminTab('citasTab', document.querySelectorAll('.admin-nav-link-btn')[1])">
+                    Ver todas las citas →
+                </button>
+            </div>
+            <div class="table-responsive">
+                <table class="admin-data-table" id="dashboardQuickTable">
+                    <thead>
+                    <tr>
+                        <th>Código</th><th>Cliente</th><th>Servicio</th><th>Fecha</th><th>Hora</th><th>Total</th><th>Estado</th><th class="text-right">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="app : ${citas}" th:data-id="${app.id}" th:data-client="${app.nombreCliente}" th:data-time="${app.horaCita}" th:data-status="${app.estado.name()}">
+                        <td><strong class="text-gold" th:text="${app.codigo}">PBS-001</strong></td>
+                        <td><strong th:text="${app.nombreCliente}">Cliente</strong><br><span class="text-xs text-muted" th:text="${app.telefonoCliente}">974000000</span></td>
+                        <td th:text="${app.nombresServicios}">Servicio</td>
+                        <td th:text="${app.fechaFormateada}">05/12/2026</td>
+                        <td><span class="badge-price-desde" th:text="${app.horaCita}">09:00 a.m.</span></td>
+                        <td><strong th:text="${app.precioTotalFormateado}">S/ 45.00</strong></td>
+                        <td><span th:class="'status-pill ' + ${app.estado.name()}" th:text="${app.estado.etiqueta}">Pendiente</span></td>
+                        <td class="text-right" style="white-space:nowrap;">
+                            <button type="button" class="btn-act btn-act-confirm" th:onclick="|updateStatus(${app.id}, 'CONFIRMADA')|">Confirmar</button>
+                            <button type="button" class="btn-act btn-act-complete" th:onclick="|updateStatus(${app.id}, 'COMPLETADA')|">Completar</button>
+                            <button type="button" class="btn-act btn-act-reschedule" th:data-id="${app.id}" th:data-client="${app.nombreCliente}" th:data-services="${#strings.listJoin(app.servicios.![id], ',')}" onclick="openRescheduleModalFromBtn(this)">Reprogramar</button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: GESTIÓN DE CITAS -->
+    <div id="citasTab" class="admin-tab-pane">
+        <div class="card-surface-box">
+            <div class="flex-between mb-6" style="flex-wrap: wrap; gap: var(--space-4);">
+                <div class="d-flex gap-2" style="flex-wrap: wrap;">
+                    <button type="button" class="btn-gold-pill py-2 px-3 text-xs" onclick="filterTableByStatus('TODAS', this)">Todas</button>
+                    <button type="button" class="btn-white-pill py-2 px-3 text-xs" onclick="filterTableByStatus('PENDIENTE', this)">Pendientes</button>
+                    <button type="button" class="btn-white-pill py-2 px-3 text-xs" onclick="filterTableByStatus('CONFIRMADA', this)">Confirmadas</button>
+                    <button type="button" class="btn-white-pill py-2 px-3 text-xs" onclick="filterTableByStatus('REPROGRAMADA', this)">Reprogramadas</button>
+                    <button type="button" class="btn-white-pill py-2 px-3 text-xs" onclick="filterTableByStatus('COMPLETADA', this)">Completadas</button>
+                    <button type="button" class="btn-white-pill py-2 px-3 text-xs" onclick="filterTableByStatus('CANCELADA', this)">Canceladas</button>
+                </div>
+                <div class="d-flex gap-2" style="flex-wrap: wrap;">
+                    <input type="date" id="adminDateFilter" class="input-figma" style="width:160px; padding:8px 12px;" onchange="filterByDate(this.value)">
+                    <input type="text" id="adminSearchInput" class="input-figma" style="width:240px; padding:8px 12px;" placeholder="Buscar cliente o código..." onkeyup="handleLiveSearch(this)">
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="admin-data-table">
+                    <thead>
+                    <tr>
+                        <th>Código</th><th>Clienta</th><th>Servicios</th><th>Fecha</th><th>Hora</th><th>Total</th><th>Estado</th><th class="text-right">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody id="fullAppointmentsBody">
+                    <tr th:each="app : ${citas}" th:data-status="${app.estado.name()}" th:data-date="${app.fechaCita}" th:data-id="${app.id}">
+                        <td><strong class="text-gold" th:text="${app.codigo}">PBS-001</strong></td>
+                        <td><strong th:text="${app.nombreCliente}">Cliente</strong><br><span class="text-xs text-muted" th:text="${app.telefonoCliente}">974000000</span></td>
+                        <td th:text="${app.nombresServicios}">Servicio</td>
+                        <td th:text="${app.fechaFormateada}">05/12/2026</td>
+                        <td><span class="badge-price-desde" th:text="${app.horaCita}">09:00 a.m.</span></td>
+                        <td><strong th:text="${app.precioTotalFormateado}">S/ 45.00</strong></td>
+                        <td><span th:class="'status-pill ' + ${app.estado.name()}" th:text="${app.estado.etiqueta}">Pendiente</span></td>
+                        <td class="text-right" style="white-space:nowrap;">
+                            <button type="button" class="btn-act btn-act-confirm" th:onclick="|updateStatus(${app.id}, 'CONFIRMADA')|" title="Confirmar">Confirmar</button>
+                            <button type="button" class="btn-act btn-act-complete" th:onclick="|updateStatus(${app.id}, 'COMPLETADA')|" title="Completar">Completar</button>
+                            <button type="button" class="btn-act btn-act-reschedule" th:data-id="${app.id}" th:data-client="${app.nombreCliente}" th:data-services="${#strings.listJoin(app.servicios.![id], ',')}" onclick="openRescheduleModalFromBtn(this)" title="Reprogramar">Reprogramar</button>
+                            <button type="button" class="btn-act btn-act-cancel" th:onclick="|updateStatus(${app.id}, 'CANCELADA')|" title="Cancelar">Cancelar</button>
+                            <button type="button" class="btn-act btn-act-delete" th:onclick="|deleteAppointmentRow(${app.id})|" title="Eliminar">Eliminar</button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: CLIENTES -->
+    <div id="clientesTab" class="admin-tab-pane">
+        <div class="card-surface-box">
+            <div class="flex-between mb-6">
+                <div>
+                    <h3 class="font-heading text-xl text-dark">Directorio de Clientes</h3>
+                    <p class="text-xs text-muted">Historial real de visitas y citas por cliente.</p>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="admin-data-table">
+                    <thead>
+                    <tr><th>Clienta</th><th>Teléfono</th><th>Correo</th><th>Visitas</th><th>Último Servicio</th><th class="text-right">Historial</th></tr>
+                    </thead>
+                    <tbody id="clientsTableBody">
+                    <tr><td colspan="6" class="text-center text-muted py-6">Cargando directorio de clientes...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4: SERVICIOS -->
+    <div id="serviciosTab" class="admin-tab-pane">
+        <div class="card-surface-box">
+            <div class="flex-between mb-6">
+                <div>
+                    <h3 class="font-heading text-xl text-dark">Catálogo y Horarios por Servicio</h3>
+                    <p class="text-xs text-muted">Edita precios, duración, disponibilidad y franjas horarias específicas de cada servicio.</p>
+                </div>
+                <button type="button" class="btn-gold-pill text-xs py-2 px-4" onclick="openNewServiceModal()">+ Nuevo Servicio</button>
+            </div>
+            <div class="table-responsive">
+                <table class="admin-data-table">
+                    <thead>
+                    <tr><th>Servicio</th><th>Categoría</th><th>Precio</th><th>Duración</th><th>Activo</th><th class="text-right">Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="s : ${servicios}">
+                        <td>
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                <img th:src="${s.urlImagen}" th:alt="${s.nombre}"
+                                     style="width:48px; height:48px; object-fit:cover; border-radius:10px; border:1px solid var(--color-border); flex-shrink:0;">
+                                <div>
+                                    <strong th:text="${s.nombre}">Corte de cabello</strong>
+                                    <div class="text-xs text-muted" th:text="${s.descripcion}">Descripción</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="badge-price-desde" th:text="${s.categoria.nombreVisible}">Corte</span></td>
+                        <td><strong class="text-gold" th:text="${s.precioFormateado}">S/ 45.00</strong></td>
+                        <td th:text="${s.duracionFormateada}">45 min</td>
+                        <td>
+                            <label class="toggle-switch">
+                                <input type="checkbox" th:checked="${s.activo}" onchange="toggleServiceActive(this.getAttribute('data-id'))" th:data-id="${s.id}">
+                                <span class="slider"></span>
+                            </label>
+                        </td>
+                        <td class="text-right" style="white-space:nowrap;">
+                            <button type="button" class="btn-act btn-act-reschedule"
+                                    th:data-id="${s.id}" th:data-nombre="${s.nombre}"
+                                    th:data-categoria="${s.categoria.name()}" th:data-precio="${s.precio}"
+                                    th:data-duracion="${s.duracionMinutos}" th:data-descripcion="${s.descripcion}"
+                                    th:data-imagen="${s.urlImagen}" th:data-destacado="${s.destacado}"
+                                    onclick="openEditServiceModal(this)">Editar</button>
+                            <button type="button" class="btn-act btn-act-confirm"
+                                    th:data-id="${s.id}" th:data-nombre="${s.nombre}"
+                                    onclick="openServiceScheduleModal(this)">Horarios</button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 5: AGENDA Y BLOQUEOS -->
+    <div id="bloqueosTab" class="admin-tab-pane">
+        <div class="card-surface-box mb-6">
+            <h3 class="font-heading text-xl text-dark mb-2">Bloquear Fechas o Feriados</h3>
+            <p class="text-xs text-muted mb-4">Cierra días completos o franjas horarias específicas para impedir reservas.</p>
+
+            <div id="bloqueoErrorBox" class="modal-error-box"></div>
+
+            <form onsubmit="handleCreateBlock(event)" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:12px; align-items:end;">
+                <div>
+                    <label class="label-figma">Fecha <span class="req">*</span></label>
+                    <input type="date" id="blockFecha" class="input-figma" required>
+                </div>
+                <div>
+                    <label class="label-figma">Tipo de bloqueo</label>
+                    <select id="blockTodoElDia" class="input-figma" onchange="toggleBlockHours(this.value)">
+                        <option value="true">Todo el día</option>
+                        <option value="false">Franja horaria</option>
+                    </select>
+                </div>
+                <div id="blockHorasWrap" style="display:none; gap:8px;">
+                    <div>
+                        <label class="label-figma">Inicio</label>
+                        <input type="time" id="blockInicio" class="input-figma" value="13:00">
+                    </div>
+                    <div>
+                        <label class="label-figma">Fin</label>
+                        <input type="time" id="blockFin" class="input-figma" value="15:00">
+                    </div>
+                </div>
+                <div>
+                    <label class="label-figma">Motivo <span class="req">*</span></label>
+                    <input type="text" id="blockMotivo" class="input-figma" placeholder="Ej. Feriado o Capacitación" required>
+                </div>
+                <div>
+                    <button type="submit" class="btn-gold-pill w-100">Agregar Bloqueo</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card-surface-box">
+            <h3 class="font-heading text-lg text-dark mb-4">Bloqueos Vigentes</h3>
+            <div class="table-responsive">
+                <table class="admin-data-table">
+                    <thead><tr><th>Fecha</th><th>Alcance</th><th>Motivo</th><th class="text-right">Acción</th></tr></thead>
+                    <tbody id="bloqueosTableBody">
+                    <tr th:if="${#lists.isEmpty(bloqueos)}"><td colspan="4" class="text-center text-muted py-4">No hay bloqueos programados.</td></tr>
+                    <tr th:each="b : ${bloqueos}" th:data-block-id="${b.id}">
+                        <td th:text="${b.fecha}">2026-12-25</td>
+                        <td th:text="${b.todoElDia ? 'Todo el día' : b.horaInicio + ' - ' + b.horaFin}">Todo el día</td>
+                        <td th:text="${b.motivo}">Feriado</td>
+                        <td class="text-right">
+                            <button type="button" class="btn-act btn-act-cancel" th:onclick="|deleteBlock(${b.id})|">Eliminar</button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 6: REPORTES CSV -->
+    <div id="reportesTab" class="admin-tab-pane">
+        <div class="card-surface-box">
+            <h3 class="font-heading text-xl text-dark mb-2">Reportes y Exportación CSV</h3>
+            <p class="text-xs text-muted mb-6">Descarga reportes reales desde la base de datos en formato CSV compatible con Excel.</p>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-6);">
+                <div class="card-surface-box text-center p-6" style="background: var(--color-bg-body);">
+                    <div class="kpi-icon-admin" style="margin:0 auto 12px;"><th:block th:replace="~{fragments/atoms/icons :: calendar}"></th:block></div>
+                    <h4 class="text-md text-dark mb-1">Citas Registradas</h4>
+                    <p class="text-xs text-muted mb-4">Detalle completo de citas y estados.</p>
+                    <a href="/api/reportes/citas" class="btn-gold-pill text-xs py-2 px-4 text-decoration-none">Descargar CSV</a>
+                </div>
+                <div class="card-surface-box text-center p-6" style="background: var(--color-bg-body);">
+                    <div class="kpi-icon-admin" style="margin:0 auto 12px;"><th:block th:replace="~{fragments/atoms/icons :: users}"></th:block></div>
+                    <h4 class="text-md text-dark mb-1">Directorio de Clientes</h4>
+                    <p class="text-xs text-muted mb-4">Visitas, contacto y último servicio.</p>
+                    <a href="/api/reportes/clientes" class="btn-gold-pill text-xs py-2 px-4 text-decoration-none">Descargar CSV</a>
+                </div>
+                <div class="card-surface-box text-center p-6" style="background: var(--color-bg-body);">
+                    <div class="kpi-icon-admin" style="margin:0 auto 12px;"><th:block th:replace="~{fragments/atoms/icons :: scissors}"></th:block></div>
+                    <h4 class="text-md text-dark mb-1">Catálogo de Servicios</h4>
+                    <p class="text-xs text-muted mb-4">Precios, duración y disponibilidad.</p>
+                    <a href="/api/reportes/servicios" class="btn-gold-pill text-xs py-2 px-4 text-decoration-none">Descargar CSV</a>
+                </div>
+                <div class="card-surface-box text-center p-6" style="background: var(--color-bg-body);">
+                    <div class="kpi-icon-admin" style="margin:0 auto 12px;"><th:block th:replace="~{fragments/atoms/icons :: dollar}"></th:block></div>
+                    <h4 class="text-md text-dark mb-1">Reporte de Ingresos</h4>
+                    <p class="text-xs text-muted mb-4">Citas válidas (no canceladas).</p>
+                    <a href="/api/reportes/ingresos" class="btn-gold-pill text-xs py-2 px-4 text-decoration-none">Descargar CSV</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 7: MI PERFIL -->
+    <div id="perfilTab" class="admin-tab-pane">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:24px;">
+            <div class="card-surface-box">
+                <h3 class="font-heading text-lg text-dark mb-2">Datos de Administradora</h3>
+                <p class="text-xs text-muted mb-4">Actualiza tu nombre y teléfono registrados.</p>
+                <div id="perfilErrorBox" class="modal-error-box"></div>
+                <form onsubmit="handleAdminProfileUpdate(event)">
+                    <div class="mb-3">
+                        <label class="label-figma">Correo</label>
+                        <input type="email" class="input-figma" th:value="${perfil.correo}" disabled style="background:#F5F0E8;">
+                    </div>
+                    <div class="mb-3">
+                        <label class="label-figma">Nombre completo <span class="req">*</span></label>
+                        <input type="text" id="adminProfileName" class="input-figma" th:value="${perfil.nombreCompleto}" minlength="3" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="label-figma">Teléfono <span class="req">*</span></label>
+                        <input type="tel" id="adminProfilePhone" class="input-figma" th:value="${perfil.telefono}" minlength="6" required>
+                    </div>
+                    <button type="submit" class="btn-gold-pill w-100">Guardar Datos</button>
+                </form>
+            </div>
+            <div class="card-surface-box">
+                <h3 class="font-heading text-lg text-dark mb-2">Cambiar Contraseña</h3>
+                <p class="text-xs text-muted mb-4">Se actualiza directamente en Supabase Auth.</p>
+                <div id="passErrorBox" class="modal-error-box"></div>
+                <form onsubmit="handleAdminPasswordUpdate(event)">
+                    <div class="mb-3">
+                        <label class="label-figma">Nueva contraseña <span class="req">*</span></label>
+                        <input type="password" id="adminNewPass" class="input-figma" minlength="6" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="label-figma">Confirmar contraseña <span class="req">*</span></label>
+                        <input type="password" id="adminConfirmPass" class="input-figma" minlength="6" required>
+                    </div>
+                    <button type="submit" class="btn-white-pill w-100">Actualizar Contraseña</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- MODAL: NUEVA CITA MANUAL -->
+<div id="newAppointmentModal" class="figma-modal-backdrop">
+    <div class="category-modal-card" style="max-width: 600px;">
+        <div class="category-modal-header">
+            <h3>Agendar Cita Manual</h3>
+            <button type="button" class="btn-close-modal" onclick="closeAdminModals()">✕</button>
+        </div>
+        <div id="adminNewAppError" class="modal-error-box"></div>
+        <form onsubmit="handleAdminCreateAppointment(event)">
+            <div class="mb-3">
+                <label class="label-figma">Nombre de la Clienta <span class="req">*</span></label>
+                <input type="text" id="adminNewClientName" class="input-figma" placeholder="Ej. Camila Flores" minlength="3" required>
+            </div>
+            <div class="d-flex gap-4 mb-3">
+                <div class="flex-grow-1">
+                    <label class="label-figma">Teléfono WhatsApp <span class="req">*</span></label>
+                    <input type="tel" id="adminNewClientPhone" class="input-figma" placeholder="974812390" minlength="6" required>
+                </div>
+                <div class="flex-grow-1">
+                    <label class="label-figma">Correo Electrónico</label>
+                    <input type="email" id="adminNewClientEmail" class="input-figma" placeholder="camila@gmail.com">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="label-figma">Servicio a Realizar <span class="req">*</span></label>
+                <select id="adminNewServiceId" class="input-figma" required onchange="loadAdminNewAvailability()">
+                    <option th:each="s : ${servicios}" th:value="${s.id}" th:data-duration="${s.duracionMinutos}" th:text="${s.nombre + ' - ' + s.precioFormateado}"></option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="label-figma">Fecha de Cita <span class="req">*</span></label>
+                <input type="date" id="adminNewDate" class="input-figma" required onchange="loadAdminNewAvailability()">
+            </div>
+            <div class="mb-4">
+                <label class="label-figma">Horario Disponible <span class="req">*</span></label>
+                <input type="hidden" id="adminNewTime" required>
+                <div id="adminNewSlotsGrid" class="time-slots-grid-admin"></div>
+                <div id="adminNewSlotsMsg" class="text-xs text-muted mt-2"></div>
+            </div>
+            <button type="submit" id="adminSubmitBtn" class="btn-gold-pill w-100">Guardar Cita</button>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: REPROGRAMAR CITA -->
+<div id="rescheduleModal" class="figma-modal-backdrop">
+    <div class="category-modal-card" style="max-width: 520px;">
+        <div class="category-modal-header">
+            <h3>Reprogramar Cita</h3>
+            <button type="button" class="btn-close-modal" onclick="closeAdminModals()">✕</button>
+        </div>
+        <div id="rescheduleError" class="modal-error-box"></div>
+        <form onsubmit="handleRescheduleSubmit(event)">
+            <input type="hidden" id="rescheduleAppId">
+            <input type="hidden" id="rescheduleServiceIds">
+            <p class="text-sm text-body mb-4">Reprogramando turno para: <strong id="rescheduleClientName" class="text-dark">Cliente</strong></p>
+            <div class="mb-3">
+                <label class="label-figma">Nueva Fecha <span class="req">*</span></label>
+                <input type="date" id="rescheduleNewDate" class="input-figma" required onchange="loadRescheduleAvailability()">
+            </div>
+            <div class="mb-5">
+                <label class="label-figma">Nuevo Horario Disponible <span class="req">*</span></label>
+                <input type="hidden" id="rescheduleNewTime" required>
+                <div id="rescheduleSlotsGrid" class="time-slots-grid-admin"></div>
+                <div id="rescheduleSlotsMsg" class="text-xs text-muted mt-2"></div>
+            </div>
+            <button type="submit" id="rescheduleSubmitBtn" class="btn-gold-pill w-100">Confirmar Reprogramación</button>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: CREAR / EDITAR SERVICIO -->
+<div id="newServiceModal" class="figma-modal-backdrop">
+    <div class="category-modal-card" style="max-width: 520px;">
+        <div class="category-modal-header">
+            <h3 id="serviceModalTitle">Agregar Nuevo Servicio</h3>
+            <button type="button" class="btn-close-modal" onclick="closeAdminModals()">✕</button>
+        </div>
+        <div id="serviceModalError" class="modal-error-box"></div>
+        <form onsubmit="handleSaveService(event)">
+            <input type="hidden" id="srvEditId">
+            <div class="mb-3">
+                <label class="label-figma">Nombre del Servicio <span class="req">*</span></label>
+                <input type="text" id="newSrvName" class="input-figma" minlength="3" required>
+            </div>
+            <div class="mb-3">
+                <label class="label-figma">Categoría <span class="req">*</span></label>
+                <select id="newSrvCategory" class="input-figma" required>
+                    <option value="CORTE_PEINADO">Corte &amp; Peinado</option>
+                    <option value="MAQUILLAJE">Maquillaje</option>
+                    <option value="COLORACION">Coloración</option>
+                    <option value="SPA_TRATAMIENTOS">Spa &amp; Tratamientos</option>
+                </select>
+            </div>
+            <div class="d-flex gap-4 mb-3">
+                <div class="flex-grow-1">
+                    <label class="label-figma">Precio (S/) <span class="req">*</span></label>
+                    <input type="number" step="0.01" min="0" id="newSrvPrice" class="input-figma" required>
+                </div>
+                <div class="flex-grow-1">
+                    <label class="label-figma">Duración (min) <span class="req">*</span></label>
+                    <input type="number" min="10" step="5" id="newSrvDuration" class="input-figma" required>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="label-figma">Imagen del Servicio (Supabase Storage)</label>
+                <div style="display:flex; gap:14px; align-items:center; background:var(--color-bg-soft); border:1px dashed var(--color-border-input); border-radius:12px; padding:12px;">
+                    <img id="newSrvPreview" src="" alt="Vista previa"
+                         style="width:76px; height:76px; object-fit:cover; border-radius:10px; border:1px solid var(--color-border); display:none; flex-shrink:0;">
+                    <div id="newSrvPreviewEmpty"
+                         style="width:76px; height:76px; border-radius:10px; border:1px solid var(--color-border); background:var(--color-white); display:flex; align-items:center; justify-content:center; font-size:0.72rem; color:var(--color-text-muted); text-align:center; padding:4px; flex-shrink:0;">
+                        Sin imagen
+                    </div>
+                    <div style="flex:1; min-width:0;">
+                        <input type="file" id="newSrvFile" accept="image/jpeg,image/png,image/webp" class="input-figma" style="padding:8px;" onchange="previewServiceImage(this)">
+                        <div id="newSrvFileInfo" class="text-xs text-muted mt-1">JPG, PNG o WEBP (máx. 5 MB). Se guardará en Supabase Storage.</div>
+                    </div>
+                </div>
+                <input type="url" id="newSrvImage" class="input-figma mt-2" placeholder="O pega una URL externa (opcional)" oninput="previewServiceUrl(this.value)">
+            </div>
+            <div class="mb-3">
+                <label class="label-figma">Descripción <span class="req">*</span></label>
+                <textarea id="newSrvDesc" class="input-figma" rows="2" required></textarea>
+            </div>
+            <div class="mb-4">
+                <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; cursor:pointer;">
+                    <input type="checkbox" id="newSrvFeatured"> Destacar en la página principal
+                </label>
+            </div>
+            <button type="submit" id="saveServiceBtn" class="btn-gold-pill w-100">Guardar Servicio</button>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: HORARIOS POR SERVICIO -->
+<div id="serviceScheduleModal" class="figma-modal-backdrop">
+    <div class="category-modal-card" style="max-width: 720px;">
+        <div class="category-modal-header">
+            <h3>Horarios de Atención: <span id="schedServiceName">Servicio</span></h3>
+            <button type="button" class="btn-close-modal" onclick="closeAdminModals()">✕</button>
+        </div>
+        <p class="text-xs text-muted mb-3">Define días, ventana horaria, intervalo en minutos y capacidad simultánea para este servicio.</p>
+        <div id="schedErrorBox" class="modal-error-box"></div>
+        <form onsubmit="handleSaveServiceSchedule(event)">
+            <input type="hidden" id="schedServiceId">
+            <div id="schedRowsContainer" style="max-height:360px; overflow-y:auto; margin-bottom:16px;"></div>
+            <button type="submit" class="btn-gold-pill w-100">Guardar Horarios del Servicio</button>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: FICHA DE CLIENTA -->
+<div id="clientHistoryModal" class="figma-modal-backdrop">
+    <div class="category-modal-card" style="max-width: 680px;">
+        <div class="category-modal-header">
+            <h3>Historial de Clienta: <span id="clientModalName">Clienta</span></h3>
+            <button type="button" class="btn-close-modal" onclick="closeAdminModals()">✕</button>
+        </div>
+        <div id="clientHistoryContent" class="table-responsive" style="max-height:400px; overflow-y:auto;"></div>
+    </div>
+</div>
+
+<script>
+    const DIAS_SEMANA = [
+        { num: 1, nombre: 'Lunes', ini: '09:00', fin: '20:00' },
+        { num: 2, nombre: 'Martes', ini: '09:00', fin: '20:00' },
+        { num: 3, nombre: 'Miércoles', ini: '09:00', fin: '20:00' },
+        { num: 4, nombre: 'Jueves', ini: '09:00', fin: '20:00' },
+        { num: 5, nombre: 'Viernes', ini: '09:00', fin: '20:00' },
+        { num: 6, nombre: 'Sábado', ini: '09:00', fin: '18:00' },
+        { num: 7, nombre: 'Domingo', ini: '10:00', fin: '16:00' }
+    ];
+
+    function hoyStr() {
+        return new Date().toISOString().split('T')[0];
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const hoy = hoyStr();
+        ['adminNewDate', 'rescheduleNewDate', 'blockFecha'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) { el.value = hoy; el.min = hoy; }
+        });
+    });
+
+    function switchAdminTab(tabId, btn) {
+        document.querySelectorAll('.admin-nav-link-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.admin-tab-pane').forEach(p => p.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        const target = document.getElementById(tabId);
+        if (target) {
+            target.classList.add('active');
+            if (tabId === 'clientesTab') loadClientsDirectory();
+        }
+    }
+
+    function showModalError(boxId, msg) {
+        const el = document.getElementById(boxId);
+        if (!el) return;
+        if (msg) {
+            el.textContent = msg;
+            el.classList.add('visible');
+        } else {
+            el.textContent = '';
+            el.classList.remove('visible');
+        }
+    }
+
+    function filterTableByStatus(status, btn) {
+        if (btn) {
+            document.querySelectorAll('#citasTab .btn-gold-pill, #citasTab .btn-white-pill').forEach(b => b.className = 'btn-white-pill py-2 px-3 text-xs');
+            btn.className = 'btn-gold-pill py-2 px-3 text-xs';
+        }
+        document.querySelectorAll('#fullAppointmentsBody tr').forEach(r => {
+            const rowStatus = r.getAttribute('data-status');
+            r.style.display = (status === 'TODAS' || rowStatus === status) ? '' : 'none';
+        });
+    }
+
+    function filterByDate(fecha) {
+        document.querySelectorAll('#fullAppointmentsBody tr').forEach(r => {
+            const d = r.getAttribute('data-date');
+            r.style.display = (!fecha || d === fecha) ? '' : 'none';
+        });
+    }
+
+    function handleLiveSearch(input) {
+        const q = input.value.toLowerCase().trim();
+        document.querySelectorAll('#fullAppointmentsBody tr').forEach(r => {
+            r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+    }
+
+    const ETIQUETAS_ESTADO = {
+        PENDIENTE: 'Pendiente', CONFIRMADA: 'Confirmada', REPROGRAMADA: 'Reprogramada',
+        CANCELADA: 'Cancelada', COMPLETADA: 'Completada'
+    };
+
+    async function updateStatus(id, newStatus) {
+        try {
+            const res = await fetch(`/api/citas/${id}/status`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ estado: newStatus })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                showToast('Error', data.error || 'No se pudo actualizar el estado.');
+                return;
+            }
+            showToast('Estado Actualizado', data.mensaje || `Cita #${id}: ${newStatus}`);
+            document.querySelectorAll(`tr[data-id="${id}"]`).forEach(tr => {
+                tr.setAttribute('data-status', newStatus);
+                const pill = tr.querySelector('.status-pill');
+                if (pill) {
+                    pill.className = `status-pill ${newStatus}`;
+                    pill.textContent = ETIQUETAS_ESTADO[newStatus] || newStatus;
+                }
+            });
+            refreshStats();
+        } catch (err) {
+            showToast('Error de conexión', 'No se pudo comunicar con el servidor.');
+        }
+    }
+
+    async function renderSlotChips(gridId, msgId, hiddenTimeId, fecha, duracion, servicioIds, excluirId) {
+        const grid = document.getElementById(gridId);
+        const msg = document.getElementById(msgId);
+        const hidden = document.getElementById(hiddenTimeId);
+        hidden.value = '';
+        grid.innerHTML = '<span class="text-xs text-muted">Consultando...</span>';
+        const qServ = servicioIds ? `&servicioIds=${servicioIds}` : '';
+        const qExcl = excluirId ? `&excluirCitaId=${excluirId}` : '';
+        try {
+            const res = await fetch(`/api/disponibilidad?date=${fecha}&duration=${duracion}${qServ}${qExcl}`);
+            const slots = await res.json();
+            grid.innerHTML = '';
+            const libres = slots.filter(s => s.disponible);
+            slots.forEach(s => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'time-chip-admin';
+                btn.textContent = s.hora;
+                if (!s.disponible) {
+                    btn.disabled = true;
+                    btn.title = s.motivo;
+                } else {
+                    btn.onclick = () => {
+                        hidden.value = s.hora;
+                        grid.querySelectorAll('.time-chip-admin').forEach(c => c.classList.remove('active'));
+                        btn.classList.add('active');
+                    };
+                }
+                grid.appendChild(btn);
+            });
+            msg.textContent = libres.length === 0
+                ? 'No hay horarios disponibles para esta fecha.'
+                : `${libres.length} horarios disponibles.`;
+        } catch (e) {
+            grid.innerHTML = '';
+            msg.textContent = 'No se pudo consultar la disponibilidad.';
+        }
+    }
+
+    function openNewAppointmentModal() {
+        showModalError('adminNewAppError', '');
+        document.getElementById('newAppointmentModal').classList.add('active');
+        loadAdminNewAvailability();
+    }
+
+    function loadAdminNewAvailability() {
+        const sel = document.getElementById('adminNewServiceId');
+        const opt = sel.options[sel.selectedIndex];
+        const dur = opt ? Number(opt.getAttribute('data-duration') || 60) : 60;
+        const fecha = document.getElementById('adminNewDate').value;
+        if (fecha) renderSlotChips('adminNewSlotsGrid', 'adminNewSlotsMsg', 'adminNewTime', fecha, dur, sel.value, null);
+    }
+
+    async function handleAdminCreateAppointment(e) {
+        e.preventDefault();
+        showModalError('adminNewAppError', '');
+        const btn = document.getElementById('adminSubmitBtn');
+        const nombre = document.getElementById('adminNewClientName').value.trim();
+        const tel = document.getElementById('adminNewClientPhone').value.trim();
+        const correo = document.getElementById('adminNewClientEmail').value.trim();
+        const servicioId = Number(document.getElementById('adminNewServiceId').value);
+        const fecha = document.getElementById('adminNewDate').value;
+        const hora = document.getElementById('adminNewTime').value;
+
+        if (!hora) { showModalError('adminNewAppError', 'Selecciona un horario disponible.'); return; }
+
+        btn.disabled = true;
+        btn.textContent = 'Guardando cita...';
+        try {
+            const res = await fetch('/api/citas', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    nombreCliente: nombre, telefonoCliente: tel, correoCliente: correo,
+                    servicioIds: [servicioId], fechaCita: fecha, horaCita: hora,
+                    notas: 'Registrado desde panel administrativo'
+                })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                showModalError('adminNewAppError', data.error || 'No se pudo registrar la cita.');
+                loadAdminNewAvailability();
+                btn.disabled = false;
+                btn.textContent = 'Guardar Cita';
+                return;
+            }
+            closeAdminModals();
+            showToast('Cita Registrada', `Agendada para ${nombre}`);
+            setTimeout(() => location.reload(), 500);
+        } catch (err) {
+            showModalError('adminNewAppError', 'Error de conexión con el servidor.');
+            btn.disabled = false;
+            btn.textContent = 'Guardar Cita';
+        }
+    }
+
+    function openRescheduleModalFromBtn(btn) {
+        showModalError('rescheduleError', '');
+        document.getElementById('rescheduleAppId').value = btn.getAttribute('data-id');
+        document.getElementById('rescheduleClientName').textContent = btn.getAttribute('data-client');
+        document.getElementById('rescheduleServiceIds').value = btn.getAttribute('data-services') || '';
+        document.getElementById('rescheduleModal').classList.add('active');
+        loadRescheduleAvailability();
+    }
+
+    function loadRescheduleAvailability() {
+        const id = document.getElementById('rescheduleAppId').value;
+        const servs = document.getElementById('rescheduleServiceIds').value;
+        const fecha = document.getElementById('rescheduleNewDate').value;
+        if (fecha) renderSlotChips('rescheduleSlotsGrid', 'rescheduleSlotsMsg', 'rescheduleNewTime', fecha, 60, servs, id);
+    }
+
+    async function handleRescheduleSubmit(e) {
+        e.preventDefault();
+        showModalError('rescheduleError', '');
+        const id = document.getElementById('rescheduleAppId').value;
+        const nuevaFecha = document.getElementById('rescheduleNewDate').value;
+        const nuevaHora = document.getElementById('rescheduleNewTime').value;
+        if (!nuevaHora) { showModalError('rescheduleError', 'Selecciona un horario disponible.'); return; }
+
+        const btn = document.getElementById('rescheduleSubmitBtn');
+        btn.disabled = true;
+        try {
+            const res = await fetch(`/api/citas/${id}/reschedule`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nuevaFecha, nuevaHora })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                showModalError('rescheduleError', data.error || 'No se pudo reprogramar la cita.');
+                loadRescheduleAvailability();
+                btn.disabled = false;
+                return;
+            }
+            closeAdminModals();
+            showToast('Cita Reprogramada', data.mensaje || `Nuevo horario: ${nuevaFecha} ${nuevaHora}`);
+            setTimeout(() => location.reload(), 500);
+        } catch (err) {
+            showModalError('rescheduleError', 'Error de conexión con el servidor.');
+            btn.disabled = false;
+        }
+    }
+
+    async function deleteAppointmentRow(id) {
+        if (!confirm('¿Estás seguro de eliminar este registro permanentemente?')) return;
+        const res = await fetch(`/api/citas/${id}`, { method: 'DELETE' });
+        if (res.ok) {
+            document.querySelectorAll(`tr[data-id="${id}"]`).forEach(tr => tr.remove());
+            showToast('Cita Eliminada', 'El turno ha sido retirado.');
+            refreshStats();
+        } else {
+            showToast('Error', 'No se pudo eliminar la cita.');
+        }
+    }
+
+    async function loadClientsDirectory() {
+        const tbody = document.getElementById('clientsTableBody');
+        const res = await fetch('/api/clientes');
+        if (!res.ok) return;
+        const clients = await res.json();
+        if (clients.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Sin clientes registrados aún.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = clients.map(c => `
+            <tr>
+                <td><strong>${c.nombre}</strong></td>
+                <td>${c.telefono}</td>
+                <td><span class="text-muted">${c.correo}</span></td>
+                <td><span class="badge-price-desde">${c.totalVisitas} cita(s)</span></td>
+                <td>${c.ultimoServicio || 'General'}</td>
+                <td class="text-right">
+                    <button type="button" class="btn-act btn-act-confirm" onclick="openClientHistoryModal('${c.telefono}', '${c.nombre.replace(/'/g, '')}')">Ver Ficha</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    async function openClientHistoryModal(telefono, nombre) {
+        document.getElementById('clientModalName').textContent = nombre;
+        const box = document.getElementById('clientHistoryContent');
+        box.innerHTML = '<p class="text-xs text-muted">Cargando historial...</p>';
+        document.getElementById('clientHistoryModal').classList.add('active');
+        const res = await fetch(`/api/clientes/${encodeURIComponent(telefono)}/citas`);
+        const citas = await res.json();
+        if (!citas.length) {
+            box.innerHTML = '<p class="text-sm text-muted">No se encontraron citas.</p>';
+            return;
+        }
+        const totalInvertido = citas.filter(c => c.estado !== 'CANCELADA').reduce((acc, c) => acc + Number(c.precioTotal || 0), 0);
+        box.innerHTML = `
+            <p class="text-xs text-muted mb-3">Teléfono: <strong>${telefono}</strong> · Total acumulado válido: <strong class="text-gold">S/ ${totalInvertido.toFixed(2)}</strong></p>
+            <table class="admin-data-table">
+                <thead><tr><th>Código</th><th>Servicios</th><th>Fecha</th><th>Hora</th><th>Total</th><th>Estado</th></tr></thead>
+                <tbody>
+                    ${citas.map(c => `<tr>
+                        <td><strong>${c.codigo}</strong></td>
+                        <td>${c.nombresServicios}</td>
+                        <td>${c.fechaFormateada}</td>
+                        <td>${c.horaCita}</td>
+                        <td>${c.precioTotalFormateado}</td>
+                        <td><span class="status-pill ${c.estado}">${ETIQUETAS_ESTADO[c.estado] || c.estado}</span></td>
+                    </tr>`).join('')}
+                </tbody>
+            </table>
+        `;
+    }
+
+    function setServicePreview(src, infoText) {
+        const img = document.getElementById('newSrvPreview');
+        const empty = document.getElementById('newSrvPreviewEmpty');
+        const info = document.getElementById('newSrvFileInfo');
+        if (src) {
+            img.src = src;
+            img.style.display = 'block';
+            empty.style.display = 'none';
+        } else {
+            img.src = '';
+            img.style.display = 'none';
+            empty.style.display = 'flex';
+        }
+        if (info && infoText) info.textContent = infoText;
+    }
+
+    function previewServiceImage(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) {
+            showModalError('serviceModalError', 'La imagen supera el límite de 5 MB.');
+            input.value = '';
+            return;
+        }
+        showModalError('serviceModalError', '');
+        const objectUrl = URL.createObjectURL(file);
+        const kb = (file.size / 1024).toFixed(1);
+        setServicePreview(objectUrl, `Archivo listo: ${file.name} (${kb} KB)`);
+    }
+
+    function previewServiceUrl(url) {
+        const fileInput = document.getElementById('newSrvFile');
+        if (fileInput && fileInput.files && fileInput.files.length > 0) return;
+        setServicePreview(url.trim(), 'Vista previa desde URL externa.');
+    }
+
+    function openNewServiceModal() {
+        showModalError('serviceModalError', '');
+        document.getElementById('serviceModalTitle').textContent = 'Agregar Nuevo Servicio';
+        document.getElementById('srvEditId').value = '';
+        document.getElementById('newSrvName').value = '';
+        document.getElementById('newSrvCategory').value = 'CORTE_PEINADO';
+        document.getElementById('newSrvPrice').value = '';
+        document.getElementById('newSrvDuration').value = '60';
+        document.getElementById('newSrvFile').value = '';
+        document.getElementById('newSrvImage').value = '';
+        document.getElementById('newSrvDesc').value = '';
+        document.getElementById('newSrvFeatured').checked = false;
+        setServicePreview('', 'JPG, PNG o WEBP (máx. 5 MB). Se guardará en Supabase Storage.');
+        document.getElementById('newServiceModal').classList.add('active');
+    }
+
+    function openEditServiceModal(btn) {
+        showModalError('serviceModalError', '');
+        document.getElementById('serviceModalTitle').textContent = 'Editar Servicio';
+        document.getElementById('srvEditId').value = btn.getAttribute('data-id');
+        document.getElementById('newSrvName').value = btn.getAttribute('data-nombre');
+        document.getElementById('newSrvCategory').value = btn.getAttribute('data-categoria');
+        document.getElementById('newSrvPrice').value = btn.getAttribute('data-precio');
+        document.getElementById('newSrvDuration').value = btn.getAttribute('data-duracion');
+        document.getElementById('newSrvFile').value = '';
+        const imgUrl = btn.getAttribute('data-imagen') || '';
+        document.getElementById('newSrvImage').value = imgUrl;
+        document.getElementById('newSrvDesc').value = btn.getAttribute('data-descripcion');
+        document.getElementById('newSrvFeatured').checked = btn.getAttribute('data-destacado') === 'true';
+        setServicePreview(imgUrl, 'Imagen actual del servicio. Selecciona un archivo para reemplazarla.');
+        document.getElementById('newServiceModal').classList.add('active');
+    }
+
+    async function handleSaveService(e) {
+        e.preventDefault();
+        showModalError('serviceModalError', '');
+        const btn = document.getElementById('saveServiceBtn');
+        btn.disabled = true;
+        btn.textContent = 'Guardando...';
+
+        let urlImagen = document.getElementById('newSrvImage').value.trim();
+        const fileInput = document.getElementById('newSrvFile');
+        if (fileInput && fileInput.files && fileInput.files.length > 0) {
+            btn.textContent = 'Subiendo imagen a Supabase...';
+            const formData = new FormData();
+            formData.append('archivo', fileInput.files[0]);
+            try {
+                const upRes = await fetch('/api/servicios/imagen', { method: 'POST', body: formData });
+                const upData = await upRes.json().catch(() => ({}));
+                if (!upRes.ok) {
+                    showModalError('serviceModalError', upData.error || 'Error al subir la imagen.');
+                    btn.disabled = false;
+                    btn.textContent = 'Guardar Servicio';
+                    return;
+                }
+                urlImagen = upData.url;
+            } catch (err) {
+                showModalError('serviceModalError', 'Error de conexión al subir la imagen.');
+                btn.disabled = false;
+                btn.textContent = 'Guardar Servicio';
+                return;
+            }
         }
 
-        function triggerReportDownload(tipo) {
-            showToast('Generando Reporte', `Reporte de ${tipo} exportado exitosamente.`);
+        const editId = document.getElementById('srvEditId').value;
+        const payload = {
+            nombre: document.getElementById('newSrvName').value.trim(),
+            categoria: document.getElementById('newSrvCategory').value,
+            precio: parseFloat(document.getElementById('newSrvPrice').value),
+            duracionMinutos: parseInt(document.getElementById('newSrvDuration').value, 10),
+            urlImagen,
+            descripcion: document.getElementById('newSrvDesc').value.trim(),
+            destacado: document.getElementById('newSrvFeatured').checked
+        };
+        const url = editId ? `/api/servicios/${editId}` : '/api/servicios';
+        const method = editId ? 'PUT' : 'POST';
+        try {
+            const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                showModalError('serviceModalError', data.error || 'No se pudo guardar el servicio.');
+                btn.disabled = false;
+                btn.textContent = 'Guardar Servicio';
+                return;
+            }
+            closeAdminModals();
+            showToast('Catálogo Actualizado', `${payload.nombre} guardado correctamente.`);
+            setTimeout(() => location.reload(), 500);
+        } catch (err) {
+            showModalError('serviceModalError', 'Error de conexión con el servidor.');
+            btn.disabled = false;
+            btn.textContent = 'Guardar Servicio';
         }
-    </script>
+    }
+
+    async function toggleServiceActive(id) {
+        const res = await fetch(`/api/servicios/${id}/toggle`, { method: 'PATCH' });
+        if (res.ok) showToast('Catálogo', 'Disponibilidad actualizada.');
+        else showToast('Error', 'No se pudo cambiar el estado del servicio.');
+    }
+
+    async function openServiceScheduleModal(btn) {
+        showModalError('schedErrorBox', '');
+        const id = btn.getAttribute('data-id');
+        document.getElementById('schedServiceId').value = id;
+        document.getElementById('schedServiceName').textContent = btn.getAttribute('data-nombre');
+        const container = document.getElementById('schedRowsContainer');
+        container.innerHTML = '<p class="text-xs text-muted">Cargando horarios...</p>';
+        document.getElementById('serviceScheduleModal').classList.add('active');
+
+        const res = await fetch(`/api/servicios/${id}/horarios`);
+        const existentes = await res.json();
+        const mapa = {};
+        existentes.forEach(h => { mapa[h.diaSemana] = h; });
+
+        container.innerHTML = `
+            <div class="schedule-row-edit" style="font-weight:700; color:var(--color-text-muted);">
+                <span>Día</span><span>Inicio</span><span>Fin</span><span>Bloque</span><span>Cap.</span><span>Activo</span>
+            </div>
+        ` + DIAS_SEMANA.map(d => {
+            const h = mapa[d.num];
+            const ini = h ? h.horaInicio.substring(0, 5) : d.ini;
+            const fin = h ? h.horaFin.substring(0, 5) : d.fin;
+            const intv = h ? h.intervaloMinutos : 60;
+            const cap = h ? h.capacidad : 1;
+            const act = h ? h.activo : true;
+            return `<div class="schedule-row-edit" data-dia="${d.num}">
+                <strong>${d.nombre}</strong>
+                <input type="time" class="input-figma sched-ini" value="${ini}" style="padding:6px 8px;">
+                <input type="time" class="input-figma sched-fin" value="${fin}" style="padding:6px 8px;">
+                <input type="number" min="15" max="180" step="15" class="input-figma sched-int" value="${intv}" style="padding:6px 8px;">
+                <input type="number" min="1" max="20" class="input-figma sched-cap" value="${cap}" style="padding:6px 8px;">
+                <input type="checkbox" class="sched-act" ${act ? 'checked' : ''}>
+            </div>`;
+        }).join('');
+    }
+
+    async function handleSaveServiceSchedule(e) {
+        e.preventDefault();
+        showModalError('schedErrorBox', '');
+        const id = document.getElementById('schedServiceId').value;
+        const reglas = [];
+        document.querySelectorAll('#schedRowsContainer .schedule-row-edit[data-dia]').forEach(row => {
+            reglas.push({
+                diaSemana: Number(row.getAttribute('data-dia')),
+                horaInicio: row.querySelector('.sched-ini').value,
+                horaFin: row.querySelector('.sched-fin').value,
+                intervaloMinutos: Number(row.querySelector('.sched-int').value),
+                capacidad: Number(row.querySelector('.sched-cap').value),
+                activo: row.querySelector('.sched-act').checked
+            });
+        });
+        const res = await fetch(`/api/servicios/${id}/horarios`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(reglas)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            showModalError('schedErrorBox', data.error || 'No se pudieron guardar los horarios.');
+            return;
+        }
+        closeAdminModals();
+        showToast('Horarios Guardados', 'Las franjas horarias del servicio fueron actualizadas.');
+    }
+
+    function toggleBlockHours(todoElDia) {
+        document.getElementById('blockHorasWrap').style.display = todoElDia === 'false' ? 'flex' : 'none';
+    }
+
+    async function handleCreateBlock(e) {
+        e.preventDefault();
+        showModalError('bloqueoErrorBox', '');
+        const todoElDia = document.getElementById('blockTodoElDia').value === 'true';
+        const payload = {
+            fecha: document.getElementById('blockFecha').value,
+            todoElDia,
+            horaInicio: todoElDia ? null : document.getElementById('blockInicio').value,
+            horaFin: todoElDia ? null : document.getElementById('blockFin').value,
+            motivo: document.getElementById('blockMotivo').value.trim()
+        };
+        const res = await fetch('/api/bloqueos', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            showModalError('bloqueoErrorBox', data.error || 'No se pudo crear el bloqueo.');
+            return;
+        }
+        showToast('Bloqueo Agregado', 'La agenda fue bloqueada correctamente.');
+        setTimeout(() => location.reload(), 400);
+    }
+
+    async function deleteBlock(id) {
+        const res = await fetch(`/api/bloqueos/${id}`, { method: 'DELETE' });
+        if (res.ok) {
+            document.querySelector(`tr[data-block-id="${id}"]`)?.remove();
+            showToast('Bloqueo Eliminado', 'La fecha vuelve a estar disponible.');
+        }
+    }
+
+    async function handleAdminProfileUpdate(e) {
+        e.preventDefault();
+        showModalError('perfilErrorBox', '');
+        const res = await fetch('/api/perfil', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                nombreCompleto: document.getElementById('adminProfileName').value.trim(),
+                telefono: document.getElementById('adminProfilePhone').value.trim()
+            })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { showModalError('perfilErrorBox', data.error || 'No se pudo actualizar.'); return; }
+        showToast('Perfil Actualizado', data.mensaje);
+    }
+
+    async function handleAdminPasswordUpdate(e) {
+        e.preventDefault();
+        showModalError('passErrorBox', '');
+        const res = await fetch('/api/perfil/contrasena', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                nuevaContrasena: document.getElementById('adminNewPass').value,
+                confirmarContrasena: document.getElementById('adminConfirmPass').value
+            })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { showModalError('passErrorBox', data.error || 'No se pudo cambiar la contraseña.'); return; }
+        e.target.reset();
+        showToast('Seguridad', data.mensaje);
+    }
+
+    async function refreshStats() {
+        const res = await fetch('/api/stats');
+        if (!res.ok) return;
+        const s = await res.json();
+        document.getElementById('kpiToday').textContent = s.totalHoy;
+        document.getElementById('kpiConfirmed').textContent = s.confirmadasHoy;
+        document.getElementById('kpiOccupancy').textContent = s.porcentajeOcupacion + '%';
+        document.getElementById('kpiIncome').textContent = s.ingresosHoyFormateado;
+        document.getElementById('kpiClients').textContent = s.totalClientes;
+    }
+
+    function closeAdminModals() {
+        document.querySelectorAll('.figma-modal-backdrop').forEach(m => m.classList.remove('active'));
+    }
+
+    function showToast(title, msg) {
+        const toast = document.createElement('div');
+        toast.className = 'toast-luxury';
+        toast.innerHTML = `
+            <div style="color: var(--color-gold-primary); display:flex; align-items:center;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+            <div>
+                <strong class="d-block text-sm text-dark">${title}</strong>
+                <span class="text-xs text-body">${msg}</span>
+            </div>
+        `;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3200);
+    }
+</script>
 </body>
 </html>

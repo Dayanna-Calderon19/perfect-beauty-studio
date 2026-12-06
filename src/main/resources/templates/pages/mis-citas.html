@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Citas · Perfect Beauty Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/design-tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/atomic-atoms.css}">
+    <link rel="stylesheet" th:href="@{/css/atomic-molecules.css}">
+    <link rel="stylesheet" th:href="@{/css/atomic-organisms.css}">
+    <style>
+        body {
+            font-family: var(--font-body);
+            background: var(--color-bg-cream);
+            color: var(--color-text-dark);
+            padding: 32px 24px;
+        }
+        .container-citas { max-width: 980px; margin: 0 auto; }
+        .card-citas {
+            background: var(--color-white);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-modal);
+            padding: 28px;
+            box-shadow: var(--shadow-sm);
+        }
+        .alert-box { padding: 12px 16px; border-radius: 12px; font-size: 0.88rem; margin-bottom: 18px; }
+        .alert-ok { background: #E8F5E9; color: #2E7D32; border: 1px solid #C8E6C9; }
+        .alert-err { background: #FFEBEE; color: #C62828; border: 1px solid #FFCDD2; }
+    </style>
+</head>
+<body>
+<div class="container-citas">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
+        <div>
+            <span class="eyebrow-gold">HOLA, <span th:text="${usuarioActual.nombreCompleto}">Cliente</span></span>
+            <h1 class="font-heading text-2xl text-dark" style="margin-top:4px;">Mis Citas Reservadas</h1>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+            <a th:href="@{/mi-perfil}" class="btn btn-pill-sm btn-secondary-outline">Mi Perfil</a>
+            <a th:href="@{/}" class="btn btn-pill-sm btn-primary-gold">Nueva Reserva</a>
+            <form th:action="@{/cerrar-sesion}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-pill-sm btn-secondary-outline">Salir</button>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${mensajeExito}" class="alert-box alert-ok" th:text="${mensajeExito}"></div>
+    <div th:if="${mensajeError}" class="alert-box alert-err" th:text="${mensajeError}"></div>
+
+    <div class="card-citas">
+        <div th:if="${#lists.isEmpty(citas)}" style="text-align:center; padding:32px 16px;">
+            <p class="text-muted">Aún no tienes citas registradas con tu cuenta.</p>
+            <a th:href="@{/#servicios}" class="btn btn-pill btn-primary-gold" style="margin-top:14px;">Explorar servicios</a>
+        </div>
+
+        <div th:if="${!#lists.isEmpty(citas)}" class="table-responsive">
+            <table class="admin-data-table" style="width:100%; border-collapse:collapse;">
+                <thead>
+                <tr>
+                    <th style="text-align:left; padding:10px;">Código</th>
+                    <th style="text-align:left; padding:10px;">Servicios</th>
+                    <th style="text-align:left; padding:10px;">Fecha</th>
+                    <th style="text-align:left; padding:10px;">Hora</th>
+                    <th style="text-align:left; padding:10px;">Total</th>
+                    <th style="text-align:left; padding:10px;">Estado</th>
+                    <th style="text-align:right; padding:10px;">Acción</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${citas}" style="border-top:1px solid var(--color-border-subtle);">
+                    <td style="padding:12px 10px;"><strong class="text-gold" th:text="${c.codigo}">PBS-001</strong></td>
+                    <td style="padding:12px 10px;" th:text="${c.nombresServicios}">Corte</td>
+                    <td style="padding:12px 10px;" th:text="${c.fechaFormateada}">05/12/2026</td>
+                    <td style="padding:12px 10px;" th:text="${c.horaCita}">10:00 a.m.</td>
+                    <td style="padding:12px 10px;"><strong th:text="${c.precioTotalFormateado}">S/ 45.00</strong></td>
+                    <td style="padding:12px 10px;">
+                        <span th:class="'status-pill ' + ${c.estado.name()}" th:text="${c.estado.etiqueta}">Pendiente</span>
+                    </td>
+                    <td style="padding:12px 10px; text-align:right;">
+                        <form th:if="${c.estado.name() == 'PENDIENTE' or c.estado.name() == 'CONFIRMADA'}"
+                              th:action="@{/mis-citas/{id}/cancelar(id=${c.id})}" method="post"
+                              onsubmit="return confirm('¿Deseas cancelar esta cita?');">
+                            <button type="submit" class="btn-act btn-act-cancel">Cancelar</button>
+                        </form>
+                        <span th:if="${c.estado.name() != 'PENDIENTE' and c.estado.name() != 'CONFIRMADA'}" class="text-xs text-muted">-</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

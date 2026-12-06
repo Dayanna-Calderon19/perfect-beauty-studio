@@ -21,11 +21,25 @@
             </ul>
         </nav>
 
-        <!-- CTA & Admin Switch -->
+        <!-- CTA & Auth Switch -->
         <div class="nav-actions">
-            <a th:href="@{/admin}" class="btn btn-pill-sm btn-secondary-outline" title="Panel Administrador">
-                <span>Admin</span>
+            <a th:if="${usuarioActual == null}" th:href="@{/iniciar-sesion}" class="btn btn-pill-sm btn-secondary-outline" title="Iniciar sesión">
+                <span>Iniciar sesión</span>
             </a>
+
+            <a th:if="${usuarioActual != null and usuarioActual.esAdmin()}" th:href="@{/admin}" class="btn btn-pill-sm btn-secondary-outline" title="Panel Administrador">
+                <span>Panel Admin</span>
+            </a>
+
+            <a th:if="${usuarioActual != null and !usuarioActual.esAdmin()}" th:href="@{/mis-citas}" class="btn btn-pill-sm btn-secondary-outline" title="Mis Citas">
+                <span>Mis citas</span>
+            </a>
+
+            <form th:if="${usuarioActual != null}" th:action="@{/cerrar-sesion}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-pill-sm btn-secondary-outline" title="Cerrar sesión">
+                    <span>Salir</span>
+                </button>
+            </form>
 
             <button type="button" id="btnNavOpenBooking" class="btn btn-pill btn-primary-gold btn-ripple">
                 <span>Reservar cita</span>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión · Perfect Beauty Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/design-tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/atomic-atoms.css}">
+    <link rel="stylesheet" th:href="@{/css/atomic-molecules.css}">
+    <link rel="stylesheet" th:href="@{/css/atomic-organisms.css}">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: var(--font-body);
+            background: var(--color-bg-cream);
+            color: var(--color-text-dark);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        .auth-layout {
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+            min-height: 100vh;
+        }
+        .auth-visual {
+            position: relative;
+            background: var(--color-bg-dark);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 48px;
+            color: var(--color-text-white);
+        }
+        .auth-visual-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.48;
+            transform: scale(1.03);
+        }
+        .auth-visual-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(160deg, rgba(35, 27, 21, 0.86) 0%, rgba(35, 27, 21, 0.55) 55%, rgba(35, 27, 21, 0.9) 100%);
+        }
+        .auth-visual-content {
+            position: relative;
+            z-index: 2;
+        }
+        .auth-brand-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(226, 185, 107, 0.35);
+            backdrop-filter: blur(8px);
+            text-decoration: none;
+            color: var(--color-text-white);
+            font-size: 0.78rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        .auth-visual-title {
+            font-family: var(--font-heading);
+            font-size: clamp(2rem, 3.2vw, 2.85rem);
+            line-height: 1.15;
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+        .auth-script-accent {
+            font-family: 'Great Vibes', cursive;
+            color: var(--color-gold-accent);
+            font-size: 2.1rem;
+            font-weight: 400;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .auth-visual-desc {
+            color: rgba(255, 255, 255, 0.82);
+            font-size: 0.96rem;
+            line-height: 1.65;
+            max-width: 440px;
+            margin-bottom: 28px;
+        }
+        .auth-highlights {
+            list-style: none;
+            display: grid;
+            gap: 12px;
+        }
+        .auth-highlights li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.88rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        .auth-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--color-gold-accent);
+            flex-shrink: 0;
+        }
+        .auth-visual-footer {
+            position: relative;
+            z-index: 2;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.65);
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+            padding-top: 18px;
+        }
+        .auth-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 28px;
+            background: var(--color-bg-cream);
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 450px;
+            background: var(--color-white);
+            border: 1px solid var(--color-border);
+            border-radius: 22px;
+            padding: 40px 36px;
+            box-shadow: 0 20px 50px rgba(42, 33, 27, 0.08);
+            animation: fadeInUp 0.35s ease-out;
+        }
+        .auth-card-eyebrow {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--color-gold-primary);
+            display: block;
+            margin-bottom: 8px;
+        }
+        .auth-card-title {
+            font-family: var(--font-heading);
+            font-size: 1.9rem;
+            color: var(--color-text-dark);
+            line-height: 1.2;
+        }
+        .auth-card-subtitle {
+            font-size: 0.9rem;
+            color: var(--color-text-muted);
+            margin-top: 8px;
+            margin-bottom: 26px;
+        }
+        .auth-alert {
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 0.86rem;
+            margin-bottom: 18px;
+            line-height: 1.45;
+        }
+        .auth-alert-error {
+            background: var(--color-status-danger-bg);
+            color: var(--color-status-danger);
+            border: 1px solid #FFCDD2;
+        }
+        .auth-alert-info {
+            background: var(--color-gold-light);
+            color: var(--color-gold-dark);
+            border: 1px solid var(--color-border-schedule);
+        }
+        .auth-alert-success {
+            background: var(--color-status-success-bg);
+            color: var(--color-status-success);
+            border: 1px solid #C8E6C9;
+        }
+        .field-wrap {
+            margin-bottom: 18px;
+        }
+        .field-label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--color-text-dark);
+            margin-bottom: 7px;
+        }
+        .input-shell {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .input-control {
+            width: 100%;
+            height: 46px;
+            padding: 0 44px 0 14px;
+            border: 1.5px solid var(--color-border-input);
+            border-radius: 12px;
+            font-family: var(--font-body);
+            font-size: 0.92rem;
+            color: var(--color-text-dark);
+            background: var(--color-bg-input);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .input-control:focus {
+            outline: none;
+            border-color: var(--color-gold-primary);
+            box-shadow: 0 0 0 3px rgba(184, 138, 68, 0.14);
+        }
+        .toggle-pass-btn {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--color-text-muted);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 4px 6px;
+            border-radius: 6px;
+        }
+        .toggle-pass-btn:hover {
+            color: var(--color-gold-primary);
+            background: var(--color-gold-light);
+        }
+        .field-error {
+            color: var(--color-status-danger);
+            font-size: 0.78rem;
+            margin-top: 5px;
+            display: block;
+        }
+        .btn-submit-luxury {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 999px;
+            background: var(--color-gold-primary);
+            color: var(--color-white);
+            font-family: var(--font-body);
+            font-size: 0.94rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+            box-shadow: 0 8px 20px rgba(184, 138, 68, 0.25);
+            margin-top: 6px;
+        }
+        .btn-submit-luxury:hover {
+            background: var(--color-gold-hover);
+            transform: translateY(-1px);
+        }
+        .btn-submit-luxury:active {
+            transform: scale(0.99);
+        }
+        .btn-submit-luxury:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
+        .auth-divider {
+            margin: 24px 0 18px;
+            border-top: 1px solid var(--color-border-subtle);
+        }
+        .auth-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: center;
+            font-size: 0.87rem;
+        }
+        .auth-link-gold {
+            color: var(--color-gold-primary);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .auth-link-gold:hover {
+            text-decoration: underline;
+        }
+        .auth-link-muted {
+            color: var(--color-text-muted);
+            text-decoration: none;
+            font-size: 0.82rem;
+        }
+        .auth-link-muted:hover {
+            color: var(--color-text-dark);
+        }
+        @media (max-width: 960px) {
+            .auth-layout {
+                grid-template-columns: 1fr;
+            }
+            .auth-visual {
+                padding: 32px 24px;
+                min-height: 260px;
+            }
+            .auth-highlights, .auth-visual-footer {
+                display: none;
+            }
+            .auth-card {
+                padding: 30px 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="auth-layout">
+    <aside class="auth-visual">
+        <img th:src="@{/img/salon1.jpg}" alt="Interior de Perfect Beauty Studio Chiclayo" class="auth-visual-bg">
+        <div class="auth-visual-overlay"></div>
+
+        <div class="auth-visual-content">
+            <a th:href="@{/}" class="auth-brand-pill">
+                <span>Perfect Beauty Studio</span>
+            </a>
+        </div>
+
+        <div class="auth-visual-content">
+            <span class="auth-script-accent">Tu momento es ahora</span>
+            <h2 class="auth-visual-title">Tu espacio de belleza, agenda y cuidado en Chiclayo</h2>
+            <p class="auth-visual-desc">
+                Inicia sesión para consultar tu historial de reservas o administrar la agenda diaria del salón en tiempo real.
+            </p>
+            <ul class="auth-highlights">
+                <li><span class="auth-dot"></span>Disponibilidad de horarios actualizada al instante</li>
+                <li><span class="auth-dot"></span>Seguimiento de tus citas y estados confirmados</li>
+                <li><span class="auth-dot"></span>Autenticación segura respaldada por Supabase</li>
+            </ul>
+        </div>
+
+        <div class="auth-visual-footer">
+            Av. Luis Gonzales Nro. 106, Cercado de Chiclayo · Lambayeque, Perú
+        </div>
+    </aside>
+
+    <main class="auth-panel">
+        <section class="auth-card">
+            <span class="auth-card-eyebrow">Acceso al Sistema</span>
+            <h1 class="auth-card-title">Bienvenido de vuelta</h1>
+            <p class="auth-card-subtitle">Ingresa con tu cuenta.</p>
+
+            <div th:if="${errorAutenticacion}" class="auth-alert auth-alert-error" th:text="${errorAutenticacion}"></div>
+            <div th:if="${mensajeInfo}" class="auth-alert auth-alert-info" th:text="${mensajeInfo}"></div>
+            <div th:if="${mensajeExito}" class="auth-alert auth-alert-success" th:text="${mensajeExito}"></div>
+
+            <form id="formLogin" th:action="@{/iniciar-sesion}" th:object="${inicioSesionDto}" method="post">
+                <div class="field-wrap">
+                    <label class="field-label" for="correo">Correo electrónico</label>
+                    <div class="input-shell">
+                        <input id="correo" type="email" th:field="*{correo}" class="input-control"
+                               placeholder="nombre@correo.com" autocomplete="email" required>
+                    </div>
+                    <span class="field-error" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></span>
+                </div>
+
+                <div class="field-wrap">
+                    <label class="field-label" for="contrasena">Contraseña</label>
+                    <div class="input-shell">
+                        <input id="contrasena" type="password" th:field="*{contrasena}" class="input-control"
+                               placeholder="Ingresa tu contraseña" autocomplete="current-password" required>
+                        <button type="button" class="toggle-pass-btn" onclick="alternarContrasena('contrasena', this)">
+                            Ver
+                        </button>
+                    </div>
+                    <span class="field-error" th:if="${#fields.hasErrors('contrasena')}" th:errors="*{contrasena}"></span>
+                </div>
+
+                <button id="btnSubmitLogin" type="submit" class="btn-submit-luxury">
+                    Iniciar sesión
+                </button>
+            </form>
+
+            <div class="auth-divider"></div>
+
+            <div class="auth-links">
+                <div>
+                    <span class="text-muted">¿Aún no tienes cuenta?</span>
+                    <a th:href="@{/registro}" class="auth-link-gold">Crear cuenta de cliente</a>
+                </div>
+                <a th:href="@{/}" class="auth-link-muted">← Volver a la página principal</a>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    function alternarContrasena(inputId, boton) {
+        const campo = document.getElementById(inputId);
+        if (!campo) return;
+        const mostrar = campo.type === 'password';
+        campo.type = mostrar ? 'text' : 'password';
+        boton.textContent = mostrar ? 'Ocultar' : 'Ver';
+    }
+
+    document.getElementById('formLogin')?.addEventListener('submit', function () {
+        const btn = document.getElementById('btnSubmitLogin');
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Verificando credenciales...';
+        }
+    });
+</script>
+</body>
+</html>

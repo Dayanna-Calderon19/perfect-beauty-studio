@@ -4,20 +4,20 @@
 
 <div th:fragment="serviceCard(item)"
      class="service-card hover-lift service-card-item animate-fadeInUp"
-     th:data-category="${item.category.name()}"
+     th:data-category="${item.categoria.name()}"
      th:data-id="${item.id}">
     
     <div class="service-card-image-wrap">
-        <img th:src="${item.imageUrl}" th:alt="${item.name}" class="service-card-image" loading="lazy">
-        <span class="service-card-badge" th:text="${item.formattedDuration}">45 min</span>
+        <img th:src="${item.urlImagen}" th:alt="${item.nombre}" class="service-card-image" loading="lazy">
+        <span class="service-card-badge" th:text="${item.duracionFormateada}">45 min</span>
     </div>
 
     <div class="service-card-body">
-        <h3 class="service-card-title" th:text="${item.name}">Corte de cabello</h3>
-        <p class="service-card-desc" th:text="${item.description}">Descripción del servicio...</p>
+        <h3 class="service-card-title" th:text="${item.nombre}">Corte de cabello</h3>
+        <p class="service-card-desc" th:text="${item.descripcion}">Descripción del servicio...</p>
         
         <div class="service-card-footer">
-            <span class="service-price-pill" th:text="${item.formattedPrice}">S/ 45.00</span>
+            <span class="service-price-pill" th:text="${item.precioFormateado}">S/ 45.00</span>
             
             <div class="d-flex items-center gap-2">
                 <button type="button" class="btn-link-arrow btn-view-details text-xs" style="cursor: pointer;">
@@ -26,9 +26,9 @@
                 <button type="button" 
                         class="btn btn-pill-sm btn-primary-gold btn-add-service"
                         th:data-id="${item.id}"
-                        th:data-name="${item.name}"
-                        th:data-price="${item.price}"
-                        th:data-duration="${item.durationMinutes}">
+                        th:data-name="${item.nombre}"
+                        th:data-price="${item.precio}"
+                        th:data-duration="${item.duracionMinutos}">
                     + Agregar
                 </button>
             </div>

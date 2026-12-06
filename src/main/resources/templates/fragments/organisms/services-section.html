@@ -32,7 +32,7 @@
 
     <!-- Services Grid -->
     <div class="services-grid-container">
-        <th:block th:each="service : ${allServices}">
+        <th:block th:each="service : ${todosServicios}">
             <th:block th:replace="~{fragments/molecules/service-card :: serviceCard(${service})}"></th:block>
         </th:block>
     </div>

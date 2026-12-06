@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Cuenta · Perfect Beauty Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/design-tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/atomic-atoms.css}">
+    <link rel="stylesheet" th:href="@{/css/atomic-molecules.css}">
+    <link rel="stylesheet" th:href="@{/css/atomic-organisms.css}">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: var(--font-body);
+            background: var(--color-bg-cream);
+            color: var(--color-text-dark);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        .auth-layout {
+            display: grid;
+            grid-template-columns: 0.95fr 1.05fr;
+            min-height: 100vh;
+        }
+        .auth-visual {
+            position: relative;
+            background: var(--color-bg-dark);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 48px;
+            color: var(--color-text-white);
+        }
+        .auth-visual-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.48;
+            transform: scale(1.03);
+        }
+        .auth-visual-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(160deg, rgba(35, 27, 21, 0.88) 0%, rgba(35, 27, 21, 0.56) 55%, rgba(35, 27, 21, 0.92) 100%);
+        }
+        .auth-visual-content {
+            position: relative;
+            z-index: 2;
+        }
+        .auth-brand-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(226, 185, 107, 0.35);
+            backdrop-filter: blur(8px);
+            text-decoration: none;
+            color: var(--color-text-white);
+            font-size: 0.78rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        .auth-script-accent {
+            font-family: 'Great Vibes', cursive;
+            color: var(--color-gold-accent);
+            font-size: 2.1rem;
+            font-weight: 400;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .auth-visual-title {
+            font-family: var(--font-heading);
+            font-size: clamp(1.9rem, 3vw, 2.7rem);
+            line-height: 1.15;
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+        .auth-visual-desc {
+            color: rgba(255, 255, 255, 0.82);
+            font-size: 0.95rem;
+            line-height: 1.65;
+            max-width: 420px;
+            margin-bottom: 28px;
+        }
+        .auth-highlights {
+            list-style: none;
+            display: grid;
+            gap: 12px;
+        }
+        .auth-highlights li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.88rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        .auth-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--color-gold-accent);
+            flex-shrink: 0;
+        }
+        .auth-visual-footer {
+            position: relative;
+            z-index: 2;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.65);
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+            padding-top: 18px;
+        }
+        .auth-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 28px;
+            background: var(--color-bg-cream);
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 520px;
+            background: var(--color-white);
+            border: 1px solid var(--color-border);
+            border-radius: 22px;
+            padding: 36px 34px;
+            box-shadow: 0 20px 50px rgba(42, 33, 27, 0.08);
+            animation: fadeInUp 0.35s ease-out;
+        }
+        .auth-card-eyebrow {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--color-gold-primary);
+            display: block;
+            margin-bottom: 6px;
+        }
+        .auth-card-title {
+            font-family: var(--font-heading);
+            font-size: 1.85rem;
+            color: var(--color-text-dark);
+            line-height: 1.2;
+        }
+        .auth-card-subtitle {
+            font-size: 0.89rem;
+            color: var(--color-text-muted);
+            margin-top: 6px;
+            margin-bottom: 22px;
+        }
+        .auth-alert-error {
+            background: var(--color-status-danger-bg);
+            color: var(--color-status-danger);
+            border: 1px solid #FFCDD2;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 0.86rem;
+            margin-bottom: 18px;
+        }
+        .fields-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .field-wrap {
+            margin-bottom: 15px;
+        }
+        .field-label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--color-text-dark);
+            margin-bottom: 6px;
+        }
+        .req-mark {
+            color: var(--color-gold-primary);
+        }
+        .input-shell {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .input-control {
+            width: 100%;
+            height: 44px;
+            padding: 0 42px 0 14px;
+            border: 1.5px solid var(--color-border-input);
+            border-radius: 12px;
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            color: var(--color-text-dark);
+            background: var(--color-bg-input);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .input-control:focus {
+            outline: none;
+            border-color: var(--color-gold-primary);
+            box-shadow: 0 0 0 3px rgba(184, 138, 68, 0.14);
+        }
+        .toggle-pass-btn {
+            position: absolute;
+            right: 10px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--color-text-muted);
+            font-size: 0.76rem;
+            font-weight: 600;
+            padding: 4px 6px;
+            border-radius: 6px;
+        }
+        .toggle-pass-btn:hover {
+            color: var(--color-gold-primary);
+            background: var(--color-gold-light);
+        }
+        .field-error {
+            color: var(--color-status-danger);
+            font-size: 0.77rem;
+            margin-top: 5px;
+            display: block;
+        }
+        .field-hint {
+            font-size: 0.76rem;
+            color: var(--color-text-muted);
+            margin-top: 4px;
+            display: block;
+        }
+        .privacy-box {
+            background: var(--color-bg-soft);
+            border: 1px solid var(--color-border-schedule);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin: 6px 0 18px;
+        }
+        .privacy-check-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 0.83rem;
+            line-height: 1.45;
+            color: var(--color-text-body);
+            cursor: pointer;
+        }
+        .privacy-checkbox {
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+            accent-color: var(--color-gold-primary);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .btn-privacy-link {
+            background: none;
+            border: none;
+            padding: 0;
+            color: var(--color-gold-primary);
+            font-family: inherit;
+            font-size: inherit;
+            font-weight: 700;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        .btn-privacy-link:hover {
+            color: var(--color-gold-hover);
+        }
+        .btn-submit-luxury {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 999px;
+            background: var(--color-gold-primary);
+            color: var(--color-white);
+            font-family: var(--font-body);
+            font-size: 0.94rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.15s ease;
+            box-shadow: 0 8px 20px rgba(184, 138, 68, 0.25);
+        }
+        .btn-submit-luxury:hover {
+            background: var(--color-gold-hover);
+            transform: translateY(-1px);
+        }
+        .btn-submit-luxury:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
+        .auth-divider {
+            margin: 20px 0 16px;
+            border-top: 1px solid var(--color-border-subtle);
+        }
+        .auth-links {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            text-align: center;
+            font-size: 0.87rem;
+        }
+        .auth-link-gold {
+            color: var(--color-gold-primary);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .auth-link-gold:hover { text-decoration: underline; }
+        .auth-link-muted {
+            color: var(--color-text-muted);
+            text-decoration: none;
+            font-size: 0.82rem;
+        }
+        .auth-link-muted:hover { color: var(--color-text-dark); }
+
+        /* Modal de Politica de Privacidad */
+        .privacy-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: var(--color-bg-overlay);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 9999;
+        }
+        .privacy-modal-backdrop.active {
+            display: flex;
+        }
+        .privacy-modal-card {
+            width: 100%;
+            max-width: 640px;
+            max-height: 85vh;
+            background: var(--color-white);
+            border: 1px solid var(--color-border);
+            border-radius: 20px;
+            box-shadow: 0 24px 64px rgba(30, 22, 16, 0.28);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: modalPop 0.24s ease-out;
+        }
+        .privacy-modal-header {
+            padding: 20px 26px;
+            border-bottom: 1px solid var(--color-border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--color-bg-soft);
+        }
+        .privacy-modal-title {
+            font-family: var(--font-heading);
+            font-size: 1.35rem;
+            color: var(--color-text-dark);
+        }
+        .privacy-modal-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--color-border);
+            background: var(--color-white);
+            color: var(--color-text-dark);
+            font-size: 1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .privacy-modal-close:hover {
+            background: var(--color-gold-light);
+            border-color: var(--color-gold-primary);
+        }
+        .privacy-modal-body {
+            padding: 24px 26px;
+            overflow-y: auto;
+            font-size: 0.88rem;
+            line-height: 1.65;
+            color: var(--color-text-body);
+        }
+        .privacy-modal-body h4 {
+            font-family: var(--font-heading);
+            font-size: 1.02rem;
+            color: var(--color-text-dark);
+            margin: 16px 0 6px;
+        }
+        .privacy-modal-body h4:first-child {
+            margin-top: 0;
+        }
+        .privacy-modal-body ul {
+            padding-left: 18px;
+            margin: 6px 0;
+        }
+        .privacy-modal-footer {
+            padding: 16px 26px;
+            border-top: 1px solid var(--color-border-subtle);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            background: var(--color-white);
+        }
+        .btn-modal-secondary {
+            padding: 10px 18px;
+            border-radius: 999px;
+            border: 1px solid var(--color-border-input);
+            background: var(--color-white);
+            color: var(--color-text-dark);
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .btn-modal-primary {
+            padding: 10px 22px;
+            border-radius: 999px;
+            border: none;
+            background: var(--color-gold-primary);
+            color: var(--color-white);
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .btn-modal-primary:hover {
+            background: var(--color-gold-hover);
+        }
+        @media (max-width: 960px) {
+            .auth-layout { grid-template-columns: 1fr; }
+            .auth-visual { padding: 30px 24px; min-height: 240px; }
+            .auth-highlights, .auth-visual-footer { display: none; }
+            .auth-card { padding: 28px 20px; }
+            .fields-grid-2 { grid-template-columns: 1fr; gap: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="auth-layout">
+    <aside class="auth-visual">
+        <img th:src="@{/img/principal.jpg}" alt="Servicios de belleza en Perfect Beauty Studio" class="auth-visual-bg">
+        <div class="auth-visual-overlay"></div>
+
+        <div class="auth-visual-content">
+            <a th:href="@{/}" class="auth-brand-pill">
+                <span>Perfect Beauty Studio</span>
+            </a>
+        </div>
+
+        <div class="auth-visual-content">
+            <span class="auth-script-accent">Celebra tu esencia</span>
+            <h2 class="auth-visual-title">Crea tu cuenta y reserva tus citas en segundos</h2>
+            <p class="auth-visual-desc">
+                Olvídate de esperar respuesta por chat. Elige tus servicios favoritos, verifica horarios libres y conserva tu historial personal.
+            </p>
+            <ul class="auth-highlights">
+                <li><span class="auth-dot"></span>Reserva rápida con tus datos guardados</li>
+                <li><span class="auth-dot"></span>Consulta el estado de tus citas en cualquier momento</li>
+                <li><span class="auth-dot"></span>Protección de datos conforme a la Ley N.° 29733</li>
+            </ul>
+        </div>
+
+        <div class="auth-visual-footer">
+            Perfect Beauty Studio Perú S.A.C. · RUC 20615815692 · Chiclayo
+        </div>
+    </aside>
+
+    <main class="auth-panel">
+        <section class="auth-card">
+            <span class="auth-card-eyebrow">Registro de Cliente</span>
+            <h1 class="auth-card-title">Crear Cuenta</h1>
+            <p class="auth-card-subtitle">Completa tus datos para comenzar a reservar en Chiclayo.</p>
+
+            <div th:if="${errorRegistro}" class="auth-alert-error" th:text="${errorRegistro}"></div>
+
+            <form id="formRegistro" th:action="@{/registro}" th:object="${registroDto}" method="post">
+                <div class="fields-grid-2">
+                    <div class="field-wrap">
+                        <label class="field-label" for="nombreCompleto">Nombre completo <span class="req-mark">*</span></label>
+                        <input id="nombreCompleto" type="text" th:field="*{nombreCompleto}" class="input-control"
+                               placeholder="Ej. Luciana Torres" autocomplete="name" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('nombreCompleto')}" th:errors="*{nombreCompleto}"></span>
+                    </div>
+
+                    <div class="field-wrap">
+                        <label class="field-label" for="telefono">Teléfono celular <span class="req-mark">*</span></label>
+                        <input id="telefono" type="tel" th:field="*{telefono}" class="input-control"
+                               placeholder="Ej. 974 812 390" autocomplete="tel" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></span>
+                    </div>
+                </div>
+
+                <div class="field-wrap">
+                    <label class="field-label" for="correo">Correo electrónico <span class="req-mark">*</span></label>
+                    <input id="correo" type="email" th:field="*{correo}" class="input-control"
+                           placeholder="nombre@correo.com" autocomplete="email" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></span>
+                </div>
+
+                <div class="fields-grid-2">
+                    <div class="field-wrap">
+                        <label class="field-label" for="contrasena">Contraseña <span class="req-mark">*</span></label>
+                        <div class="input-shell">
+                            <input id="contrasena" type="password" th:field="*{contrasena}" class="input-control"
+                                   placeholder="Mínimo 6 caracteres" autocomplete="new-password" minlength="6" required>
+                            <button type="button" class="toggle-pass-btn" onclick="alternarContrasena('contrasena', this)">Ver</button>
+                        </div>
+                        <span class="field-error" th:if="${#fields.hasErrors('contrasena')}" th:errors="*{contrasena}"></span>
+                    </div>
+
+                    <div class="field-wrap">
+                        <label class="field-label" for="confirmarContrasena">Confirmar contraseña <span class="req-mark">*</span></label>
+                        <div class="input-shell">
+                            <input id="confirmarContrasena" type="password" th:field="*{confirmarContrasena}" class="input-control"
+                                   placeholder="Repite tu contraseña" autocomplete="new-password" minlength="6" required>
+                            <button type="button" class="toggle-pass-btn" onclick="alternarContrasena('confirmarContrasena', this)">Ver</button>
+                        </div>
+                        <span id="estadoCoincidencia" class="field-hint"></span>
+                        <span class="field-error" th:if="${#fields.hasErrors('confirmarContrasena')}" th:errors="*{confirmarContrasena}"></span>
+                    </div>
+                </div>
+
+                <div class="privacy-box">
+                    <label class="privacy-check-label" for="aceptaPoliticaPrivacidad">
+                        <input id="aceptaPoliticaPrivacidad" type="checkbox" th:field="*{aceptaPoliticaPrivacidad}" class="privacy-checkbox" required>
+                        <span>
+                            He leído y acepto la
+                            <button type="button" class="btn-privacy-link" onclick="abrirModalPrivacidad()">Política de Privacidad</button>
+                            y el tratamiento de mis datos personales para gestionar mis citas.
+                        </span>
+                    </label>
+                    <span class="field-error" th:if="${#fields.hasErrors('aceptaPoliticaPrivacidad')}" th:errors="*{aceptaPoliticaPrivacidad}"></span>
+                </div>
+
+                <button id="btnSubmitRegistro" type="submit" class="btn-submit-luxury">
+                    Crear cuenta
+                </button>
+            </form>
+
+            <div class="auth-divider"></div>
+
+            <div class="auth-links">
+                <div>
+                    <span class="text-muted">¿Ya tienes una cuenta?</span>
+                    <a th:href="@{/iniciar-sesion}" class="auth-link-gold">Iniciar sesión</a>
+                </div>
+                <a th:href="@{/}" class="auth-link-muted">← Volver a la página principal</a>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- Modal Profesional de Politica de Privacidad -->
+<div id="modalPrivacidad" class="privacy-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloModalPrivacidad">
+    <div class="privacy-modal-card">
+        <div class="privacy-modal-header">
+            <div>
+                <span class="auth-card-eyebrow" style="margin-bottom:2px;">Perfect Beauty Studio Perú S.A.C.</span>
+                <h3 id="tituloModalPrivacidad" class="privacy-modal-title">Política de Privacidad y Protección de Datos</h3>
+            </div>
+            <button type="button" class="privacy-modal-close" aria-label="Cerrar ventana" onclick="cerrarModalPrivacidad()">✕</button>
+        </div>
+
+        <div class="privacy-modal-body">
+            <h4>1. Responsable del Tratamiento</h4>
+            <p>
+                <strong>Perfect Beauty Studio Perú S.A.C.</strong>, identificada con RUC N.° <strong>20615815692</strong> y domicilio fiscal en
+                Av. Luis Gonzales Nro. 106, Cercado de Chiclayo, Lambayeque, Perú, es responsable del tratamiento de los datos personales
+                recopilados a través de esta plataforma web.
+            </p>
+
+            <h4>2. Datos Personales Recopilados</h4>
+            <p>Para el registro de tu cuenta y la reserva de citas recopilamos:</p>
+            <ul>
+                <li>Nombre completo y número de teléfono celular.</li>
+                <li>Correo electrónico y credenciales de acceso (gestionadas de forma cifrada mediante Supabase Auth).</li>
+                <li>Historial de servicios seleccionados, fechas, horarios y notas opcionales de atención.</li>
+            </ul>
+
+            <h4>3. Finalidad del Tratamiento</h4>
+            <p>Tus datos serán utilizados exclusivamente para:</p>
+            <ul>
+                <li>Crear y autenticar tu cuenta de cliente en el sistema.</li>
+                <li>Programar, confirmar, reprogramar o cancelar citas en nuestro salón.</li>
+                <li>Contactarte vía WhatsApp, llamada o correo en relación con tus reservas vigentes.</li>
+            </ul>
+
+            <h4>4. Seguridad y Conservación</h4>
+            <p>
+                Implementamos medidas técnicas y organizativas de seguridad, incluyendo transmisión cifrada (HTTPS/TLS) y
+                almacenamiento autenticado en infraestructura PostgreSQL y Supabase Auth. No vendemos ni cedemos tus datos a terceros.
+            </p>
+
+            <h4>5. Derechos ARCO (Ley N.° 29733)</h4>
+            <p>
+                Conforme a la Ley de Protección de Datos Personales del Perú (Ley N.° 29733), puedes ejercer tus derechos de
+                Acceso, Rectificación, Cancelación y Oposición escribiendo al salón o solicitándolo presencialmente en nuestra sede de Chiclayo.
+            </p>
+        </div>
+
+        <div class="privacy-modal-footer">
+            <button type="button" class="btn-modal-secondary" onclick="cerrarModalPrivacidad()">Cerrar</button>
+            <button type="button" class="btn-modal-primary" onclick="aceptarPoliticaYcerrar()">Aceptar Política</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function alternarContrasena(inputId, boton) {
+        const campo = document.getElementById(inputId);
+        if (!campo) return;
+        const mostrar = campo.type === 'password';
+        campo.type = mostrar ? 'text' : 'password';
+        boton.textContent = mostrar ? 'Ocultar' : 'Ver';
+    }
+
+    const modalPrivacidad = document.getElementById('modalPrivacidad');
+
+    function abrirModalPrivacidad() {
+        modalPrivacidad.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function cerrarModalPrivacidad() {
+        modalPrivacidad.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    function aceptarPoliticaYcerrar() {
+        const checkbox = document.getElementById('aceptaPoliticaPrivacidad');
+        if (checkbox) checkbox.checked = true;
+        cerrarModalPrivacidad();
+    }
+
+    modalPrivacidad?.addEventListener('click', function (e) {
+        if (e.target === modalPrivacidad) cerrarModalPrivacidad();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modalPrivacidad.classList.contains('active')) {
+            cerrarModalPrivacidad();
+        }
+    });
+
+    const pass1 = document.getElementById('contrasena');
+    const pass2 = document.getElementById('confirmarContrasena');
+    const estadoCoincidencia = document.getElementById('estadoCoincidencia');
+
+    function validarCoincidencia() {
+        if (!pass2.value) {
+            estadoCoincidencia.textContent = '';
+            return;
+        }
+        if (pass1.value === pass2.value) {
+            estadoCoincidencia.textContent = 'Las contraseñas coinciden.';
+            estadoCoincidencia.style.color = '#2E7D32';
+        } else {
+            estadoCoincidencia.textContent = 'Las contraseñas aún no coinciden.';
+            estadoCoincidencia.style.color = '#C62828';
+        }
+    }
+
+    pass1?.addEventListener('input', validarCoincidencia);
+    pass2?.addEventListener('input', validarCoincidencia);
+
+    document.getElementById('formRegistro')?.addEventListener('submit', function () {
+        const btn = document.getElementById('btnSubmitRegistro');
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Creando tu cuenta...';
+        }
+    });
+</script>
+</body>
+</html>
