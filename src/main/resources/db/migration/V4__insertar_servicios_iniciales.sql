@@ -1,0 +1,15 @@
+INSERT INTO public.servicios (nombre, categoria, descripcion, duracion_minutos, precio, url_imagen, activo, destacado)
+VALUES
+    ('Corte de cabello', 'CORTE_PEINADO', 'Corte moderno y estilizado adaptado a tu estilo y facciones faciales.', 45, 45.00, 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=80', TRUE, TRUE),
+    ('Lavado y secado', 'CORTE_PEINADO', 'Lavado profundo con productos premium, hidratación y secado profesional.', 30, 25.00, 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80', TRUE, FALSE),
+    ('Peinado para evento', 'CORTE_PEINADO', 'Ondas al agua, recogidos sofisticados y semirecogidos duraderos para ocasiones especiales.', 60, 60.00, 'https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?auto=format&fit=crop&w=600&q=80', TRUE, FALSE),
+    ('Maquillaje social', 'MAQUILLAJE', 'Look glamuroso con acabado natural o impactante para fiestas y eventos nocturnos.', 60, 80.00, 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=600&q=80', TRUE, TRUE),
+    ('Maquillaje de novia', 'MAQUILLAJE', 'Técnica HD de larga duración, prueba previa, diseño de pestañas y fijación extrema.', 120, 200.00, 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=600&q=80', TRUE, FALSE),
+    ('Diseño de cejas', 'MAQUILLAJE', 'Visagismo de cejas, perfilado minucioso y tinte semipermanente con henna botánica.', 20, 20.00, 'https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?auto=format&fit=crop&w=600&q=80', TRUE, FALSE),
+    ('Tinte completo', 'COLORACION', 'Coloración total con cobertura 100% de canas y tecnología que protege la fibra capilar.', 120, 120.00, 'https://images.unsplash.com/photo-1607779097040-26e80aa78e66?auto=format&fit=crop&w=600&q=80', TRUE, TRUE),
+    ('Retoque de raíz', 'COLORACION', 'Mantenimiento de tono en raíces para un crecimiento uniforme sin demarcaciones.', 90, 90.00, 'https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=600&q=80', TRUE, FALSE),
+    ('Balayage', 'COLORACION', 'Degradado artesanal y luminoso estilo californiano para dar dimensión y brillo.', 180, 250.00, 'https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?auto=format&fit=crop&w=600&q=80', TRUE, TRUE),
+    ('Limpieza facial', 'SPA_TRATAMIENTOS', 'Higiene profunda, exfoliación ultrasónica, mascarilla nutritiva y terapia LED.', 60, 60.00, 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=600&q=80', TRUE, TRUE),
+    ('Masaje relajante', 'SPA_TRATAMIENTOS', 'Masaje corporal descontracturante con aceites esenciales aromáticos y toallas tibias.', 60, 90.00, 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=600&q=80', TRUE, FALSE),
+    ('Día de spa', 'SPA_TRATAMIENTOS', 'Experiencia holística que incluye exfoliación corporal, masaje, facial y aromaterapia.', 120, 180.00, 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&q=80', TRUE, TRUE)
+ON CONFLICT (nombre) DO NOTHING;
