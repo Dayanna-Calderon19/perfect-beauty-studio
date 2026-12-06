@@ -379,58 +379,50 @@ public class CitaApiControlador {
     }
 
     @GetMapping("/reportes/{tipo}")
-    public ResponseEntity<byte[]> descargarReporteCsv(@PathVariable String tipo) {
-        StringBuilder csv = new StringBuilder("\uFEFF");
-        String nombreArchivo = "reporte-" + tipo.toLowerCase() + ".csv";
+    public ResponseEntity<byte[]> descargarReporteExcel(@PathVariable String tipo) {
+        StringBuilder xls = new StringBuilder();
+        String nombreArchivo = "reporte-" + tipo.toLowerCase() + ".xls";
+
+        xls.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
+                .append("<?mso-application progid=\"Excel.Sheet\"?>\n")
+                .append("<Workbook xmlns=\"urn:schemas-microsoft-com:office:spreadsheet\" ")
+                .append("xmlns:ss=\"urn:schemas-microsoft-com:office:spreadsheet\">\n")
+                .append("<Styles><Style ss:ID=\"hdr\"><Font ss:Bold=\"1\"/></Style></Styles>\n")
+                .append("<Worksheet ss:Name=\"").append(escaparXml(tipo.toUpperCase())).append("\"><Table>\n");
 
         switch (tipo.toLowerCase()) {
             case "citas" -> {
-                csv.append("Codigo,Cliente,Telefono,Servicios,Fecha,Hora,DuracionMin,Total,Estado\n");
+                agregarFilaExcel(xls, true, "Código", "Cliente", "Teléfono", "Servicios", "Fecha", "Hora", "Duración (min)", "Total (S/)", "Estado");
                 for (Cita c : citaServicio.obtenerTodas()) {
-                    csv.append(escaparCsv(c.getCodigo())).append(',')
-                            .append(escaparCsv(c.getNombreCliente())).append(',')
-                            .append(escaparCsv(c.getTelefonoCliente())).append(',')
-                            .append(escaparCsv(c.getNombresServicios())).append(',')
-                            .append(escaparCsv(c.getFechaFormateada())).append(',')
-                            .append(escaparCsv(c.getHoraCita())).append(',')
-                            .append(c.getDuracionTotalMinutos()).append(',')
-                            .append(c.getPrecioTotal()).append(',')
-                            .append(escaparCsv(c.getEstado().getEtiqueta())).append('\n');
+                    agregarFilaExcel(xls, false, c.getCodigo(), c.getNombreCliente(), c.getTelefonoCliente(),
+                            c.getNombresServicios(), c.getFechaFormateada(), c.getHoraCita(),
+                            String.valueOf(c.getDuracionTotalMinutos()), String.valueOf(c.getPrecioTotal()),
+                            c.getEstado().getEtiqueta());
                 }
             }
             case "clientes" -> {
-                csv.append("Cliente,Telefono,Correo,TotalVisitas,UltimoServicio,UltimaFecha\n");
+                agregarFilaExcel(xls, true, "Cliente", "Teléfono", "Correo", "Total Visitas", "Último Servicio", "Última Fecha");
                 for (Map<String, Object> cl : listarClientes()) {
-                    csv.append(escaparCsv(String.valueOf(cl.get("nombre")))).append(',')
-                            .append(escaparCsv(String.valueOf(cl.get("telefono")))).append(',')
-                            .append(escaparCsv(String.valueOf(cl.get("correo")))).append(',')
-                            .append(cl.get("totalVisitas")).append(',')
-                            .append(escaparCsv(String.valueOf(cl.get("ultimoServicio")))).append(',')
-                            .append(escaparCsv(String.valueOf(cl.get("ultimaFecha")))).append('\n');
+                    agregarFilaExcel(xls, false, String.valueOf(cl.get("nombre")), String.valueOf(cl.get("telefono")),
+                            String.valueOf(cl.get("correo")), String.valueOf(cl.get("totalVisitas")),
+                            String.valueOf(cl.get("ultimoServicio")), String.valueOf(cl.get("ultimaFecha")));
                 }
             }
             case "servicios" -> {
-                csv.append("ID,Nombre,Categoria,DuracionMin,Precio,Activo,Destacado\n");
+                agregarFilaExcel(xls, true, "ID", "Nombre", "Categoría", "Duración (min)", "Precio (S/)", "Activo", "Destacado");
                 for (Servicio s : servicioCatalogoServicio.obtenerTodos()) {
-                    csv.append(s.getId()).append(',')
-                            .append(escaparCsv(s.getNombre())).append(',')
-                            .append(escaparCsv(s.getCategoria().getNombreVisible())).append(',')
-                            .append(s.getDuracionMinutos()).append(',')
-                            .append(s.getPrecio()).append(',')
-                            .append(s.isActivo() ? "Si" : "No").append(',')
-                            .append(s.isDestacado() ? "Si" : "No").append('\n');
+                    agregarFilaExcel(xls, false, String.valueOf(s.getId()), s.getNombre(),
+                            s.getCategoria().getNombreVisible(), String.valueOf(s.getDuracionMinutos()),
+                            String.valueOf(s.getPrecio()), s.isActivo() ? "Sí" : "No",
+                            s.isDestacado() ? "Sí" : "No");
                 }
             }
             case "ingresos" -> {
-                csv.append("Fecha,Codigo,Cliente,Servicios,Estado,Monto\n");
+                agregarFilaExcel(xls, true, "Fecha", "Código", "Cliente", "Servicios", "Estado", "Monto (S/)");
                 for (Cita c : citaServicio.obtenerTodas()) {
                     if (c.getEstado() != EstadoCita.CANCELADA) {
-                        csv.append(escaparCsv(c.getFechaFormateada())).append(',')
-                                .append(escaparCsv(c.getCodigo())).append(',')
-                                .append(escaparCsv(c.getNombreCliente())).append(',')
-                                .append(escaparCsv(c.getNombresServicios())).append(',')
-                                .append(escaparCsv(c.getEstado().getEtiqueta())).append(',')
-                                .append(c.getPrecioTotal()).append('\n');
+                        agregarFilaExcel(xls, false, c.getFechaFormateada(), c.getCodigo(), c.getNombreCliente(),
+                                c.getNombresServicios(), c.getEstado().getEtiqueta(), String.valueOf(c.getPrecioTotal()));
                     }
                 }
             }
@@ -439,17 +431,33 @@ public class CitaApiControlador {
             }
         }
 
-        byte[] bytes = csv.toString().getBytes(StandardCharsets.UTF_8);
+        xls.append("</Table></Worksheet></Workbook>");
+        byte[] bytes = xls.toString().getBytes(StandardCharsets.UTF_8);
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + nombreArchivo + "\"")
-                .contentType(MediaType.parseMediaType("text/csv; charset=UTF-8"))
+                .contentType(MediaType.parseMediaType("application/vnd.ms-excel; charset=UTF-8"))
                 .body(bytes);
     }
 
-    private String escaparCsv(String valor) {
-        if (valor == null) {
-            return "\"\"";
+    private void agregarFilaExcel(StringBuilder sb, boolean esCabecera, String... celdas) {
+        sb.append("<Row>");
+        for (String celda : celdas) {
+            sb.append("<Cell");
+            if (esCabecera) {
+                sb.append(" ss:StyleID=\"hdr\"");
+            }
+            sb.append("><Data ss:Type=\"String\">").append(escaparXml(celda)).append("</Data></Cell>");
         }
-        return "\"" + valor.replace("\"", "\"\"") + "\"";
+        sb.append("</Row>\n");
+    }
+
+    private String escaparXml(String valor) {
+        if (valor == null) {
+            return "";
+        }
+        return valor.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;");
     }
 }

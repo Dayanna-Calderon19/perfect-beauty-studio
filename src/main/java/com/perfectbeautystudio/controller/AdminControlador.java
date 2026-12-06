@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 
 @Controller
 @RequestMapping("/admin")
@@ -43,6 +44,7 @@ public class AdminControlador {
         List<Cita> citas = citaServicio.obtenerTodas();
 
         model.addAttribute("usuarioActual", usuarioActual);
+        model.addAttribute("nombreCortoAdmin", extraerNombreYApellido(usuarioActual.getNombreCompleto()));
         model.addAttribute("perfil", perfilServicio.obtenerPerfil(usuarioActual.getPerfilId()));
         model.addAttribute("estadisticas", estadisticas);
         model.addAttribute("citas", citas);
@@ -52,8 +54,19 @@ public class AdminControlador {
         model.addAttribute("bloqueos", bloqueoAgendaRepositorio
                 .findByFechaGreaterThanEqualOrderByFechaAscHoraInicioAsc(LocalDate.now()));
         model.addAttribute("fechaActualFormateada",
-                LocalDate.now().format(DateTimeFormatter.ofPattern("d 'de' MMMM, yyyy")));
+                LocalDate.now().format(DateTimeFormatter.ofPattern("d 'de' MMMM, yyyy", Locale.forLanguageTag("es-PE"))));
 
         return "pages/admin";
+    }
+
+    private String extraerNombreYApellido(String nombreCompleto) {
+        if (nombreCompleto == null || nombreCompleto.isBlank()) {
+            return "Administradora";
+        }
+        String[] partes = nombreCompleto.trim().split("\\s+");
+        if (partes.length >= 2) {
+            return partes[0] + " " + partes[1];
+        }
+        return partes[0];
     }
 }
