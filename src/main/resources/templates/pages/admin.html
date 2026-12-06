@@ -84,20 +84,70 @@
         .admin-main-viewport { flex: 1; margin-left: 264px; padding: var(--space-8) var(--space-10); min-width: 0; }
         .admin-tab-pane { display: none; animation: fadeInUp 0.25s ease-out; }
         .admin-tab-pane.active { display: block; }
+        .kpi-grid-admin {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+            gap: var(--space-5);
+            margin-bottom: var(--space-8);
+        }
         .kpi-card-admin {
             background: var(--color-white);
             border: 1px solid var(--color-border);
             border-radius: var(--radius-lg);
-            padding: var(--space-6);
+            padding: var(--space-5);
             box-shadow: var(--shadow-sm);
             display: flex;
             align-items: center;
             gap: var(--space-4);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        .kpi-card-admin:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(30, 22, 16, 0.08);
+            border-color: rgba(184, 138, 68, 0.45);
         }
         .kpi-icon-admin {
-            width: 50px; height: 50px; border-radius: var(--radius-md);
+            width: 48px; height: 48px; border-radius: var(--radius-md);
             background: var(--color-bg-soft); color: var(--color-gold-primary);
             display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .admin-toolbar-box {
+            background: var(--color-bg-soft);
+            border: 1px solid var(--color-border-subtle);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .admin-filter-input {
+            width: 100%;
+            max-width: 260px;
+            min-width: 180px;
+            padding: 8px 12px;
+        }
+        .admin-filter-select {
+            width: 100%;
+            max-width: 220px;
+            min-width: 170px;
+            padding: 8px 12px;
+        }
+        .admin-modal-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+            gap: 14px;
+        }
+        .admin-topbar-module {
+            display: none;
+            font-family: var(--font-heading);
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--color-text-dark);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 150px;
         }
         .admin-data-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); }
         .admin-data-table th {
@@ -139,7 +189,7 @@
         .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
         input:checked + .slider { background-color: var(--color-gold-primary); }
         input:checked + .slider:before { transform: translateX(20px); }
-        .table-responsive { overflow-x: auto; }
+        .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; }
         .modal-error-box {
             display: none; background: #FFEBEE; color: #C62828; border: 1px solid #FFCDD2;
             border-radius: 10px; padding: 10px 12px; font-size: 0.83rem; margin-bottom: 14px;
@@ -258,6 +308,7 @@
         @media (max-width: 1024px) {
             body { flex-direction: column; }
             .admin-mobile-toggle { display: inline-flex; flex-shrink: 0; }
+            .admin-topbar-module { display: inline-block; }
             .sidebar-mobile-close { display: inline-flex; }
             .admin-sidebar-figma {
                 position: fixed; top: 0; left: 0; bottom: 0; width: 280px; max-width: 84vw; height: 100dvh;
@@ -272,8 +323,22 @@
             .bloqueos-grid-layout { grid-template-columns: 1fr; }
         }
         @media (max-width: 640px) {
+            .admin-main-viewport { padding: 12px; }
+            .card-surface-box { padding: 16px !important; border-radius: 14px; }
             .admin-topbar-date { display: none !important; }
-            .user-pill-name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .admin-topbar-site-btn { padding: 6px 10px !important; font-size: 0.72rem !important; }
+            .user-pill-name { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .admin-filter-input, .admin-filter-select { max-width: 100%; min-width: 0; }
+            .admin-data-table th, .admin-data-table td { padding: 10px 8px; font-size: 0.78rem; }
+            .pagination-bar { justify-content: center; text-align: center; }
+            .category-modal-card {
+                width: 94vw !important;
+                max-width: 94vw !important;
+                max-height: 90dvh;
+                overflow-y: auto;
+                padding: 18px !important;
+            }
+            .schedule-row-edit { grid-template-columns: 1fr; gap: 6px; padding: 10px 0; }
         }
     </style>
 </head>
@@ -331,7 +396,8 @@
             <button type="button" id="adminMobileMenuBtn" class="admin-mobile-toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="adminSidebarDrawer" onclick="openAdminSidebar()">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
             </button>
-            <a th:href="@{/}" class="btn-white-pill py-2 px-3 text-xs text-decoration-none">Ver Sitio Web</a>
+            <span id="adminTopbarModuleTitle" class="admin-topbar-module">Dashboard</span>
+            <a th:href="@{/}" class="btn-white-pill py-2 px-3 text-xs text-decoration-none admin-topbar-site-btn">Ver Sitio Web</a>
             <div class="text-xs text-muted d-flex items-center gap-2 admin-topbar-date">
                 <th:block th:replace="~{fragments/atoms/icons :: calendar}"></th:block>
                 <span th:text="${fechaActualFormateada}">06 de diciembre, 2026</span>
@@ -384,7 +450,7 @@
             </div>
             <button type="button" class="btn-gold-pill" onclick="switchAdminTab('nuevaReservaTab', document.querySelectorAll('.admin-nav-link-btn')[1])">+ Nueva Reserva</button>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-6); margin-bottom: var(--space-10);">
+        <div class="kpi-grid-admin">
             <div class="kpi-card-admin">
                 <div class="kpi-icon-admin"><th:block th:replace="~{fragments/atoms/icons :: calendar}"></th:block></div>
                 <div>
@@ -521,36 +587,36 @@
                 </div>
                 <button type="button" class="btn-gold-pill text-xs py-2 px-4" onclick="switchAdminTab('nuevaReservaTab', document.querySelectorAll('.admin-nav-link-btn')[1])">+ Nueva Reserva</button>
             </div>
-            <div class="flex-between mb-4" style="flex-wrap: wrap; gap: var(--space-3);">
-                <div class="d-flex gap-2" style="flex-wrap: wrap;">
-                    <button type="button" class="btn-gold-pill citas-status-pill py-2 px-3 text-xs" onclick="citasUI.setStatus('TODAS', this)">Todas (<span id="cnt_TODAS">0</span>)</button>
-                    <button type="button" class="btn-white-pill citas-status-pill py-2 px-3 text-xs" onclick="citasUI.setStatus('PENDIENTE', this)">Pendientes (<span id="cnt_PENDIENTE">0</span>)</button>
-                    <button type="button" class="btn-white-pill citas-status-pill py-2 px-3 text-xs" onclick="citasUI.setStatus('CONFIRMADA', this)">Confirmadas (<span id="cnt_CONFIRMADA">0</span>)</button>
-                    <button type="button" class="btn-white-pill citas-status-pill py-2 px-3 text-xs" onclick="citasUI.setStatus('REPROGRAMADA', this)">Reprogramadas (<span id="cnt_REPROGRAMADA">0</span>)</button>
-                    <button type="button" class="btn-white-pill citas-status-pill py-2 px-3 text-xs" onclick="citasUI.setStatus('COMPLETADA', this)">Completadas (<span id="cnt_COMPLETADA">0</span>)</button>
-                    <button type="button" class="btn-white-pill citas-status-pill py-2 px-3 text-xs" onclick="citasUI.setStatus('CANCELADA', this)">Canceladas (<span id="cnt_CANCELADA">0</span>)</button>
+            <div class="admin-toolbar-box">
+                <div class="flex-between" style="flex-wrap: wrap; gap: var(--space-3);">
+                    <div class="d-flex gap-2" style="flex-wrap: wrap;">
+                        <button type="button" class="btn-gold-pill citas-status-pill py-2 px-3 text-xs" onclick="citasUI.setStatus('TODAS', this)">Todas (<span id="cnt_TODAS">0</span>)</button>
+                        <button type="button" class="btn-white-pill citas-status-pill py-2 px-3 text-xs" onclick="citasUI.setStatus('PENDIENTE', this)">Pendientes (<span id="cnt_PENDIENTE">0</span>)</button>
+                        <button type="button" class="btn-white-pill citas-status-pill py-2 px-3 text-xs" onclick="citasUI.setStatus('CONFIRMADA', this)">Confirmadas (<span id="cnt_CONFIRMADA">0</span>)</button>
+                        <button type="button" class="btn-white-pill citas-status-pill py-2 px-3 text-xs" onclick="citasUI.setStatus('REPROGRAMADA', this)">Reprogramadas (<span id="cnt_REPROGRAMADA">0</span>)</button>
+                        <button type="button" class="btn-white-pill citas-status-pill py-2 px-3 text-xs" onclick="citasUI.setStatus('COMPLETADA', this)">Completadas (<span id="cnt_COMPLETADA">0</span>)</button>
+                        <button type="button" class="btn-white-pill citas-status-pill py-2 px-3 text-xs" onclick="citasUI.setStatus('CANCELADA', this)">Canceladas (<span id="cnt_CANCELADA">0</span>)</button>
+                    </div>
+                    <input type="text" id="adminSearchInput" class="input-figma admin-filter-input" placeholder="Buscar cliente o código..." oninput="citasUI.setQuery(this.value)">
                 </div>
-                <div class="d-flex gap-2 items-center" style="flex-wrap: wrap;">
-                    <input type="text" id="adminSearchInput" class="input-figma" style="width:230px; padding:8px 12px;" placeholder="Buscar cliente o código..." oninput="citasUI.setQuery(this.value)">
-                </div>
-            </div>
 
-            <div class="flex-between mb-5" style="flex-wrap:wrap; gap:10px; padding-bottom:14px; border-bottom:1px solid var(--color-border-subtle);">
-                <div class="d-flex gap-2 items-center" style="flex-wrap:wrap;">
-                    <span class="text-xs text-muted font-semibold">Fecha rápida:</span>
-                    <button type="button" class="btn-gold-pill citas-date-pill py-1 px-3 text-xs" onclick="citasUI.setDateMode('ALL', this)">Todas</button>
-                    <button type="button" class="btn-white-pill citas-date-pill py-1 px-3 text-xs" onclick="citasUI.setDateMode('TODAY', this)">Hoy</button>
-                    <button type="button" class="btn-white-pill citas-date-pill py-1 px-3 text-xs" onclick="citasUI.setDateMode('TOMORROW', this)">Mañana</button>
-                    <button type="button" class="btn-white-pill citas-date-pill py-1 px-3 text-xs" onclick="citasUI.setDateMode('WEEK', this)">Próx. 7 días</button>
-                    <input type="date" id="adminDateFilter" class="input-figma" style="width:155px; padding:6px 10px;" onchange="citasUI.setExactDate(this.value)">
-                </div>
-                <div class="d-flex gap-2 items-center">
-                    <span class="text-xs text-muted">Mostrar:</span>
-                    <select class="input-figma" style="width:80px; padding:6px 8px;" onchange="citasUI.setPageSize(this.value)">
-                        <option value="10" selected>10</option>
-                        <option value="25">25</option>
-                        <option value="50">50</option>
-                    </select>
+                <div class="flex-between" style="flex-wrap:wrap; gap:10px; padding-top:10px; border-top:1px solid var(--color-border-subtle);">
+                    <div class="d-flex gap-2 items-center" style="flex-wrap:wrap; flex:1;">
+                        <span class="text-xs text-muted font-semibold">Fecha rápida:</span>
+                        <button type="button" class="btn-gold-pill citas-date-pill py-1 px-3 text-xs" onclick="citasUI.setDateMode('ALL', this)">Todas</button>
+                        <button type="button" class="btn-white-pill citas-date-pill py-1 px-3 text-xs" onclick="citasUI.setDateMode('TODAY', this)">Hoy</button>
+                        <button type="button" class="btn-white-pill citas-date-pill py-1 px-3 text-xs" onclick="citasUI.setDateMode('TOMORROW', this)">Mañana</button>
+                        <button type="button" class="btn-white-pill citas-date-pill py-1 px-3 text-xs" onclick="citasUI.setDateMode('WEEK', this)">Próx. 7 días</button>
+                        <input type="date" id="adminDateFilter" class="input-figma" style="width:155px; max-width:100%; padding:6px 10px;" onchange="citasUI.setExactDate(this.value)">
+                    </div>
+                    <div class="d-flex gap-2 items-center">
+                        <span class="text-xs text-muted">Mostrar:</span>
+                        <select class="input-figma" style="width:80px; padding:6px 8px;" onchange="citasUI.setPageSize(this.value)">
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                        </select>
+                    </div>
                 </div>
             </div>
 
@@ -655,7 +721,7 @@
                     <h3 class="font-heading text-xl text-dark">Directorio de Clientes</h3>
                     <p class="text-xs text-muted">Historial real de visitas, frecuencia y citas por clienta.</p>
                 </div>
-                <input type="text" id="clientesSearchInput" class="input-figma" style="width:250px; padding:8px 12px;" placeholder="Buscar por nombre o teléfono..." oninput="filterClientsTable(this.value)">
+                <input type="text" id="clientesSearchInput" class="input-figma admin-filter-input" placeholder="Buscar por nombre o teléfono..." oninput="filterClientsTable(this.value)">
             </div>
             <div class="table-responsive">
                 <table class="admin-data-table">
@@ -680,9 +746,9 @@
                 </div>
                 <button type="button" class="btn-gold-pill text-xs py-2 px-4" onclick="openNewServiceModal()">+ Nuevo Servicio</button>
             </div>
-            <div class="d-flex gap-3 mb-5" style="flex-wrap:wrap;">
-                <input type="text" id="serviciosSearchInput" class="input-figma" style="width:240px; padding:8px 12px;" placeholder="Buscar servicio..." oninput="filterServicesTable()">
-                <select id="serviciosCatFilter" class="input-figma" style="width:210px; padding:8px 12px;" onchange="filterServicesTable()">
+            <div class="admin-toolbar-box" style="flex-direction:row; flex-wrap:wrap; align-items:center;">
+                <input type="text" id="serviciosSearchInput" class="input-figma admin-filter-input" placeholder="Buscar servicio..." oninput="filterServicesTable()">
+                <select id="serviciosCatFilter" class="input-figma admin-filter-select" onchange="filterServicesTable()">
                     <option value="">Todas las categorías</option>
                     <option value="CORTE_PEINADO">Corte &amp; Peinado</option>
                     <option value="MAQUILLAJE">Maquillaje</option>
@@ -812,7 +878,7 @@
                 </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--space-5);">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: var(--space-5);">
                 <div class="card-surface-box p-5 d-flex flex-column justify-between" style="background: var(--color-bg-body); border: 1px solid var(--color-border-light); box-shadow: none;">
                     <div>
                         <div class="d-flex items-center justify-between mb-3">
@@ -871,7 +937,7 @@
 
     <!-- TAB 7: MI PERFIL -->
     <div id="perfilTab" class="admin-tab-pane">
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:24px;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap:20px;">
             <div class="card-surface-box">
                 <h3 class="font-heading text-lg text-dark mb-2">Datos de Administradora</h3>
                 <p class="text-xs text-muted mb-4">Actualiza tu nombre y teléfono registrados.</p>
@@ -926,12 +992,12 @@
                 <label class="label-figma">Nombre de la Clienta <span class="req">*</span></label>
                 <input type="text" id="adminNewClientName" class="input-figma" placeholder="Ej. Camila Flores" minlength="3" required>
             </div>
-            <div class="d-flex gap-4 mb-3">
-                <div class="flex-grow-1">
+            <div class="admin-modal-grid-2 mb-3">
+                <div>
                     <label class="label-figma">Teléfono WhatsApp <span class="req">*</span></label>
                     <input type="tel" id="adminNewClientPhone" class="input-figma" placeholder="974812390" minlength="6" required>
                 </div>
-                <div class="flex-grow-1">
+                <div>
                     <label class="label-figma">Correo Electrónico</label>
                     <input type="email" id="adminNewClientEmail" class="input-figma" placeholder="camila@gmail.com">
                 </div>
@@ -1014,19 +1080,19 @@
                     <option value="SPA_TRATAMIENTOS">Spa &amp; Tratamientos</option>
                 </select>
             </div>
-            <div class="d-flex gap-4 mb-3">
-                <div class="flex-grow-1">
+            <div class="admin-modal-grid-2 mb-3">
+                <div>
                     <label class="label-figma">Precio (S/) <span class="req">*</span></label>
                     <input type="number" step="0.01" min="0" id="newSrvPrice" class="input-figma" required>
                 </div>
-                <div class="flex-grow-1">
+                <div>
                     <label class="label-figma">Duración (min) <span class="req">*</span></label>
                     <input type="number" min="10" step="5" id="newSrvDuration" class="input-figma" required>
                 </div>
             </div>
             <div class="mb-3">
                 <label class="label-figma">Imagen del Servicio (Supabase Storage)</label>
-                <div style="display:flex; gap:14px; align-items:center; background:var(--color-bg-soft); border:1px dashed var(--color-border-input); border-radius:12px; padding:12px;">
+                <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; background:var(--color-bg-soft); border:1px dashed var(--color-border-input); border-radius:12px; padding:12px;">
                     <img id="newSrvPreview" src="" alt="Vista previa"
                          style="width:76px; height:76px; object-fit:cover; border-radius:10px; border:1px solid var(--color-border); display:none; flex-shrink:0;">
                     <div id="newSrvPreviewEmpty"
@@ -1319,11 +1385,24 @@
         });
     }
 
+    const ADMIN_TAB_TITLES = {
+        dashboardTab: 'Dashboard',
+        nuevaReservaTab: 'Nueva Reserva',
+        citasTab: 'Gestión de Citas',
+        clientesTab: 'Clientes',
+        serviciosTab: 'Servicios',
+        bloqueosTab: 'Agenda y Bloqueos',
+        reportesTab: 'Reportes',
+        perfilTab: 'Mi Perfil'
+    };
+
     function switchAdminTab(tabId, btn) {
         closeAdminSidebar();
         document.querySelectorAll('.admin-nav-link-btn').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.admin-tab-pane').forEach(p => p.classList.remove('active'));
         if (btn) btn.classList.add('active');
+        const titleEl = document.getElementById('adminTopbarModuleTitle');
+        if (titleEl && ADMIN_TAB_TITLES[tabId]) titleEl.textContent = ADMIN_TAB_TITLES[tabId];
         const target = document.getElementById(tabId);
         if (target) {
             target.classList.add('active');
