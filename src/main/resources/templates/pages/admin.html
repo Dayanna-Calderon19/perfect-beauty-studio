@@ -136,6 +136,45 @@
             display: grid; grid-template-columns: 110px 1fr 1fr 80px 70px 70px; gap: 8px; align-items: center;
             padding: 8px 0; border-bottom: 1px solid var(--color-border-subtle); font-size: 0.82rem;
         }
+        .action-dropdown-wrap { position: relative; display: inline-block; }
+        .btn-icon-only {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--color-border);
+            background: var(--color-white); color: var(--color-text-dark); cursor: pointer; transition: all 0.15s ease;
+        }
+        .btn-icon-only:hover { background: var(--color-bg-soft); border-color: var(--color-gold-primary); color: var(--color-gold-primary); }
+        .action-dropdown-menu {
+            position: absolute; right: 0; top: 36px; min-width: 190px; background: var(--color-white);
+            border: 1px solid var(--color-border); border-radius: 12px; box-shadow: 0 12px 32px rgba(30,22,16,0.16);
+            padding: 6px; display: none; z-index: 50; text-align: left;
+        }
+        .action-dropdown-menu.open { display: block; animation: fadeInUp 0.15s ease-out; }
+        .dropdown-act-item {
+            display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 10px;
+            border: none; background: transparent; border-radius: 8px; font-family: var(--font-body);
+            font-size: 0.8rem; font-weight: 500; color: var(--color-text-dark); cursor: pointer; text-align: left;
+        }
+        .dropdown-act-item:hover { background: var(--color-bg-soft); color: var(--color-gold-primary); }
+        .dropdown-act-item.danger { color: var(--color-status-danger); }
+        .dropdown-act-item.danger:hover { background: var(--color-status-danger-bg); color: var(--color-status-danger); }
+        .dropdown-sep { height: 1px; background: var(--color-border-subtle); margin: 4px 0; }
+        .pagination-bar {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+            gap: 12px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--color-border-subtle);
+        }
+        .page-btn {
+            padding: 6px 12px; border-radius: 8px; border: 1px solid var(--color-border-input);
+            background: var(--color-white); font-size: 0.78rem; font-weight: 600; cursor: pointer;
+            color: var(--color-text-dark);
+        }
+        .page-btn.active { background: var(--color-gold-primary); color: #fff; border-color: var(--color-gold-primary); }
+        .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .sortable-th { cursor: pointer; user-select: none; }
+        .sortable-th:hover { color: var(--color-gold-primary); }
+        .note-indicator {
+            display: inline-flex; align-items: center; color: var(--color-gold-primary);
+            margin-left: 6px; cursor: pointer; vertical-align: middle;
+        }
         @media (max-width: 960px) {
             body { flex-direction: column; }
             .admin-sidebar-figma { position: relative; width: 100%; min-height: auto; }
@@ -253,8 +292,8 @@
         <div class="card-surface-box">
             <div class="flex-between mb-6">
                 <div>
-                    <h3 class="font-heading text-xl text-dark">Últimas Citas Registradas</h3>
-                    <p class="text-xs text-muted">Actualiza los estados inmediatamente con validación en servidor.</p>
+                    <h3 class="font-heading text-xl text-dark">Agenda de Hoy</h3>
+                    <p class="text-xs text-muted">Citas programadas para el día de hoy ordenadas por hora.</p>
                 </div>
                 <button type="button" class="btn-link-explore text-gold text-sm" onclick="switchAdminTab('citasTab', document.querySelectorAll('.admin-nav-link-btn')[1])">
                     Ver todas las citas →
@@ -264,22 +303,23 @@
                 <table class="admin-data-table" id="dashboardQuickTable">
                     <thead>
                     <tr>
-                        <th>Código</th><th>Cliente</th><th>Servicio</th><th>Fecha</th><th>Hora</th><th>Total</th><th>Estado</th><th class="text-right">Acciones</th>
+                        <th>Código</th><th>Cliente</th><th>Servicio</th><th>Hora</th><th>Total</th><th>Estado</th><th class="text-right">Acciones</th>
                     </tr>
                     </thead>
                     <tbody>
-                    <tr th:each="app : ${citas}" th:data-id="${app.id}" th:data-client="${app.nombreCliente}" th:data-time="${app.horaCita}" th:data-status="${app.estado.name()}">
+                    <tr th:if="${#lists.isEmpty(citasHoy)}">
+                        <td colspan="7" class="text-center text-muted py-6">No hay citas programadas para hoy.</td>
+                    </tr>
+                    <tr th:each="app : ${citasHoy}" th:data-id="${app.id}" th:data-client="${app.nombreCliente}" th:data-time="${app.horaCita}" th:data-status="${app.estado.name()}">
                         <td><strong class="text-gold" th:text="${app.codigo}">PBS-001</strong></td>
                         <td><strong th:text="${app.nombreCliente}">Cliente</strong><br><span class="text-xs text-muted" th:text="${app.telefonoCliente}">974000000</span></td>
                         <td th:text="${app.nombresServicios}">Servicio</td>
-                        <td th:text="${app.fechaFormateada}">05/12/2026</td>
                         <td><span class="badge-price-desde" th:text="${app.horaCita}">09:00 a.m.</span></td>
                         <td><strong th:text="${app.precioTotalFormateado}">S/ 45.00</strong></td>
                         <td><span th:class="'status-pill ' + ${app.estado.name()}" th:text="${app.estado.etiqueta}">Pendiente</span></td>
                         <td class="text-right" style="white-space:nowrap;">
-                            <button type="button" class="btn-act btn-act-confirm" th:onclick="|updateStatus(${app.id}, 'CONFIRMADA')|">Confirmar</button>
-                            <button type="button" class="btn-act btn-act-complete" th:onclick="|updateStatus(${app.id}, 'COMPLETADA')|">Completar</button>
-                            <button type="button" class="btn-act btn-act-reschedule" th:data-id="${app.id}" th:data-client="${app.nombreCliente}" th:data-services="${#strings.listJoin(app.servicios.![id], ',')}" onclick="openRescheduleModalFromBtn(this)">Reprogramar</button>
+                            <button th:if="${app.estado.name() == 'PENDIENTE'}" type="button" class="btn-act btn-act-confirm btn-quick-state" th:onclick="|updateStatus(${app.id}, 'CONFIRMADA')|">Confirmar</button>
+                            <button th:if="${app.estado.name() == 'CONFIRMADA' or app.estado.name() == 'REPROGRAMADA'}" type="button" class="btn-act btn-act-complete btn-quick-state" th:onclick="|updateStatus(${app.id}, 'COMPLETADA')|">Completar</button>
                         </td>
                     </tr>
                     </tbody>
@@ -291,18 +331,36 @@
     <!-- TAB 2: GESTIÓN DE CITAS -->
     <div id="citasTab" class="admin-tab-pane">
         <div class="card-surface-box">
-            <div class="flex-between mb-6" style="flex-wrap: wrap; gap: var(--space-4);">
+            <div class="flex-between mb-4" style="flex-wrap: wrap; gap: var(--space-3);">
                 <div class="d-flex gap-2" style="flex-wrap: wrap;">
-                    <button type="button" class="btn-gold-pill py-2 px-3 text-xs" onclick="filterTableByStatus('TODAS', this)">Todas</button>
-                    <button type="button" class="btn-white-pill py-2 px-3 text-xs" onclick="filterTableByStatus('PENDIENTE', this)">Pendientes</button>
-                    <button type="button" class="btn-white-pill py-2 px-3 text-xs" onclick="filterTableByStatus('CONFIRMADA', this)">Confirmadas</button>
-                    <button type="button" class="btn-white-pill py-2 px-3 text-xs" onclick="filterTableByStatus('REPROGRAMADA', this)">Reprogramadas</button>
-                    <button type="button" class="btn-white-pill py-2 px-3 text-xs" onclick="filterTableByStatus('COMPLETADA', this)">Completadas</button>
-                    <button type="button" class="btn-white-pill py-2 px-3 text-xs" onclick="filterTableByStatus('CANCELADA', this)">Canceladas</button>
+                    <button type="button" class="btn-gold-pill citas-status-pill py-2 px-3 text-xs" onclick="citasUI.setStatus('TODAS', this)">Todas (<span id="cnt_TODAS">0</span>)</button>
+                    <button type="button" class="btn-white-pill citas-status-pill py-2 px-3 text-xs" onclick="citasUI.setStatus('PENDIENTE', this)">Pendientes (<span id="cnt_PENDIENTE">0</span>)</button>
+                    <button type="button" class="btn-white-pill citas-status-pill py-2 px-3 text-xs" onclick="citasUI.setStatus('CONFIRMADA', this)">Confirmadas (<span id="cnt_CONFIRMADA">0</span>)</button>
+                    <button type="button" class="btn-white-pill citas-status-pill py-2 px-3 text-xs" onclick="citasUI.setStatus('REPROGRAMADA', this)">Reprogramadas (<span id="cnt_REPROGRAMADA">0</span>)</button>
+                    <button type="button" class="btn-white-pill citas-status-pill py-2 px-3 text-xs" onclick="citasUI.setStatus('COMPLETADA', this)">Completadas (<span id="cnt_COMPLETADA">0</span>)</button>
+                    <button type="button" class="btn-white-pill citas-status-pill py-2 px-3 text-xs" onclick="citasUI.setStatus('CANCELADA', this)">Canceladas (<span id="cnt_CANCELADA">0</span>)</button>
                 </div>
-                <div class="d-flex gap-2" style="flex-wrap: wrap;">
-                    <input type="date" id="adminDateFilter" class="input-figma" style="width:160px; padding:8px 12px;" onchange="filterByDate(this.value)">
-                    <input type="text" id="adminSearchInput" class="input-figma" style="width:240px; padding:8px 12px;" placeholder="Buscar cliente o código..." onkeyup="handleLiveSearch(this)">
+                <div class="d-flex gap-2 items-center" style="flex-wrap: wrap;">
+                    <input type="text" id="adminSearchInput" class="input-figma" style="width:230px; padding:8px 12px;" placeholder="Buscar cliente o código..." oninput="citasUI.setQuery(this.value)">
+                </div>
+            </div>
+
+            <div class="flex-between mb-5" style="flex-wrap:wrap; gap:10px; padding-bottom:14px; border-bottom:1px solid var(--color-border-subtle);">
+                <div class="d-flex gap-2 items-center" style="flex-wrap:wrap;">
+                    <span class="text-xs text-muted font-semibold">Fecha rápida:</span>
+                    <button type="button" class="btn-gold-pill citas-date-pill py-1 px-3 text-xs" onclick="citasUI.setDateMode('ALL', this)">Todas</button>
+                    <button type="button" class="btn-white-pill citas-date-pill py-1 px-3 text-xs" onclick="citasUI.setDateMode('TODAY', this)">Hoy</button>
+                    <button type="button" class="btn-white-pill citas-date-pill py-1 px-3 text-xs" onclick="citasUI.setDateMode('TOMORROW', this)">Mañana</button>
+                    <button type="button" class="btn-white-pill citas-date-pill py-1 px-3 text-xs" onclick="citasUI.setDateMode('WEEK', this)">Próx. 7 días</button>
+                    <input type="date" id="adminDateFilter" class="input-figma" style="width:155px; padding:6px 10px;" onchange="citasUI.setExactDate(this.value)">
+                </div>
+                <div class="d-flex gap-2 items-center">
+                    <span class="text-xs text-muted">Mostrar:</span>
+                    <select class="input-figma" style="width:80px; padding:6px 8px;" onchange="citasUI.setPageSize(this.value)">
+                        <option value="10" selected>10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                    </select>
                 </div>
             </div>
 
@@ -310,28 +368,91 @@
                 <table class="admin-data-table">
                     <thead>
                     <tr>
-                        <th>Código</th><th>Clienta</th><th>Servicios</th><th>Fecha</th><th>Hora</th><th>Total</th><th>Estado</th><th class="text-right">Acciones</th>
+                        <th>Código</th>
+                        <th>Clienta</th>
+                        <th>Servicios</th>
+                        <th class="sortable-th" onclick="citasUI.sort('date')">Fecha ↕</th>
+                        <th>Hora</th>
+                        <th class="sortable-th" onclick="citasUI.sort('total')">Total ↕</th>
+                        <th class="sortable-th" onclick="citasUI.sort('status')">Estado ↕</th>
+                        <th class="text-right">Acciones</th>
                     </tr>
                     </thead>
                     <tbody id="fullAppointmentsBody">
-                    <tr th:each="app : ${citas}" th:data-status="${app.estado.name()}" th:data-date="${app.fechaCita}" th:data-id="${app.id}">
+                    <tr th:each="app : ${citas}"
+                        th:data-status="${app.estado.name()}"
+                        th:data-date="${app.fechaCita}"
+                        th:data-id="${app.id}"
+                        th:data-codigo="${app.codigo}"
+                        th:data-client="${app.nombreCliente}"
+                        th:data-phone="${app.telefonoCliente}"
+                        th:data-email="${app.correoCliente}"
+                        th:data-fecha-fmt="${app.fechaFormateada}"
+                        th:data-time="${app.horaCita}"
+                        th:data-services-names="${app.nombresServicios}"
+                        th:data-duration-fmt="${app.duracionTotalFormateada}"
+                        th:data-total="${app.precioTotal}"
+                        th:data-total-fmt="${app.precioTotalFormateado}"
+                        th:data-notes="${app.notas}">
                         <td><strong class="text-gold" th:text="${app.codigo}">PBS-001</strong></td>
-                        <td><strong th:text="${app.nombreCliente}">Cliente</strong><br><span class="text-xs text-muted" th:text="${app.telefonoCliente}">974000000</span></td>
+                        <td>
+                            <strong th:text="${app.nombreCliente}">Cliente</strong>
+                            <span th:if="${app.notas != null and !#strings.isEmpty(app.notas)}" class="note-indicator" th:title="${app.notas}" onclick="citasUI.openDetail(this)">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line></svg>
+                            </span>
+                            <br><span class="text-xs text-muted" th:text="${app.telefonoCliente}">974000000</span>
+                        </td>
                         <td th:text="${app.nombresServicios}">Servicio</td>
                         <td th:text="${app.fechaFormateada}">05/12/2026</td>
                         <td><span class="badge-price-desde" th:text="${app.horaCita}">09:00 a.m.</span></td>
                         <td><strong th:text="${app.precioTotalFormateado}">S/ 45.00</strong></td>
                         <td><span th:class="'status-pill ' + ${app.estado.name()}" th:text="${app.estado.etiqueta}">Pendiente</span></td>
                         <td class="text-right" style="white-space:nowrap;">
-                            <button type="button" class="btn-act btn-act-confirm" th:onclick="|updateStatus(${app.id}, 'CONFIRMADA')|" title="Confirmar">Confirmar</button>
-                            <button type="button" class="btn-act btn-act-complete" th:onclick="|updateStatus(${app.id}, 'COMPLETADA')|" title="Completar">Completar</button>
-                            <button type="button" class="btn-act btn-act-reschedule" th:data-id="${app.id}" th:data-client="${app.nombreCliente}" th:data-services="${#strings.listJoin(app.servicios.![id], ',')}" onclick="openRescheduleModalFromBtn(this)" title="Reprogramar">Reprogramar</button>
-                            <button type="button" class="btn-act btn-act-cancel" th:onclick="|updateStatus(${app.id}, 'CANCELADA')|" title="Cancelar">Cancelar</button>
-                            <button type="button" class="btn-act btn-act-delete" th:onclick="|deleteAppointmentRow(${app.id})|" title="Eliminar">Eliminar</button>
+                            <button th:if="${app.estado.name() == 'PENDIENTE'}" type="button" class="btn-act btn-act-confirm btn-quick-state" th:onclick="|updateStatus(${app.id}, 'CONFIRMADA')|">Confirmar</button>
+                            <button th:if="${app.estado.name() == 'CONFIRMADA' or app.estado.name() == 'REPROGRAMADA'}" type="button" class="btn-act btn-act-complete btn-quick-state" th:onclick="|updateStatus(${app.id}, 'COMPLETADA')|">Completar</button>
+
+                            <div class="action-dropdown-wrap">
+                                <button type="button" class="btn-icon-only" title="Más acciones" onclick="citasUI.toggleMenu(this, event)">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
+                                </button>
+                                <div class="action-dropdown-menu">
+                                    <button type="button" class="dropdown-act-item" onclick="citasUI.openDetail(this)">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                        Ver detalle
+                                    </button>
+                                    <button type="button" class="dropdown-act-item only-open-action"
+                                            th:if="${app.estado.name() != 'CANCELADA' and app.estado.name() != 'COMPLETADA'}"
+                                            th:data-id="${app.id}" th:data-client="${app.nombreCliente}" th:data-services="${#strings.listJoin(app.servicios.![id], ',')}"
+                                            onclick="openRescheduleModalFromBtn(this)">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                                        Reprogramar
+                                    </button>
+                                    <button type="button" class="dropdown-act-item" onclick="citasUI.openWhatsApp(this)">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72"></path></svg>
+                                        Enviar WhatsApp
+                                    </button>
+                                    <div class="dropdown-sep"></div>
+                                    <button type="button" class="dropdown-act-item danger only-open-action"
+                                            th:if="${app.estado.name() != 'CANCELADA' and app.estado.name() != 'COMPLETADA'}"
+                                            th:onclick="|citasUI.confirmCancel(${app.id})|">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                                        Cancelar cita
+                                    </button>
+                                    <button type="button" class="dropdown-act-item danger" th:onclick="|citasUI.confirmDelete(${app.id})|">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path></svg>
+                                        Eliminar registro
+                                    </button>
+                                </div>
+                            </div>
                         </td>
                     </tr>
                     </tbody>
                 </table>
+            </div>
+
+            <div class="pagination-bar">
+                <span id="citasPageInfo" class="text-xs text-muted">Mostrando 0 citas</span>
+                <div id="citasPageBtns" class="d-flex gap-2 items-center"></div>
             </div>
         </div>
     </div>
@@ -576,14 +697,21 @@
                 </div>
             </div>
             <div class="mb-3">
-                <label class="label-figma">Servicio a Realizar <span class="req">*</span></label>
-                <select id="adminNewServiceId" class="input-figma" required onchange="loadAdminNewAvailability()">
-                    <option th:each="s : ${servicios}" th:value="${s.id}" th:data-duration="${s.duracionMinutos}" th:text="${s.nombre + ' - ' + s.precioFormateado}"></option>
+                <label class="label-figma">Servicios a Realizar (Multi-selección) <span class="req">*</span></label>
+                <div id="adminCartList" style="background:var(--color-bg-soft); border:1px solid var(--color-border-schedule); border-radius:10px; padding:10px; margin-bottom:8px;"></div>
+                <div class="d-flex justify-between text-xs text-muted mb-2">
+                    <span id="adminCartSummary">0 servicios · 0 min · S/ 0.00</span>
+                </div>
+                <select id="adminNewServiceSelect" class="input-figma" onchange="citasUI.addSrv()">
+                    <option value="">+ Agregar otro servicio...</option>
+                    <option th:each="s : ${servicios}" th:if="${s.activo}" th:value="${s.id}"
+                            th:data-nombre="${s.nombre}" th:data-precio="${s.precio}" th:data-duracion="${s.duracionMinutos}"
+                            th:text="${s.nombre + ' - ' + s.precioFormateado + ' (' + s.duracionFormateada + ')'}"></option>
                 </select>
             </div>
             <div class="mb-3">
                 <label class="label-figma">Fecha de Cita <span class="req">*</span></label>
-                <input type="date" id="adminNewDate" class="input-figma" required onchange="loadAdminNewAvailability()">
+                <input type="date" id="adminNewDate" class="input-figma" required onchange="citasUI.loadAdminNewAvailability()">
             </div>
             <div class="mb-4">
                 <label class="label-figma">Horario Disponible <span class="req">*</span></label>
@@ -714,6 +842,56 @@
     </div>
 </div>
 
+<!-- MODAL: DETALLE COMPLETO DE CITA -->
+<div id="appointmentDetailModal" class="figma-modal-backdrop">
+    <div class="category-modal-card" style="max-width: 540px;">
+        <div class="category-modal-header">
+            <div>
+                <span class="section-eyebrow" style="display:block; margin-bottom:2px;">DETALLE DE RESERVA</span>
+                <h3 style="margin:0;">Cita <span id="detCodigo" class="text-gold"></span></h3>
+            </div>
+            <button type="button" class="btn-close-modal" onclick="closeAdminModals()">✕</button>
+        </div>
+        <div style="display:grid; gap:12px; font-size:0.88rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="text-muted">Estado actual:</span>
+                <span id="detEstado" class="status-pill"></span>
+            </div>
+            <div style="background:var(--color-bg-soft); border-radius:12px; padding:12px;">
+                <div><strong>Clienta:</strong> <span id="detCliente"></span></div>
+                <div><strong>Teléfono:</strong> <span id="detTelefono"></span></div>
+                <div><strong>Correo:</strong> <span id="detCorreo"></span></div>
+            </div>
+            <div style="background:var(--color-white); border:1px solid var(--color-border); border-radius:12px; padding:12px;">
+                <div><strong>Servicios:</strong> <span id="detServicios"></span></div>
+                <div><strong>Fecha y Hora:</strong> <span id="detFecha"></span> · <strong id="detHora" class="text-gold"></strong></div>
+                <div><strong>Duración:</strong> <span id="detDuracion"></span> · <strong>Total:</strong> <strong id="detTotal" class="text-gold"></strong></div>
+            </div>
+            <div style="background:var(--color-bg-schedule); border-radius:12px; padding:12px;">
+                <strong>Notas / Observaciones:</strong>
+                <p id="detNotas" class="text-body mt-1" style="margin:4px 0 0;"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: CONFIRMACIÓN ESTILIZADA -->
+<div id="confirmActionModal" class="figma-modal-backdrop">
+    <div class="category-modal-card" style="max-width: 440px;">
+        <div class="category-modal-header">
+            <h3 id="confirmActionTitle">Confirmar Acción</h3>
+            <button type="button" class="btn-close-modal" onclick="closeAdminModals()">✕</button>
+        </div>
+        <p id="confirmActionMessage" class="text-sm text-body mb-6"></p>
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+            <button type="button" class="btn-white-pill" onclick="closeAdminModals()">Volver</button>
+            <button type="button" id="confirmActionOkBtn" class="btn-gold-pill" onclick="citasUI.execConfirm()">Confirmar</button>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/admin-citas.js}"></script>
+
 <script>
     const DIAS_SEMANA = [
         { num: 1, nombre: 'Lunes', ini: '09:00', fin: '20:00' },
@@ -799,18 +977,11 @@
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) {
-                showToast('Error', data.error || 'No se pudo actualizar el estado.');
+                showToast('Acción no permitida', data.error || 'No se pudo actualizar el estado.');
                 return;
             }
             showToast('Estado Actualizado', data.mensaje || `Cita #${id}: ${newStatus}`);
-            document.querySelectorAll(`tr[data-id="${id}"]`).forEach(tr => {
-                tr.setAttribute('data-status', newStatus);
-                const pill = tr.querySelector('.status-pill');
-                if (pill) {
-                    pill.className = `status-pill ${newStatus}`;
-                    pill.textContent = ETIQUETAS_ESTADO[newStatus] || newStatus;
-                }
-            });
+            window.citasUI?.syncRowStatusUI(id, newStatus);
             refreshStats();
         } catch (err) {
             showToast('Error de conexión', 'No se pudo comunicar con el servidor.');
@@ -858,16 +1029,9 @@
 
     function openNewAppointmentModal() {
         showModalError('adminNewAppError', '');
+        window.citasUI?.clearAdminCart();
         document.getElementById('newAppointmentModal').classList.add('active');
-        loadAdminNewAvailability();
-    }
-
-    function loadAdminNewAvailability() {
-        const sel = document.getElementById('adminNewServiceId');
-        const opt = sel.options[sel.selectedIndex];
-        const dur = opt ? Number(opt.getAttribute('data-duration') || 60) : 60;
-        const fecha = document.getElementById('adminNewDate').value;
-        if (fecha) renderSlotChips('adminNewSlotsGrid', 'adminNewSlotsMsg', 'adminNewTime', fecha, dur, sel.value, null);
+        window.citasUI?.loadAdminNewAvailability();
     }
 
     async function handleAdminCreateAppointment(e) {
@@ -876,11 +1040,16 @@
         const btn = document.getElementById('adminSubmitBtn');
         const nombre = document.getElementById('adminNewClientName').value.trim();
         const tel = document.getElementById('adminNewClientPhone').value.trim();
+        const telLimpio = tel.replace(/\s+/g, '');
         const correo = document.getElementById('adminNewClientEmail').value.trim();
-        const servicioId = Number(document.getElementById('adminNewServiceId').value);
+        const servicioIds = window.citasUI ? window.citasUI.getCartIds() : [];
         const fecha = document.getElementById('adminNewDate').value;
         const hora = document.getElementById('adminNewTime').value;
 
+        if (nombre.length < 3) { showModalError('adminNewAppError', 'El nombre debe tener al menos 3 caracteres.'); return; }
+        if (!/^9\d{8}$/.test(telLimpio) && telLimpio.length < 6) { showModalError('adminNewAppError', 'Ingresa un teléfono celular válido (9 dígitos).'); return; }
+        if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) { showModalError('adminNewAppError', 'El correo electrónico no tiene formato válido.'); return; }
+        if (!servicioIds.length) { showModalError('adminNewAppError', 'Selecciona al menos un servicio.'); return; }
         if (!hora) { showModalError('adminNewAppError', 'Selecciona un horario disponible.'); return; }
 
         btn.disabled = true;
@@ -891,20 +1060,20 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     nombreCliente: nombre, telefonoCliente: tel, correoCliente: correo,
-                    servicioIds: [servicioId], fechaCita: fecha, horaCita: hora,
+                    servicioIds, fechaCita: fecha, horaCita: hora,
                     notas: 'Registrado desde panel administrativo'
                 })
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) {
                 showModalError('adminNewAppError', data.error || 'No se pudo registrar la cita.');
-                loadAdminNewAvailability();
+                window.citasUI?.loadAdminNewAvailability();
                 btn.disabled = false;
                 btn.textContent = 'Guardar Cita';
                 return;
             }
             closeAdminModals();
-            showToast('Cita Registrada', `Agendada para ${nombre}`);
+            showToast('Cita Confirmada', `Agendada para ${nombre} en estado Confirmada.`);
             setTimeout(() => location.reload(), 500);
         } catch (err) {
             showModalError('adminNewAppError', 'Error de conexión con el servidor.');
@@ -962,10 +1131,10 @@
     }
 
     async function deleteAppointmentRow(id) {
-        if (!confirm('¿Estás seguro de eliminar este registro permanentemente?')) return;
         const res = await fetch(`/api/citas/${id}`, { method: 'DELETE' });
         if (res.ok) {
             document.querySelectorAll(`tr[data-id="${id}"]`).forEach(tr => tr.remove());
+            window.citasUI?.onRowDeleted(id);
             showToast('Cita Eliminada', 'El turno ha sido retirado.');
             refreshStats();
         } else {

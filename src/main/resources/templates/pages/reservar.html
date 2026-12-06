@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservar Cita · Perfect Beauty Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/design-tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/atomic-atoms.css}">
+    <link rel="stylesheet" th:href="@{/css/atomic-molecules.css}">
+    <link rel="stylesheet" th:href="@{/css/atomic-organisms.css}">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: var(--font-body);
+            background: var(--color-bg-cream);
+            color: var(--color-text-dark);
+            min-height: 100vh;
+            padding-bottom: 90px;
+            -webkit-font-smoothing: antialiased;
+        }
+        .topbar-reserva {
+            background: var(--color-white);
+            border-bottom: 1px solid var(--color-border);
+            padding: 14px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+        .topbar-inner {
+            max-width: 1140px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .reserva-shell {
+            max-width: 1140px;
+            margin: 28px auto 0;
+            padding: 0 20px;
+        }
+        .reserva-header {
+            margin-bottom: 24px;
+        }
+        .reserva-grid {
+            display: grid;
+            grid-template-columns: 1.25fr 0.75fr;
+            gap: 24px;
+            align-items: start;
+        }
+        .reserva-card {
+            background: var(--color-white);
+            border: 1px solid var(--color-border);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 20px;
+        }
+        .reserva-summary-sticky {
+            position: sticky;
+            top: 84px;
+        }
+        .step-title-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .step-num-pill {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--color-gold-primary);
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .cart-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: var(--color-bg-soft);
+            border: 1px solid var(--color-border-schedule);
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+        .time-slots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .time-chip {
+            padding: 10px 6px;
+            border-radius: 10px;
+            border: 1.5px solid var(--color-border-input);
+            background: var(--color-white);
+            font-family: var(--font-body);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--color-text-dark);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .time-chip.active {
+            background: var(--color-gold-primary);
+            color: #fff;
+            border-color: var(--color-gold-primary);
+        }
+        .time-chip:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+            text-decoration: line-through;
+            background: #F4EFE8;
+        }
+        .fields-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .error-banner {
+            display: none;
+            background: #FFEBEE;
+            color: #C62828;
+            border: 1px solid #FFCDD2;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 0.86rem;
+            margin-bottom: 16px;
+        }
+        .error-banner.visible { display: block; }
+        .mobile-bottom-cta {
+            display: none;
+        }
+        @media (max-width: 900px) {
+            .reserva-grid {
+                grid-template-columns: 1fr;
+            }
+            .reserva-summary-sticky {
+                position: static;
+            }
+            .fields-2col {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+            .desktop-submit-wrap {
+                display: none;
+            }
+            .mobile-bottom-cta {
+                display: flex;
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: var(--color-white);
+                border-top: 1px solid var(--color-border);
+                padding: 12px 16px;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                z-index: 50;
+                box-shadow: 0 -6px 20px rgba(30,22,16,0.08);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="topbar-reserva">
+    <div class="topbar-inner">
+        <a th:href="@{/}" class="btn btn-pill-sm btn-secondary-outline" style="text-decoration:none;">
+            ← Volver al catálogo
+        </a>
+        <div class="d-flex items-center gap-3" style="flex-wrap:wrap;">
+            <span class="text-xs text-muted">Hola, <strong class="text-dark" th:text="${usuarioActual.nombreCompleto}">Cliente</strong></span>
+            <a th:if="${!usuarioActual.esAdmin()}" th:href="@{/mis-citas}" class="btn btn-pill-sm btn-secondary-outline" style="text-decoration:none;">Mis citas</a>
+            <a th:if="${usuarioActual.esAdmin()}" th:href="@{/admin}" class="btn btn-pill-sm btn-secondary-outline" style="text-decoration:none;">Panel Admin</a>
+        </div>
+    </div>
+</header>
+
+<main class="reserva-shell">
+    <div class="reserva-header">
+        <span class="eyebrow-gold">PERFECT BEAUTY STUDIO · CHICLAYO</span>
+        <h1 class="font-heading text-2xl text-dark" style="margin-top:4px;">Reserva tu Cita</h1>
+        <p class="text-sm text-muted" style="margin-top:4px;">Elige tus servicios, selecciona un horario disponible y confirma los detalles.</p>
+    </div>
+
+    <div id="reservaErrorBanner" class="error-banner"></div>
+
+    <form id="formReservaPage" onsubmit="abrirResumenConfirmacion(event)">
+        <div class="reserva-grid">
+            <div>
+                <!-- PASO 1: SERVICIOS -->
+                <section class="reserva-card">
+                    <div class="step-title-row">
+                        <span class="step-num-pill">1</span>
+                        <h2 class="font-heading text-lg text-dark">Servicios seleccionados</h2>
+                    </div>
+                    <div id="listaServiciosSeleccionados"></div>
+                    <div style="margin-top:12px;">
+                        <select id="selectAgregarServicio" class="input-figma" onchange="agregarServicioDesdeSelect(this)">
+                            <option value="">+ Agregar un servicio del catálogo...</option>
+                            <option th:each="s : ${todosServicios}" th:value="${s.id}"
+                                    th:data-nombre="${s.nombre}" th:data-precio="${s.precio}" th:data-duracion="${s.duracionMinutos}"
+                                    th:text="${s.nombre + ' - ' + s.precioFormateado + ' (' + s.duracionFormateada + ')'}"></option>
+                        </select>
+                    </div>
+                </section>
+
+                <!-- PASO 2: FECHA Y HORARIO -->
+                <section class="reserva-card">
+                    <div class="step-title-row">
+                        <span class="step-num-pill">2</span>
+                        <h2 class="font-heading text-lg text-dark">Fecha y horario disponible</h2>
+                    </div>
+                    <div class="mb-4">
+                        <label class="label-figma" for="resFecha">Fecha de cita <span class="req">*</span></label>
+                        <input type="date" id="resFecha" class="input-figma" th:value="${fechaHoy}" th:min="${fechaHoy}" required onchange="cargarHorariosReserva()">
+                    </div>
+                    <div>
+                        <label class="label-figma">Horarios disponibles <span class="req">*</span></label>
+                        <input type="hidden" id="resHora">
+                        <div id="resSlotsGrid" class="time-slots-grid"></div>
+                        <div id="resSlotsMsg" class="text-xs text-muted mt-2"></div>
+                        <button type="button" id="resNextDayBtn" class="btn-link-explore d-none mt-2" onclick="irAlProximoDia()">
+                            Ir al próximo día disponible →
+                        </button>
+                    </div>
+                </section>
+
+                <!-- PASO 3: DATOS DEL CLIENTE -->
+                <section class="reserva-card">
+                    <div class="step-title-row">
+                        <span class="step-num-pill">3</span>
+                        <h2 class="font-heading text-lg text-dark">Tus datos de contacto</h2>
+                    </div>
+                    <div class="fields-2col">
+                        <div class="mb-3">
+                            <label class="label-figma" for="resNombre">Nombre completo <span class="req">*</span></label>
+                            <input type="text" id="resNombre" class="input-figma" th:value="${usuarioActual.nombreCompleto}" minlength="3" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="label-figma" for="resTelefono">Teléfono celular <span class="req">*</span></label>
+                            <input type="tel" id="resTelefono" class="input-figma" th:value="${usuarioActual.telefono}" placeholder="9 dígitos" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="label-figma" for="resCorreo">Correo electrónico <span class="req">*</span></label>
+                        <input type="email" id="resCorreo" class="input-figma" th:value="${usuarioActual.correo}" required>
+                    </div>
+                    <div>
+                        <label class="label-figma" for="resNotas">Notas o preferencias (opcional)</label>
+                        <textarea id="resNotas" class="input-figma" rows="2" placeholder="Ej. Piel sensible, preferencia de estilista..."></textarea>
+                    </div>
+                </section>
+            </div>
+
+            <!-- COLUMNA DERECHA: RESUMEN -->
+            <aside class="reserva-card reserva-summary-sticky">
+                <h2 class="font-heading text-lg text-dark mb-3">Resumen de tu Cita</h2>
+                <div style="display:grid; gap:10px; font-size:0.88rem; margin-bottom:18px;">
+                    <div style="display:flex; justify-content:space-between;">
+                        <span class="text-muted">Servicios:</span>
+                        <strong id="sumCantidad">0</strong>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <span class="text-muted">Duración estimada:</span>
+                        <strong id="sumDuracion">0 min</strong>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <span class="text-muted">Fecha:</span>
+                        <strong id="sumFecha">-</strong>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <span class="text-muted">Horario:</span>
+                        <strong id="sumHora" class="text-gold">Sin elegir</strong>
+                    </div>
+                    <div style="border-top:1px solid var(--color-border-subtle); padding-top:12px; display:flex; justify-content:space-between; font-size:1.05rem;">
+                        <strong>Total estimado:</strong>
+                        <strong id="sumTotal" class="text-gold">S/ 0.00</strong>
+                    </div>
+                </div>
+                <div class="desktop-submit-wrap">
+                    <button type="submit" class="btn-gold-pill w-100">Revisar y Confirmar Cita →</button>
+                </div>
+            </aside>
+        </div>
+
+        <!-- BARRA INFERIOR FIJA EN MÓVIL -->
+        <div class="mobile-bottom-cta">
+            <div>
+                <div class="text-xs text-muted">Total estimado</div>
+                <strong id="mobileSumTotal" class="text-gold">S/ 0.00</strong>
+            </div>
+            <button type="submit" class="btn-gold-pill">Confirmar Cita →</button>
+        </div>
+    </form>
+</main>
+
+<!-- MODAL CONFIRMACIÓN PREVIA -->
+<div id="modalConfirmarReserva" class="figma-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="category-modal-card" style="max-width: 540px;">
+        <div class="category-modal-header">
+            <div>
+                <span class="section-eyebrow" style="display:block; margin-bottom:2px;">REVISA TU RESERVA</span>
+                <h3 style="margin:0;">Confirma los detalles de tu cita</h3>
+            </div>
+            <button type="button" class="btn-close-modal" onclick="cerrarModalConfirmacion()">✕</button>
+        </div>
+        <div style="display:grid; gap:12px; font-size:0.88rem;">
+            <div style="background:var(--color-bg-soft); border-radius:12px; padding:12px;">
+                <div><strong>Cliente:</strong> <span id="confNombre"></span></div>
+                <div><strong>Teléfono:</strong> <span id="confTelefono"></span></div>
+                <div><strong>Correo:</strong> <span id="confCorreo"></span></div>
+                <div id="confNotasWrap" class="d-none"><strong>Notas:</strong> <span id="confNotas"></span></div>
+            </div>
+            <div style="background:var(--color-white); border:1px solid var(--color-border); border-radius:12px; padding:12px;">
+                <div id="confServiciosLista" style="display:grid; gap:6px;"></div>
+                <div style="border-top:1px solid var(--color-border-subtle); margin-top:8px; padding-top:8px; display:flex; justify-content:space-between; font-weight:700;">
+                    <span>Duración: <span id="confDuracion"></span></span>
+                    <span class="text-gold">Total: <span id="confTotal"></span></span>
+                </div>
+            </div>
+            <div style="background:var(--color-bg-schedule); border-radius:12px; padding:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <div><strong id="confFecha"></strong> · <strong id="confHora" class="text-gold"></strong></div>
+                <span class="status-pill PENDIENTE" style="background:var(--color-status-warning-bg); color:var(--color-status-warning); padding:4px 12px; border-radius:999px; font-size:0.75rem; font-weight:700;">Pendiente</span>
+            </div>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:18px;">
+            <button type="button" class="btn-white-pill" onclick="cerrarModalConfirmacion()">Editar datos</button>
+            <button type="button" id="btnConfirmarFinal" class="btn-gold-pill" onclick="enviarReservaFinal()">Confirmar y Reservar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL ÉXITO -->
+<div id="modalReservaExitosa" class="figma-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="category-modal-card" style="max-width: 480px; text-align:center;">
+        <div style="width:56px; height:56px; margin:0 auto 12px; border-radius:50%; background:var(--color-gold-light); color:var(--color-gold-primary); display:flex; align-items:center; justify-content:center;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        <h3 class="font-heading text-xl text-dark mb-2">Cita Reservada</h3>
+        <p class="text-sm text-muted mb-4">Tu solicitud quedó registrada con código <strong id="okCodigo" class="text-gold"></strong>.</p>
+        <div style="background:var(--color-bg-soft); border-radius:12px; padding:14px; text-align:left; font-size:0.86rem; margin-bottom:18px;">
+            <div><strong>Servicios:</strong> <span id="okServicios"></span></div>
+            <div><strong>Fecha y hora:</strong> <span id="okFecha"></span> · <span id="okHora"></span></div>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <a th:href="@{/mis-citas}" class="btn-gold-pill text-decoration-none">Ver Mis Citas</a>
+            <a id="okWhatsapp" target="_blank" rel="noopener" class="btn-white-pill text-decoration-none">Enviar por WhatsApp</a>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    const CATALOGO = /*[[${todosServicios}]]*/ [];
+    const carrito = new Map();
+    let reservaPendiente = null;
+
+    function inicializarCarrito() {
+        const params = new URLSearchParams(window.location.search);
+        const paramId = params.get('servicioId');
+        let idsGuardados = [];
+        try {
+            idsGuardados = JSON.parse(localStorage.getItem('pbs_carrito_pendiente') || '[]');
+        } catch (e) { idsGuardados = []; }
+        if (paramId) idsGuardados.push(Number(paramId));
+
+        idsGuardados.forEach(id => {
+            const found = CATALOGO.find(s => Number(s.id) === Number(id));
+            if (found) carrito.set(Number(found.id), found);
+        });
+        renderizarCarrito();
+        cargarHorariosReserva();
+    }
+
+    function agregarServicioDesdeSelect(sel) {
+        const id = Number(sel.value);
+        if (!id) return;
+        const found = CATALOGO.find(s => Number(s.id) === id);
+        if (found) {
+            carrito.set(id, found);
+            guardarCarritoLocal();
+            renderizarCarrito();
+            cargarHorariosReserva();
+        }
+        sel.value = '';
+    }
+
+    function quitarServicio(id) {
+        carrito.delete(Number(id));
+        guardarCarritoLocal();
+        renderizarCarrito();
+        cargarHorariosReserva();
+    }
+
+    function guardarCarritoLocal() {
+        localStorage.setItem('pbs_carrito_pendiente', JSON.stringify(Array.from(carrito.keys())));
+    }
+
+    function totalesCarrito() {
+        let total = 0, mins = 0;
+        carrito.forEach(s => {
+            total += Number(s.precio || 0);
+            mins += Number(s.duracionMinutos || 0);
+        });
+        return { total, mins, count: carrito.size };
+    }
+
+    function renderizarCarrito() {
+        const box = document.getElementById('listaServiciosSeleccionados');
+        const t = totalesCarrito();
+        if (t.count === 0) {
+            box.innerHTML = '<div class="text-sm text-muted" style="padding:10px 0;">No has seleccionado servicios aún. Elige al menos uno abajo.</div>';
+        } else {
+            box.innerHTML = Array.from(carrito.values()).map(s => `
+                <div class="cart-item-row">
+                    <div>
+                        <strong class="text-sm">${s.nombre}</strong>
+                        <div class="text-xs text-muted">${s.duracionMinutos} min</div>
+                    </div>
+                    <div class="d-flex items-center gap-3">
+                        <strong class="text-gold text-sm">S/ ${Number(s.precio).toFixed(2)}</strong>
+                        <button type="button" class="btn-act btn-act-cancel" onclick="quitarServicio(${s.id})">Quitar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        document.getElementById('sumCantidad').textContent = t.count;
+        document.getElementById('sumDuracion').textContent = `${t.mins} min`;
+        document.getElementById('sumTotal').textContent = `S/ ${t.total.toFixed(2)}`;
+        document.getElementById('mobileSumTotal').textContent = `S/ ${t.total.toFixed(2)}`;
+        document.getElementById('sumFecha').textContent = document.getElementById('resFecha').value || '-';
+    }
+
+    async function cargarHorariosReserva() {
+        const fechaEl = document.getElementById('resFecha');
+        const grid = document.getElementById('resSlotsGrid');
+        const msg = document.getElementById('resSlotsMsg');
+        const nextBtn = document.getElementById('resNextDayBtn');
+        const horaEl = document.getElementById('resHora');
+
+        document.getElementById('sumFecha').textContent = fechaEl.value || '-';
+        if (!fechaEl.value) return;
+
+        const t = totalesCarrito();
+        const duracion = Math.max(t.mins, 60);
+        const idsParam = Array.from(carrito.keys()).join(',');
+        const qIds = idsParam ? `&servicioIds=${idsParam}` : '';
+
+        grid.innerHTML = '<span class="text-xs text-muted">Consultando...</span>';
+        const res = await fetch(`/api/disponibilidad?date=${fechaEl.value}&duration=${duracion}${qIds}`);
+        const slots = await res.json();
+        const libres = slots.filter(x => x.disponible);
+        if (horaEl.value && !libres.some(x => x.hora === horaEl.value)) {
+            horaEl.value = '';
+            document.getElementById('sumHora').textContent = 'Sin elegir';
+        }
+
+        grid.innerHTML = '';
+        slots.forEach(x => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'time-chip' + (x.hora === horaEl.value ? ' active' : '');
+            b.textContent = x.hora;
+            if (!x.disponible) {
+                b.disabled = true;
+                b.title = x.motivo;
+            } else {
+                b.onclick = () => {
+                    horaEl.value = x.hora;
+                    document.getElementById('sumHora').textContent = x.hora;
+                    grid.querySelectorAll('.time-chip').forEach(c => c.classList.remove('active'));
+                    b.classList.add('active');
+                };
+            }
+            grid.appendChild(b);
+        });
+
+        msg.textContent = libres.length === 0
+            ? 'No hay horarios disponibles para esta fecha.'
+            : `${libres.length} horarios disponibles.`;
+        nextBtn.classList.toggle('d-none', libres.length > 0);
+    }
+
+    async function irAlProximoDia() {
+        const fechaEl = document.getElementById('resFecha');
+        const d = new Date(fechaEl.value + 'T00:00');
+        d.setDate(d.getDate() + 1);
+        const p = n => String(n).padStart(2, '0');
+        const desde = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+        const duracion = Math.max(totalesCarrito().mins, 60);
+        const idsParam = Array.from(carrito.keys()).join(',');
+        const qIds = idsParam ? `&servicioIds=${idsParam}` : '';
+        const res = await fetch(`/api/disponibilidad/dias?from=${desde}&days=60&duration=${duracion}${qIds}`);
+        const dias = await res.json();
+        const prox = dias.find(x => x.disponibles > 0);
+        if (prox) {
+            fechaEl.value = prox.fecha;
+            cargarHorariosReserva();
+        }
+    }
+
+    function mostrarError(msg) {
+        const b = document.getElementById('reservaErrorBanner');
+        b.textContent = msg;
+        b.classList.toggle('visible', !!msg);
+        if (msg) b.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function abrirResumenConfirmacion(e) {
+        e.preventDefault();
+        mostrarError('');
+
+        const nombre = document.getElementById('resNombre').value.trim();
+        const tel = document.getElementById('resTelefono').value.trim();
+        const telLimpio = tel.replace(/\s+/g, '');
+        const correo = document.getElementById('resCorreo').value.trim();
+        const fecha = document.getElementById('resFecha').value;
+        const hora = document.getElementById('resHora').value;
+        const notas = document.getElementById('resNotas').value.trim();
+
+        if (carrito.size === 0) { mostrarError('Agrega al menos un servicio antes de confirmar.'); return; }
+        if (!hora) { mostrarError('Selecciona un horario disponible.'); return; }
+        if (nombre.length < 3) { mostrarError('Ingresa tu nombre completo (mínimo 3 caracteres).'); return; }
+        if (!/^9\d{8}$/.test(telLimpio) && telLimpio.length < 6) { mostrarError('Ingresa un teléfono celular válido.'); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) { mostrarError('Ingresa un correo electrónico válido.'); return; }
+
+        const t = totalesCarrito();
+        reservaPendiente = {
+            payload: {
+                nombreCliente: nombre, telefonoCliente: tel, correoCliente: correo,
+                fechaCita: fecha, horaCita: hora, notas, servicioIds: Array.from(carrito.keys())
+            },
+            serviciosTexto: Array.from(carrito.values()).map(s => s.nombre).join(', '),
+            fecha, hora
+        };
+
+        document.getElementById('confNombre').textContent = nombre;
+        document.getElementById('confTelefono').textContent = tel;
+        document.getElementById('confCorreo').textContent = correo;
+        const nWrap = document.getElementById('confNotasWrap');
+        if (notas) { document.getElementById('confNotas').textContent = notas; nWrap.classList.remove('d-none'); }
+        else nWrap.classList.add('d-none');
+
+        document.getElementById('confServiciosLista').innerHTML = Array.from(carrito.values())
+            .map(s => `<div style="display:flex;justify-content:space-between;"><span>${s.nombre} (${s.duracionMinutos}m)</span><strong>S/ ${Number(s.precio).toFixed(2)}</strong></div>`)
+            .join('');
+        document.getElementById('confDuracion').textContent = `${t.mins} min`;
+        document.getElementById('confTotal').textContent = `S/ ${t.total.toFixed(2)}`;
+        document.getElementById('confFecha').textContent = new Date(fecha + 'T00:00').toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' });
+        document.getElementById('confHora').textContent = hora;
+
+        document.getElementById('modalConfirmarReserva').classList.add('active');
+    }
+
+    function cerrarModalConfirmacion() {
+        document.getElementById('modalConfirmarReserva').classList.remove('active');
+    }
+
+    async function enviarReservaFinal() {
+        if (!reservaPendiente) return;
+        const btn = document.getElementById('btnConfirmarFinal');
+        btn.disabled = true;
+        btn.textContent = 'Confirmando...';
+
+        try {
+            const res = await fetch('/api/citas', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(reservaPendiente.payload)
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                cerrarModalConfirmacion();
+                mostrarError(data.error || 'No se pudo completar la reserva.');
+                cargarHorariosReserva();
+                btn.disabled = false;
+                btn.textContent = 'Confirmar y Reservar';
+                return;
+            }
+
+            localStorage.removeItem('pbs_carrito_pendiente');
+            cerrarModalConfirmacion();
+            document.getElementById('okCodigo').textContent = data.cita?.codigo || 'PBS';
+            document.getElementById('okServicios').textContent = reservaPendiente.serviciosTexto;
+            document.getElementById('okFecha').textContent = reservaPendiente.fecha;
+            document.getElementById('okHora').textContent = reservaPendiente.hora;
+            const waText = encodeURIComponent(`Hola Perfect Beauty Studio, acabo de reservar mi cita (${data.cita?.codigo || ''}) para el ${reservaPendiente.fecha} a las ${reservaPendiente.hora}: ${reservaPendiente.serviciosTexto}.`);
+            document.getElementById('okWhatsapp').href = `https://wa.me/51974812390?text=${waText}`;
+            document.getElementById('modalReservaExitosa').classList.add('active');
+        } catch (err) {
+            cerrarModalConfirmacion();
+            mostrarError('Error de conexión con el servidor.');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Confirmar y Reservar';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', inicializarCarrito);
+</script>
+</body>
+</html>
