@@ -1,0 +1,201 @@
+package com.perfectbeautystudio.service;
+
+import com.perfectbeautystudio.dto.EstadisticasPanelDto;
+import com.perfectbeautystudio.dto.SolicitudCitaDto;
+import com.perfectbeautystudio.entity.Cita;
+import com.perfectbeautystudio.entity.EstadoCita;
+import com.perfectbeautystudio.entity.Servicio;
+import com.perfectbeautystudio.repository.CitaRepositorio;
+import com.perfectbeautystudio.repository.PerfilRepositorio;
+import com.perfectbeautystudio.repository.ServicioRepositorio;
+import com.perfectbeautystudio.security.UsuarioAutenticado;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+@Service
+public class CitaServicio {
+
+    private static final ZoneId ZONA_LIMA = ZoneId.of("America/Lima");
+
+    private final CitaRepositorio citaRepositorio;
+    private final ServicioRepositorio servicioRepositorio;
+    private final PerfilRepositorio perfilRepositorio;
+    private final DisponibilidadServicio disponibilidadServicio;
+
+    public CitaServicio(CitaRepositorio citaRepositorio,
+                        ServicioRepositorio servicioRepositorio,
+                        PerfilRepositorio perfilRepositorio,
+                        DisponibilidadServicio disponibilidadServicio) {
+        this.citaRepositorio = citaRepositorio;
+        this.servicioRepositorio = servicioRepositorio;
+        this.perfilRepositorio = perfilRepositorio;
+        this.disponibilidadServicio = disponibilidadServicio;
+    }
+
+    @Transactional
+    public synchronized Cita crearCita(SolicitudCitaDto dto, UsuarioAutenticado usuarioActual) {
+        List<Servicio> servicios = servicioRepositorio.findAllById(dto.getServicioIds());
+        if (servicios.isEmpty()) {
+            throw new IllegalArgumentException("Los servicios seleccionados no existen.");
+        }
+
+        BigDecimal total = servicios.stream()
+                .map(Servicio::getPrecio)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        int duracionTotal = servicios.stream()
+                .mapToInt(Servicio::getDuracionMinutos)
+                .sum();
+
+        LocalDate fecha = dto.getFechaCita();
+        String horaNormalizada = DisponibilidadServicio.formatearHora(
+                DisponibilidadServicio.convertirAMinutos(dto.getHoraCita()));
+
+        if (!disponibilidadServicio.estaDisponible(fecha, horaNormalizada, duracionTotal, null, dto.getServicioIds())) {
+            throw new IllegalStateException("Ese horario ya no está disponible. Por favor elige otro.");
+        }
+
+        Cita cita = new Cita();
+        cita.setCodigo(generarCodigoUnico());
+        cita.setNombreCliente(dto.getNombreCliente().trim());
+        cita.setTelefonoCliente(dto.getTelefonoCliente().trim());
+        cita.setCorreoCliente(dto.getCorreoCliente() != null ? dto.getCorreoCliente().trim() : null);
+        cita.setServicios(servicios);
+        cita.setPrecioTotal(total);
+        cita.setDuracionTotalMinutos(duracionTotal);
+        cita.setFechaCita(fecha);
+        cita.setHoraCita(horaNormalizada);
+        cita.setNotas(dto.getNotas());
+        boolean creadaPorAdmin = usuarioActual != null && usuarioActual.esAdmin();
+        cita.setEstado(creadaPorAdmin ? EstadoCita.CONFIRMADA : EstadoCita.PENDIENTE);
+
+        if (usuarioActual != null && usuarioActual.getPerfilId() != null) {
+            perfilRepositorio.findById(usuarioActual.getPerfilId()).ifPresent(cita::setPerfil);
+        }
+
+        return citaRepositorio.save(cita);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Cita> obtenerTodas() {
+        return citaRepositorio.findAllByOrderByIdDesc();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Cita> obtenerPorPerfil(Long perfilId) {
+        return citaRepositorio.findByPerfilIdOrderByIdDesc(perfilId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Cita> obtenerPorTelefono(String telefono) {
+        return citaRepositorio.findAllByOrderByIdDesc().stream()
+                .filter(c -> telefono.equals(c.getTelefonoCliente()))
+                .toList();
+    }
+
+    @Transactional
+    public Cita cancelarPorCliente(Long citaId, Long perfilId) {
+        Cita cita = citaRepositorio.findById(citaId)
+                .orElseThrow(() -> new IllegalStateException("Cita no encontrada."));
+        if (cita.getPerfil() == null || !cita.getPerfil().getId().equals(perfilId)) {
+            throw new IllegalStateException("No tienes permiso para cancelar esta cita.");
+        }
+        if (cita.getEstado() != EstadoCita.PENDIENTE && cita.getEstado() != EstadoCita.CONFIRMADA) {
+            throw new IllegalStateException("Solo puedes cancelar citas pendientes o confirmadas.");
+        }
+        cita.setEstado(EstadoCita.CANCELADA);
+        return citaRepositorio.save(cita);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Cita> buscarPorId(Long id) {
+        return citaRepositorio.findById(id);
+    }
+
+    @Transactional
+    public Optional<Cita> actualizarEstado(Long id, EstadoCita nuevoEstado) {
+        return citaRepositorio.findById(id).map(cita -> {
+            cita.setEstado(nuevoEstado);
+            return citaRepositorio.save(cita);
+        });
+    }
+
+    @Transactional
+    public synchronized Optional<Cita> reprogramar(Long id, LocalDate nuevaFecha, String nuevaHora) {
+        return citaRepositorio.findById(id).map(cita -> {
+            String horaNormalizada = DisponibilidadServicio.formatearHora(
+                    DisponibilidadServicio.convertirAMinutos(nuevaHora));
+            List<Long> servicioIds = cita.getServicios().stream().map(Servicio::getId).toList();
+            if (!disponibilidadServicio.estaDisponible(nuevaFecha, horaNormalizada, cita.getDuracionTotalMinutos(), id, servicioIds)) {
+                throw new IllegalStateException("Ese horario no está disponible.");
+            }
+            cita.setFechaCita(nuevaFecha);
+            cita.setHoraCita(horaNormalizada);
+            cita.setEstado(EstadoCita.REPROGRAMADA);
+            return citaRepositorio.save(cita);
+        });
+    }
+
+    @Transactional
+    public boolean eliminarPorId(Long id) {
+        if (!citaRepositorio.existsById(id)) {
+            return false;
+        }
+        citaRepositorio.deleteById(id);
+        return true;
+    }
+
+    @Transactional(readOnly = true)
+    public EstadisticasPanelDto obtenerEstadisticasPanel() {
+        LocalDate hoy = LocalDate.now(ZONA_LIMA);
+        List<Cita> todas = citaRepositorio.findAllByOrderByIdDesc();
+        List<Cita> citasHoy = citaRepositorio.findByFechaCitaOrderByHoraCitaAsc(hoy);
+
+        long totalHoy = citasHoy.size();
+        long confirmadasHoy = citasHoy.stream()
+                .filter(c -> c.getEstado() == EstadoCita.CONFIRMADA)
+                .count();
+        long pendientesHoy = citasHoy.stream()
+                .filter(c -> c.getEstado() == EstadoCita.PENDIENTE)
+                .count();
+
+        BigDecimal ingresosHoy = citasHoy.stream()
+                .filter(c -> c.getEstado() != EstadoCita.CANCELADA)
+                .map(Cita::getPrecioTotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        int capacidadDiaria = 8;
+        int ocupacion = (int) Math.min(100, Math.round(((double) totalHoy / capacidadDiaria) * 100));
+
+        long clientesDistintos = todas.stream()
+                .map(Cita::getTelefonoCliente)
+                .distinct()
+                .count();
+
+        return new EstadisticasPanelDto(
+                totalHoy,
+                confirmadasHoy,
+                pendientesHoy,
+                ocupacion,
+                ingresosHoy,
+                clientesDistintos,
+                servicioRepositorio.count()
+        );
+    }
+
+    private String generarCodigoUnico() {
+        String codigo;
+        do {
+            String sufijo = UUID.randomUUID().toString().substring(0, 6).toUpperCase();
+            codigo = "PBS-" + LocalDate.now(ZONA_LIMA).getYear() + "-" + sufijo;
+        } while (citaRepositorio.existsByCodigo(codigo));
+        return codigo;
+    }
+}
