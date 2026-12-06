@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -29,9 +30,15 @@ public class AutenticacionControlador {
     public String mostrarIniciarSesion(@AuthenticationPrincipal UsuarioAutenticado usuarioActual,
                                        @RequestParam(required = false) String requerido,
                                        @RequestParam(required = false) String registrado,
+                                       HttpServletRequest request,
+                                       CsrfToken csrfToken,
                                        Model model) {
         if (usuarioActual != null) {
             return usuarioActual.esAdmin() ? "redirect:/admin" : "redirect:/";
+        }
+        request.getSession(true);
+        if (csrfToken != null) {
+            csrfToken.getToken();
         }
         model.addAttribute("inicioSesionDto", new InicioSesionDto());
         if (requerido != null) {
@@ -63,9 +70,16 @@ public class AutenticacionControlador {
     }
 
     @GetMapping("/registro")
-    public String mostrarRegistro(@AuthenticationPrincipal UsuarioAutenticado usuarioActual, Model model) {
+    public String mostrarRegistro(@AuthenticationPrincipal UsuarioAutenticado usuarioActual,
+                                  HttpServletRequest request,
+                                  CsrfToken csrfToken,
+                                  Model model) {
         if (usuarioActual != null) {
             return usuarioActual.esAdmin() ? "redirect:/admin" : "redirect:/";
+        }
+        request.getSession(true);
+        if (csrfToken != null) {
+            csrfToken.getToken();
         }
         model.addAttribute("registroDto", new RegistroUsuarioDto());
         return "pages/registro";
