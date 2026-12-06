@@ -28,35 +28,58 @@
             width: 264px;
             background: var(--color-white);
             border-right: 1px solid var(--color-border);
-            padding: var(--space-8) var(--space-6);
+            padding: 24px 18px;
             display: flex;
             flex-direction: column;
             position: fixed;
             top: 0; left: 0; bottom: 0;
             z-index: var(--z-sticky);
+            overflow-y: auto;
+        }
+        .sidebar-brand-box {
+            padding: 0 8px 18px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--color-border-subtle);
+        }
+        .sidebar-section-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--color-text-light);
+            padding: 12px 12px 6px;
+        }
+        .sidebar-nav-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
         }
         .admin-nav-link-btn {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 11px;
             width: 100%;
-            padding: 11px 14px;
-            border-radius: 12px;
-            border: none;
+            padding: 10px 12px;
+            border-radius: 11px;
+            border: 1px solid transparent;
             background: transparent;
             color: var(--color-text-body);
             font-family: var(--font-body);
-            font-size: var(--font-size-sm);
+            font-size: 0.86rem;
             font-weight: var(--font-weight-semibold);
             cursor: pointer;
             text-align: left;
-            transition: all 0.2s ease;
+            transition: all 0.18s ease;
+            white-space: nowrap;
         }
-        .admin-nav-link-btn:hover { background: var(--color-bg-soft); color: var(--color-gold-primary); }
+        .admin-nav-link-btn:hover {
+            background: var(--color-bg-soft);
+            color: var(--color-gold-primary);
+        }
         .admin-nav-link-btn.active {
             background: var(--color-gold-primary);
             color: var(--color-white);
-            box-shadow: 0 4px 12px rgba(184, 138, 68, 0.25);
+            box-shadow: 0 6px 16px rgba(184, 138, 68, 0.28);
         }
         .admin-main-viewport { flex: 1; margin-left: 264px; padding: var(--space-8) var(--space-10); min-width: 0; }
         .admin-tab-pane { display: none; animation: fadeInUp 0.25s ease-out; }
@@ -215,8 +238,33 @@
         .user-dropdown-link.danger:hover { background: #FFEBEE; }
         @media (max-width: 960px) {
             body { flex-direction: column; }
-            .admin-sidebar-figma { position: relative; width: 100%; min-height: auto; }
-            .admin-main-viewport { margin-left: 0; padding: var(--space-6); }
+            .admin-sidebar-figma {
+                position: relative;
+                width: 100%;
+                min-height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--color-border);
+                padding: 14px 16px;
+            }
+            .sidebar-brand-box {
+                padding: 0 0 10px;
+                margin-bottom: 10px;
+            }
+            .sidebar-section-label { display: none; }
+            .sidebar-nav-group {
+                flex-direction: row;
+                overflow-x: auto;
+                gap: 8px;
+                padding-bottom: 4px;
+            }
+            .admin-nav-link-btn {
+                width: auto;
+                padding: 8px 14px;
+                border-radius: 999px;
+                border-color: var(--color-border);
+                font-size: 0.8rem;
+            }
+            .admin-main-viewport { margin-left: 0; padding: var(--space-5); }
             .schedule-row-edit { grid-template-columns: 1fr 1fr; }
         }
     </style>
@@ -224,14 +272,15 @@
 <body>
 
 <aside class="admin-sidebar-figma">
-    <div class="mb-8" style="padding-bottom: var(--space-6); border-bottom: 1px solid var(--color-border);">
+    <div class="sidebar-brand-box">
         <a th:href="@{/}" class="text-decoration-none" style="color: inherit;">
             <h3 class="font-heading text-xl text-dark mb-1">Perfect Beauty</h3>
-            <span class="text-xs uppercase text-gold font-bold" style="letter-spacing: 0.25em;">PANEL ADMIN</span>
+            <span class="text-xs uppercase text-gold font-bold" style="letter-spacing: 0.22em;">PANEL ADMIN</span>
         </a>
     </div>
 
-    <nav class="d-flex flex-column gap-2">
+    <nav class="sidebar-nav-group">
+        <div class="sidebar-section-label">Principal</div>
         <button type="button" class="admin-nav-link-btn active" onclick="switchAdminTab('dashboardTab', this)">
             <th:block th:replace="~{fragments/atoms/icons :: dashboard}"></th:block>
             <span>Dashboard</span>
@@ -240,6 +289,8 @@
             <th:block th:replace="~{fragments/atoms/icons :: sparkles}"></th:block>
             <span>Nueva Reserva</span>
         </button>
+
+        <div class="sidebar-section-label">Operación</div>
         <button type="button" class="admin-nav-link-btn" onclick="switchAdminTab('citasTab', this)">
             <th:block th:replace="~{fragments/atoms/icons :: calendar}"></th:block>
             <span>Gestión de Citas</span>
@@ -256,6 +307,8 @@
             <th:block th:replace="~{fragments/atoms/icons :: sliders}"></th:block>
             <span>Agenda y Bloqueos</span>
         </button>
+
+        <div class="sidebar-section-label">Análisis</div>
         <button type="button" class="admin-nav-link-btn" onclick="switchAdminTab('reportesTab', this)">
             <th:block th:replace="~{fragments/atoms/icons :: trending-up}"></th:block>
             <span>Reportes</span>
