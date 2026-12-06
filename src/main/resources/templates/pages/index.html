@@ -331,18 +331,10 @@
     <!-- ================= NAVBAR FIGMA ================= -->
     <header class="navbar-figma">
         <div class="nav-container-figma">
-            <div class="d-flex items-center gap-3">
-                <!-- Mobile Hamburger Button (Izquierda, estilo editorial) -->
-                <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Abrir menú" onclick="toggleMobileNav()">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </button>
-                <a th:href="@{/}" class="brand-figma">
-                    <span class="brand-figma-title">Perfect Beauty</span>
-                    <span class="brand-figma-sub">STUDIO · CHICLAYO</span>
-                </a>
-            </div>
+            <a th:href="@{/}" class="brand-figma">
+                <span class="brand-figma-title">Perfect Beauty</span>
+                <span class="brand-figma-sub">STUDIO · CHICLAYO</span>
+            </a>
 
             <!-- Desktop Nav -->
             <nav>
@@ -397,6 +389,11 @@
 
                 <button type="button" class="btn-gold-pill btn-nav-reservar" onclick="openFrame10()">
                     Reservar Cita
+                </button>
+                <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Abrir menú" onclick="toggleMobileNav()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
                 </button>
             </div>
         </div>
