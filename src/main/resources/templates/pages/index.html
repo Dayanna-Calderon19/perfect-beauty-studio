@@ -123,6 +123,131 @@
         }
         @media (max-width: 900px) {
             .desktop-auth-actions { display: none !important; }
+            .mobile-nav-toggle { display: flex !important; }
+            .contact-grid-2col,
+            .banner-confidence-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .banner-confidence-left {
+                padding: 24px 20px;
+            }
+            .btn-nav-reservar {
+                padding: 8px 14px !important;
+                font-size: 0.78rem !important;
+            }
+        }
+
+        /* Drawer lateral izquierdo estilo editorial */
+        .mobile-drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(30, 22, 16, 0.45);
+            backdrop-filter: blur(3px);
+            z-index: 9990;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .mobile-drawer-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .mobile-drawer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 82%;
+            max-width: 310px;
+            background: var(--color-white);
+            z-index: 9995;
+            transform: translateX(-100%);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            padding: 22px 24px 28px;
+            box-shadow: 12px 0 36px rgba(30, 22, 16, 0.18);
+            overflow-y: auto;
+        }
+        .mobile-drawer.open {
+            transform: translateX(0);
+        }
+        .mobile-drawer-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 26px;
+        }
+        .mobile-drawer-close {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: transparent;
+            color: var(--color-text-dark);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+        .mobile-drawer-close:hover {
+            background: var(--color-bg-soft);
+        }
+        .mobile-drawer-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .mobile-drawer-link {
+            display: block;
+            padding: 11px 6px;
+            font-family: var(--font-body);
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--color-text-dark);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: color 0.15s ease, background 0.15s ease;
+        }
+        .mobile-drawer-link:hover {
+            color: var(--color-gold-primary);
+            background: var(--color-bg-soft);
+        }
+        .mobile-drawer-bottom {
+            margin-top: auto;
+            padding-top: 22px;
+            border-top: 1px solid var(--color-border-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .mobile-drawer-account-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 10px 6px;
+            border: none;
+            background: transparent;
+            font-family: var(--font-body);
+            font-size: 0.94rem;
+            font-weight: 500;
+            color: var(--color-text-dark);
+            text-decoration: none;
+            cursor: pointer;
+            border-radius: 8px;
+            text-align: left;
+        }
+        .mobile-drawer-account-btn:hover {
+            background: var(--color-bg-soft);
+            color: var(--color-gold-primary);
+        }
+        .mobile-drawer-account-btn.danger {
+            color: #C62828;
+        }
+        .mobile-drawer-account-btn.danger:hover {
+            background: #FFEBEE;
         }
 
         .contact-section-wrap {
@@ -206,10 +331,18 @@
     <!-- ================= NAVBAR FIGMA ================= -->
     <header class="navbar-figma">
         <div class="nav-container-figma">
-            <a th:href="@{/}" class="brand-figma">
-                <span class="brand-figma-title">Perfect Beauty</span>
-                <span class="brand-figma-sub">STUDIO · CHICLAYO</span>
-            </a>
+            <div class="d-flex items-center gap-3">
+                <!-- Mobile Hamburger Button (Izquierda, estilo editorial) -->
+                <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Abrir menú" onclick="toggleMobileNav()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <a th:href="@{/}" class="brand-figma">
+                    <span class="brand-figma-title">Perfect Beauty</span>
+                    <span class="brand-figma-sub">STUDIO · CHICLAYO</span>
+                </a>
+            </div>
 
             <!-- Desktop Nav -->
             <nav>
@@ -262,48 +395,68 @@
                     </div>
                 </div>
 
-                <button type="button" class="btn-gold-pill" onclick="openFrame10()">
+                <button type="button" class="btn-gold-pill btn-nav-reservar" onclick="openFrame10()">
                     Reservar Cita
                 </button>
-                <!-- Mobile Hamburger Button -->
-                <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Abrir menú" onclick="toggleMobileNav()">
-                    <span></span>
-                    <span></span>
-                    <span></span>
+            </div>
+        </div>
+
+        <!-- Drawer Lateral Izquierdo Móvil -->
+        <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop" onclick="closeMobileNav()"></div>
+        <aside class="mobile-drawer" id="mobileDrawer" aria-label="Menú móvil">
+            <div class="mobile-drawer-top">
+                <button type="button" class="mobile-drawer-close" aria-label="Cerrar menú" onclick="closeMobileNav()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                 </button>
+                <span class="text-xs uppercase text-gold font-bold" style="letter-spacing:0.15em;">MENÚ</span>
             </div>
-        </div>
 
-        <!-- Mobile Navigation Dropdown -->
-        <div class="mobile-nav-dropdown" id="mobileNavDropdown">
-            <div th:if="${usuarioActual != null}" class="mobile-user-card">
-                <span class="user-avatar-circle" th:text="${#strings.substring(usuarioActual.nombreCompleto, 0, 1)}">U</span>
-                <div style="min-width:0; flex:1;">
-                    <div class="text-sm font-bold text-dark" th:text="${usuarioActual.nombreCompleto}">Usuario</div>
-                    <div class="text-xs text-muted" style="overflow:hidden; text-overflow:ellipsis;" th:text="${usuarioActual.correo}">correo</div>
+            <nav class="mobile-drawer-nav">
+                <a href="#inicio" class="mobile-drawer-link" onclick="closeMobileNav()">Inicio</a>
+                <a href="#servicios" class="mobile-drawer-link" onclick="closeMobileNav()">Servicios</a>
+                <a href="#nosotros" class="mobile-drawer-link" onclick="closeMobileNav()">Nosotros</a>
+                <a href="#contacto" class="mobile-drawer-link" onclick="closeMobileNav()">Contacto</a>
+                <button type="button" class="mobile-drawer-link" style="border:none; background:none; text-align:left; cursor:pointer;" onclick="closeMobileNav(); openFrame10();">
+                    Reservar Cita
+                </button>
+            </nav>
+
+            <div class="mobile-drawer-bottom">
+                <div th:if="${usuarioActual != null}" class="mobile-user-card" style="margin-bottom:8px;">
+                    <span class="user-avatar-circle" th:text="${#strings.substring(usuarioActual.nombreCompleto, 0, 1)}">U</span>
+                    <div style="min-width:0; flex:1;">
+                        <div class="text-sm font-bold text-dark" th:text="${usuarioActual.nombreCompleto}">Usuario</div>
+                        <div class="text-xs text-muted" style="overflow:hidden; text-overflow:ellipsis;" th:text="${usuarioActual.correo}">correo</div>
+                    </div>
                 </div>
-                <span class="badge-price-desde" style="font-size:0.7rem;" th:text="${usuarioActual.rol.etiqueta}">Cliente</span>
-            </div>
 
-            <a href="#inicio" class="nav-link-figma" onclick="closeMobileNav()">Inicio</a>
-            <a href="#servicios" class="nav-link-figma" onclick="closeMobileNav()">Servicios</a>
-            <a href="#nosotros" class="nav-link-figma" onclick="closeMobileNav()">Nosotros</a>
-            <a href="#contacto" class="nav-link-figma" onclick="closeMobileNav()">Contacto</a>
+                <th:block th:if="${usuarioActual != null}">
+                    <a th:href="@{/mi-perfil}" class="mobile-drawer-account-btn" onclick="closeMobileNav()">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        Mi Perfil
+                    </a>
+                    <a th:if="${!usuarioActual.esAdmin()}" th:href="@{/mis-citas}" class="mobile-drawer-account-btn" onclick="closeMobileNav()">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                        Mis Citas
+                    </a>
+                    <a th:if="${usuarioActual.esAdmin()}" th:href="@{/admin}" class="mobile-drawer-account-btn" onclick="closeMobileNav()">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+                        Panel Admin
+                    </a>
+                    <form th:action="@{/cerrar-sesion}" method="post">
+                        <button type="submit" class="mobile-drawer-account-btn danger">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                            Cerrar sesión
+                        </button>
+                    </form>
+                </th:block>
 
-            <div th:if="${usuarioActual != null}" style="display:grid; gap:8px; padding-top:8px; border-top:1px solid var(--color-border-subtle);">
-                <a th:href="@{/mi-perfil}" class="btn-act btn-act-reschedule text-center" onclick="closeMobileNav()">Mi Perfil</a>
-                <a th:if="${!usuarioActual.esAdmin()}" th:href="@{/mis-citas}" class="btn-act btn-act-confirm text-center" onclick="closeMobileNav()">Mis Citas</a>
-                <a th:if="${usuarioActual.esAdmin()}" th:href="@{/admin}" class="btn-act btn-act-confirm text-center" onclick="closeMobileNav()">Panel Admin</a>
-                <form th:action="@{/cerrar-sesion}" method="post">
-                    <button type="submit" class="btn-act btn-act-cancel w-100" style="justify-content:center; padding:10px;">Cerrar sesión</button>
-                </form>
+                <th:block th:if="${usuarioActual == null}">
+                    <a th:href="@{/iniciar-sesion}" class="btn-gold-pill text-center text-decoration-none" onclick="closeMobileNav()">Iniciar sesión</a>
+                    <a th:href="@{/registro}" class="btn-white-pill text-center text-decoration-none mt-1" onclick="closeMobileNav()">Crear cuenta</a>
+                </th:block>
             </div>
-
-            <div th:if="${usuarioActual == null}" style="display:grid; gap:8px; padding-top:8px; border-top:1px solid var(--color-border-subtle);">
-                <a th:href="@{/iniciar-sesion}" class="btn-gold-pill text-center text-decoration-none" onclick="closeMobileNav()">Iniciar sesión</a>
-                <a th:href="@{/registro}" class="btn-white-pill text-center text-decoration-none" onclick="closeMobileNav()">Crear cuenta</a>
-            </div>
-        </div>
+        </aside>
     </header>
 
     <main>
@@ -1253,13 +1406,19 @@
             datePicker.min = datePicker.value = `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`;
         }
 
-        // Mobile Nav Drawer Toggle
+        // Mobile Nav Drawer Toggle (Lateral Izquierdo)
         function toggleMobileNav() {
             const toggle = document.getElementById('mobileNavToggle');
-            const menu = document.getElementById('mobileNavDropdown');
-            if (toggle && menu) {
-                toggle.classList.toggle('open');
-                menu.classList.toggle('open');
+            const drawer = document.getElementById('mobileDrawer');
+            const backdrop = document.getElementById('mobileDrawerBackdrop');
+            const isOpen = drawer && drawer.classList.contains('open');
+            if (isOpen) {
+                closeMobileNav();
+            } else {
+                if (toggle) toggle.classList.add('open');
+                if (drawer) drawer.classList.add('open');
+                if (backdrop) backdrop.classList.add('open');
+                document.body.style.overflow = 'hidden';
             }
         }
 
@@ -1274,11 +1433,18 @@
             if (menu) menu.classList.remove('open');
         });
 
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeMobileNav();
+        });
+
         function closeMobileNav() {
             const toggle = document.getElementById('mobileNavToggle');
-            const menu = document.getElementById('mobileNavDropdown');
+            const drawer = document.getElementById('mobileDrawer');
+            const backdrop = document.getElementById('mobileDrawerBackdrop');
             if (toggle) toggle.classList.remove('open');
-            if (menu) menu.classList.remove('open');
+            if (drawer) drawer.classList.remove('open');
+            if (backdrop) backdrop.classList.remove('open');
+            document.body.style.overflow = '';
         }
 
         // 1. Reveal Elements on Scroll

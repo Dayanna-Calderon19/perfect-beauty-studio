@@ -524,21 +524,21 @@
     }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
     .nav-menu-figma {
         display: none;
     }
-    .mobile-nav-toggle {
-        display: flex;
-    }
-    .mobile-nav-dropdown {
-        display: flex;
+    .nav-container-figma {
+        padding: 0 16px;
+        height: 68px;
+        gap: 10px;
     }
     .categories-grid-figma {
         grid-template-columns: 1fr;
     }
     .footer-container-figma {
         grid-template-columns: 1fr;
+        gap: 28px;
     }
     .frame11-box {
         grid-template-columns: 1fr;
@@ -548,5 +548,47 @@
     }
     .frame10-banner-top {
         padding: 0 var(--space-5);
+    }
+    .services-section-figma,
+    .nosotros-section-figma,
+    .testimonials-section-figma,
+    .contact-section-figma {
+        padding: 48px 18px;
+    }
+    .nosotros-img-frame {
+        height: 260px;
+    }
+    .hero-figma {
+        min-height: 76vh;
+        height: auto;
+        padding: 96px 18px 56px;
+    }
+    .hero-figma-content h1 {
+        font-size: clamp(2rem, 7vw, 3rem) !important;
+        line-height: 1.15 !important;
+    }
+    .modal-service-row {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .category-modal-card {
+        padding: 20px 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .brand-figma-title {
+        font-size: 1.15rem !important;
+    }
+    .brand-figma-sub {
+        font-size: 0.58rem !important;
+        letter-spacing: 0.14em !important;
+    }
+    .metrics-2x2-figma {
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+    .metric-val-figma {
+        font-size: 1.65rem;
     }
 }
