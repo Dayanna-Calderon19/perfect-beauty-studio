@@ -21,7 +21,6 @@ public class ConfiguracionSeguridad {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
                     "/",
-                    "/design-system",
                     "/iniciar-sesion",
                     "/registro",
                     "/cerrar-sesion",
@@ -31,8 +30,8 @@ public class ConfiguracionSeguridad {
                     "/favicon.ico"
                 ).permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/servicios", "/api/disponibilidad", "/api/disponibilidad/**").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/citas").permitAll()
-                .requestMatchers("/mis-citas", "/mis-citas/**", "/mi-perfil", "/mi-perfil/**", "/api/mis-citas", "/api/perfil/**").authenticated()
+                .requestMatchers("/reservar", "/mis-citas", "/mis-citas/**", "/mi-perfil", "/mi-perfil/**", "/api/mis-citas", "/api/perfil/**").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/citas").authenticated()
                 .requestMatchers(
                     "/admin/**",
                     "/api/citas/**",

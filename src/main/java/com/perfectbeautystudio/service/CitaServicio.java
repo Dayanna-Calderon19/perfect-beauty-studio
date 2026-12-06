@@ -89,6 +89,11 @@ public class CitaServicio {
     }
 
     @Transactional(readOnly = true)
+    public List<Cita> obtenerCitasHoy() {
+        return citaRepositorio.findByFechaCitaOrderByHoraCitaAsc(LocalDate.now(ZONA_LIMA));
+    }
+
+    @Transactional(readOnly = true)
     public List<Cita> obtenerPorPerfil(Long perfilId) {
         return citaRepositorio.findByPerfilIdOrderByIdDesc(perfilId);
     }
@@ -122,6 +127,13 @@ public class CitaServicio {
     @Transactional
     public Optional<Cita> actualizarEstado(Long id, EstadoCita nuevoEstado) {
         return citaRepositorio.findById(id).map(cita -> {
+            EstadoCita actual = cita.getEstado();
+            if (actual == EstadoCita.CANCELADA || actual == EstadoCita.COMPLETADA) {
+                throw new IllegalStateException("No se puede cambiar el estado de una cita " + actual.getEtiqueta().toLowerCase() + ".");
+            }
+            if (actual == EstadoCita.PENDIENTE && nuevoEstado == EstadoCita.COMPLETADA) {
+                throw new IllegalStateException("Confirma la cita antes de marcarla como completada.");
+            }
             cita.setEstado(nuevoEstado);
             return citaRepositorio.save(cita);
         });
@@ -130,6 +142,9 @@ public class CitaServicio {
     @Transactional
     public synchronized Optional<Cita> reprogramar(Long id, LocalDate nuevaFecha, String nuevaHora) {
         return citaRepositorio.findById(id).map(cita -> {
+            if (cita.getEstado() == EstadoCita.CANCELADA || cita.getEstado() == EstadoCita.COMPLETADA) {
+                throw new IllegalStateException("No se puede reprogramar una cita " + cita.getEstado().getEtiqueta().toLowerCase() + ".");
+            }
             String horaNormalizada = DisponibilidadServicio.formatearHora(
                     DisponibilidadServicio.convertirAMinutos(nuevaHora));
             List<Long> servicioIds = cita.getServicios().stream().map(Servicio::getId).toList();

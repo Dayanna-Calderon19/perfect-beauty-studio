@@ -46,6 +46,7 @@ public class AdminControlador {
         model.addAttribute("perfil", perfilServicio.obtenerPerfil(usuarioActual.getPerfilId()));
         model.addAttribute("estadisticas", estadisticas);
         model.addAttribute("citas", citas);
+        model.addAttribute("citasHoy", citaServicio.obtenerCitasHoy());
         model.addAttribute("servicios", servicioCatalogoServicio.obtenerTodos());
         model.addAttribute("estados", EstadoCita.values());
         model.addAttribute("bloqueos", bloqueoAgendaRepositorio

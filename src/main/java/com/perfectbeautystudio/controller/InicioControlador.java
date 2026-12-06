@@ -36,17 +36,18 @@ public class InicioControlador {
         return "pages/index";
     }
 
+    @GetMapping("/reservar")
+    public String reservar(@AuthenticationPrincipal UsuarioAutenticado usuarioActual, Model model) {
+        model.addAttribute("usuarioActual", usuarioActual);
+        model.addAttribute("todosServicios", servicioCatalogoServicio.obtenerActivos());
+        model.addAttribute("fechaHoy", LocalDate.now());
+        return "pages/reservar";
+    }
+
     @GetMapping("/mis-citas")
     public String misCitas(@AuthenticationPrincipal UsuarioAutenticado usuarioActual, Model model) {
         model.addAttribute("usuarioActual", usuarioActual);
         model.addAttribute("citas", citaServicio.obtenerPorPerfil(usuarioActual.getPerfilId()));
         return "pages/mis-citas";
-    }
-
-    @GetMapping("/design-system")
-    public String sistemaDiseno(Model model) {
-        model.addAttribute("categorias", CategoriaServicio.values());
-        model.addAttribute("serviciosMuestra", servicioCatalogoServicio.obtenerActivos().stream().limit(4).toList());
-        return "pages/design-system";
     }
 }
