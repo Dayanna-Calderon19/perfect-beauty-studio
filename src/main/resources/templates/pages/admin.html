@@ -292,7 +292,6 @@
     </div>
 
     <nav class="sidebar-nav-group">
-        <div class="sidebar-section-label">Principal</div>
         <button type="button" class="admin-nav-link-btn active" onclick="switchAdminTab('dashboardTab', this)">
             <th:block th:replace="~{fragments/atoms/icons :: dashboard}"></th:block>
             <span>Dashboard</span>
@@ -301,8 +300,6 @@
             <th:block th:replace="~{fragments/atoms/icons :: sparkles}"></th:block>
             <span>Nueva Reserva</span>
         </button>
-
-        <div class="sidebar-section-label">Operación</div>
         <button type="button" class="admin-nav-link-btn" onclick="switchAdminTab('citasTab', this)">
             <th:block th:replace="~{fragments/atoms/icons :: calendar}"></th:block>
             <span>Gestión de Citas</span>
@@ -319,8 +316,6 @@
             <th:block th:replace="~{fragments/atoms/icons :: sliders}"></th:block>
             <span>Agenda y Bloqueos</span>
         </button>
-
-        <div class="sidebar-section-label">Análisis</div>
         <button type="button" class="admin-nav-link-btn" onclick="switchAdminTab('reportesTab', this)">
             <th:block th:replace="~{fragments/atoms/icons :: trending-up}"></th:block>
             <span>Reportes</span>
