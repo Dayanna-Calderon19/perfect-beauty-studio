@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: perfect-beauty-studio
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /iniciar-sesion
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: SUPABASE_URL
+        value: https://stigegpdfdvxxsxtivyt.supabase.co
+      - key: SUPABASE_PROJECT_REF
+        value: stigegpdfdvxxsxtivyt
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false

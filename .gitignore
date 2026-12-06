@@ -25,3 +25,9 @@ buildNumber.properties
 .DS_Store
 Thumbs.db
 *.log
+
+# Environment variables (secrets)
+.env
+.env.*
+!.env.example
+CREDENCIALES_PRUEBA.md

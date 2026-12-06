@@ -1,0 +1,8 @@
+target/
+.git/
+.env
+.env.*
+CREDENCIALES_PRUEBA.md
+.agents/
+.github/
+*.log
