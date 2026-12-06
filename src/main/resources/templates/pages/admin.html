@@ -255,20 +255,25 @@
         .bloqueos-grid-layout {
             display: grid; grid-template-columns: 1fr 1.25fr; gap: 22px; align-items: start;
         }
-        @media (max-width: 960px) {
+        @media (max-width: 1024px) {
             body { flex-direction: column; }
-            .admin-mobile-toggle { display: inline-flex; }
+            .admin-mobile-toggle { display: inline-flex; flex-shrink: 0; }
             .sidebar-mobile-close { display: inline-flex; }
             .admin-sidebar-figma {
-                position: fixed; top: 0; left: 0; bottom: 0; width: 280px; height: 100dvh;
-                z-index: 995; transform: translateX(-100%);
-                transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+                position: fixed; top: 0; left: 0; bottom: 0; width: 280px; max-width: 84vw; height: 100dvh;
+                z-index: 995; transform: translateX(-105%); visibility: hidden; pointer-events: none;
+                transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease;
                 box-shadow: 12px 0 36px rgba(30,22,16,0.18);
             }
-            .admin-sidebar-figma.open { transform: translateX(0); }
-            .admin-main-viewport { margin-left: 0; padding: var(--space-4); }
+            .admin-sidebar-figma.open { transform: translateX(0); visibility: visible; pointer-events: auto; }
+            .admin-main-viewport { margin-left: 0; padding: var(--space-4); width: 100%; }
+            .admin-topbar-nav { padding: 10px 14px; margin-bottom: 16px; position: sticky; top: 10px; z-index: 90; }
             .schedule-row-edit { grid-template-columns: 1fr 1fr; }
             .bloqueos-grid-layout { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 640px) {
+            .admin-topbar-date { display: none !important; }
+            .user-pill-name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         }
     </style>
 </head>
@@ -328,11 +333,11 @@
     <!-- NAVBAR SUPERIOR ADMIN -->
     <header class="admin-topbar-nav">
         <div class="d-flex items-center gap-3" style="flex-wrap:wrap;">
-            <button type="button" class="admin-mobile-toggle" aria-label="Abrir menú" onclick="openAdminSidebar()">
+            <button type="button" id="adminMobileMenuBtn" class="admin-mobile-toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="adminSidebarDrawer" onclick="openAdminSidebar()">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
             </button>
             <a th:href="@{/}" class="btn-white-pill py-2 px-3 text-xs text-decoration-none">Ver Sitio Web</a>
-            <div class="text-xs text-muted d-flex items-center gap-2">
+            <div class="text-xs text-muted d-flex items-center gap-2 admin-topbar-date">
                 <th:block th:replace="~{fragments/atoms/icons :: calendar}"></th:block>
                 <span th:text="${fechaActualFormateada}">06 de diciembre, 2026</span>
             </div>
@@ -342,7 +347,7 @@
             <button type="button" class="user-pill-btn" onclick="toggleAdminUserMenu(event)">
                 <span class="user-avatar-circle" th:text="${#strings.substring(nombreCortoAdmin, 0, 1)}">A</span>
                 <span class="user-status-dot" title="Sesión activa"></span>
-                <span th:text="${nombreCortoAdmin}">Administradora</span>
+                <span class="user-pill-name" th:text="${nombreCortoAdmin}">Administradora</span>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
             <div class="user-dropdown-menu" id="adminUserDropdown">
@@ -804,7 +809,7 @@
         <div class="card-surface-box">
             <div class="module-header-bar">
                 <div>
-                    <div class="d-flex align-center gap-2 mb-1">
+                    <div class="d-flex items-center gap-2 mb-1">
                         <h3 class="font-heading text-xl text-dark m-0">Reportes en Excel</h3>
                         <span class="status-pill COMPLETADA">.XLS</span>
                     </div>
@@ -815,53 +820,53 @@
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--space-5);">
                 <div class="card-surface-box p-5 d-flex flex-column justify-between" style="background: var(--color-bg-body); border: 1px solid var(--color-border-light); box-shadow: none;">
                     <div>
-                        <div class="d-flex align-center justify-between mb-3">
+                        <div class="d-flex items-center justify-between mb-3">
                             <div class="kpi-icon-admin"><th:block th:replace="~{fragments/atoms/icons :: calendar}"></th:block></div>
                             <span class="text-xs font-semibold text-gold">.xls</span>
                         </div>
                         <h4 class="font-heading text-md text-dark mb-1">Citas Registradas</h4>
                         <p class="text-xs text-muted mb-5">Historial completo de reservas, horarios, clientas y estados.</p>
                     </div>
-                    <a href="/api/reportes/citas" class="btn-gold-pill text-xs py-2 px-4 text-decoration-none d-inline-flex align-center justify-center gap-2">
+                    <a href="/api/reportes/citas" class="btn-gold-pill text-xs py-2 px-4 text-decoration-none d-inline-flex items-center justify-center gap-2">
                         <th:block th:replace="~{fragments/atoms/icons :: download}"></th:block> Descargar Excel
                     </a>
                 </div>
                 <div class="card-surface-box p-5 d-flex flex-column justify-between" style="background: var(--color-bg-body); border: 1px solid var(--color-border-light); box-shadow: none;">
                     <div>
-                        <div class="d-flex align-center justify-between mb-3">
+                        <div class="d-flex items-center justify-between mb-3">
                             <div class="kpi-icon-admin"><th:block th:replace="~{fragments/atoms/icons :: users}"></th:block></div>
                             <span class="text-xs font-semibold text-gold">.xls</span>
                         </div>
                         <h4 class="font-heading text-md text-dark mb-1">Directorio de Clientes</h4>
                         <p class="text-xs text-muted mb-5">Listado de clientas, teléfonos de contacto, visitas y último servicio.</p>
                     </div>
-                    <a href="/api/reportes/clientes" class="btn-gold-pill text-xs py-2 px-4 text-decoration-none d-inline-flex align-center justify-center gap-2">
+                    <a href="/api/reportes/clientes" class="btn-gold-pill text-xs py-2 px-4 text-decoration-none d-inline-flex items-center justify-center gap-2">
                         <th:block th:replace="~{fragments/atoms/icons :: download}"></th:block> Descargar Excel
                     </a>
                 </div>
                 <div class="card-surface-box p-5 d-flex flex-column justify-between" style="background: var(--color-bg-body); border: 1px solid var(--color-border-light); box-shadow: none;">
                     <div>
-                        <div class="d-flex align-center justify-between mb-3">
+                        <div class="d-flex items-center justify-between mb-3">
                             <div class="kpi-icon-admin"><th:block th:replace="~{fragments/atoms/icons :: scissors}"></th:block></div>
                             <span class="text-xs font-semibold text-gold">.xls</span>
                         </div>
                         <h4 class="font-heading text-md text-dark mb-1">Catálogo de Servicios</h4>
                         <p class="text-xs text-muted mb-5">Tarifario vigente, categorías, duración estimada y disponibilidad.</p>
                     </div>
-                    <a href="/api/reportes/servicios" class="btn-gold-pill text-xs py-2 px-4 text-decoration-none d-inline-flex align-center justify-center gap-2">
+                    <a href="/api/reportes/servicios" class="btn-gold-pill text-xs py-2 px-4 text-decoration-none d-inline-flex items-center justify-center gap-2">
                         <th:block th:replace="~{fragments/atoms/icons :: download}"></th:block> Descargar Excel
                     </a>
                 </div>
                 <div class="card-surface-box p-5 d-flex flex-column justify-between" style="background: var(--color-bg-body); border: 1px solid var(--color-border-light); box-shadow: none;">
                     <div>
-                        <div class="d-flex align-center justify-between mb-3">
+                        <div class="d-flex items-center justify-between mb-3">
                             <div class="kpi-icon-admin"><th:block th:replace="~{fragments/atoms/icons :: dollar}"></th:block></div>
                             <span class="text-xs font-semibold text-gold">.xls</span>
                         </div>
                         <h4 class="font-heading text-md text-dark mb-1">Reporte de Ingresos</h4>
                         <p class="text-xs text-muted mb-5">Resumen financiero de citas válidas (excluyendo canceladas).</p>
                     </div>
-                    <a href="/api/reportes/ingresos" class="btn-gold-pill text-xs py-2 px-4 text-decoration-none d-inline-flex align-center justify-center gap-2">
+                    <a href="/api/reportes/ingresos" class="btn-gold-pill text-xs py-2 px-4 text-decoration-none d-inline-flex items-center justify-center gap-2">
                         <th:block th:replace="~{fragments/atoms/icons :: download}"></th:block> Descargar Excel
                     </a>
                 </div>
@@ -1287,14 +1292,20 @@
     function openAdminSidebar() {
         document.getElementById('adminSidebarDrawer')?.classList.add('open');
         document.getElementById('adminSidebarBackdrop')?.classList.add('open');
+        document.getElementById('adminMobileMenuBtn')?.setAttribute('aria-expanded', 'true');
         document.body.style.overflow = 'hidden';
     }
 
     function closeAdminSidebar() {
         document.getElementById('adminSidebarDrawer')?.classList.remove('open');
         document.getElementById('adminSidebarBackdrop')?.classList.remove('open');
+        document.getElementById('adminMobileMenuBtn')?.setAttribute('aria-expanded', 'false');
         document.body.style.overflow = '';
     }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAdminSidebar();
+    });
 
     function filterClientsTable(query) {
         const q = (query || '').toLowerCase().trim();
