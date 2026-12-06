@@ -175,6 +175,44 @@
             display: inline-flex; align-items: center; color: var(--color-gold-primary);
             margin-left: 6px; cursor: pointer; vertical-align: middle;
         }
+        .admin-topbar-nav {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+            background: var(--color-white); border: 1px solid var(--color-border); border-radius: 16px;
+            padding: 10px 18px; margin-bottom: 24px; box-shadow: var(--shadow-sm);
+        }
+        .user-menu-wrap { position: relative; }
+        .user-pill-btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 5px 12px 5px 6px; border-radius: 999px;
+            border: 1px solid var(--color-border); background: var(--color-white);
+            color: var(--color-text-dark); font-family: var(--font-body);
+            font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease;
+        }
+        .user-pill-btn:hover { border-color: var(--color-gold-primary); background: var(--color-bg-soft); }
+        .user-avatar-circle {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: var(--color-gold-primary); color: #fff;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+        }
+        .user-status-dot { width: 8px; height: 8px; border-radius: 50%; background: #2E7D32; display: inline-block; }
+        .user-dropdown-menu {
+            position: absolute; right: 0; top: 44px; width: 240px;
+            background: var(--color-white); border: 1px solid var(--color-border);
+            border-radius: 14px; box-shadow: 0 14px 36px rgba(30,22,16,0.16);
+            padding: 8px; display: none; z-index: 120;
+        }
+        .user-dropdown-menu.open { display: block; animation: fadeInUp 0.16s ease-out; }
+        .user-dropdown-head { padding: 8px 10px; border-bottom: 1px solid var(--color-border-subtle); margin-bottom: 6px; }
+        .user-dropdown-link {
+            display: flex; align-items: center; gap: 9px; width: 100%;
+            padding: 8px 10px; border-radius: 9px; border: none; background: transparent;
+            color: var(--color-text-dark); text-decoration: none; font-family: var(--font-body);
+            font-size: 0.84rem; font-weight: 500; cursor: pointer; text-align: left;
+        }
+        .user-dropdown-link:hover { background: var(--color-bg-soft); color: var(--color-gold-primary); }
+        .user-dropdown-link.danger { color: #C62828; }
+        .user-dropdown-link.danger:hover { background: #FFEBEE; }
         @media (max-width: 960px) {
             body { flex-direction: column; }
             .admin-sidebar-figma { position: relative; width: 100%; min-height: auto; }
@@ -198,6 +236,10 @@
             <th:block th:replace="~{fragments/atoms/icons :: dashboard}"></th:block>
             <span>Dashboard</span>
         </button>
+        <button type="button" class="admin-nav-link-btn" onclick="switchAdminTab('nuevaReservaTab', this)">
+            <th:block th:replace="~{fragments/atoms/icons :: sparkles}"></th:block>
+            <span>Nueva Reserva</span>
+        </button>
         <button type="button" class="admin-nav-link-btn" onclick="switchAdminTab('citasTab', this)">
             <th:block th:replace="~{fragments/atoms/icons :: calendar}"></th:block>
             <span>Gestión de Citas</span>
@@ -216,44 +258,69 @@
         </button>
         <button type="button" class="admin-nav-link-btn" onclick="switchAdminTab('reportesTab', this)">
             <th:block th:replace="~{fragments/atoms/icons :: trending-up}"></th:block>
-            <span>Reportes CSV</span>
-        </button>
-        <button type="button" class="admin-nav-link-btn" onclick="switchAdminTab('perfilTab', this)">
-            <th:block th:replace="~{fragments/atoms/icons :: user}"></th:block>
-            <span>Mi Perfil</span>
+            <span>Reportes</span>
         </button>
     </nav>
-
-    <div style="margin-top: auto; padding-top: var(--space-6); border-top: 1px solid var(--color-border);">
-        <a th:href="@{/}" class="btn-gold-pill w-100 text-xs text-center">← Ver Sitio Web</a>
-    </div>
 </aside>
 
 <main class="admin-main-viewport">
 
-    <div class="flex-between mb-8" style="flex-wrap:wrap; gap:14px;">
-        <div>
-            <span class="section-eyebrow">CHICLAYO · PANEL DE GESTIÓN</span>
-            <h1 class="font-heading text-3xl text-dark my-1">
-                Bienvenida, <span th:text="${usuarioActual.nombreCompleto}">Administradora</span>
-            </h1>
-            <p class="text-sm text-body">Gestión de citas, horarios por servicio, catálogo y reportes en Supabase.</p>
+    <!-- NAVBAR SUPERIOR ADMIN -->
+    <header class="admin-topbar-nav">
+        <div class="d-flex items-center gap-3" style="flex-wrap:wrap;">
+            <a th:href="@{/}" class="btn-white-pill py-2 px-3 text-xs text-decoration-none">Ver Sitio Web</a>
+            <div class="text-xs text-muted d-flex items-center gap-2">
+                <th:block th:replace="~{fragments/atoms/icons :: calendar}"></th:block>
+                <span th:text="${fechaActualFormateada}">06 de diciembre, 2026</span>
+            </div>
         </div>
 
-        <div class="d-flex items-center gap-3" style="flex-wrap:wrap;">
-            <div class="card-surface-box py-2 px-4 text-xs font-semibold rounded-pill d-flex items-center gap-2">
-                <th:block th:replace="~{fragments/atoms/icons :: calendar}"></th:block>
-                <span th:text="${fechaActualFormateada}">05 de diciembre, 2026</span>
+        <div class="user-menu-wrap" id="adminUserMenuWrap">
+            <button type="button" class="user-pill-btn" onclick="toggleAdminUserMenu(event)">
+                <span class="user-avatar-circle" th:text="${#strings.substring(nombreCortoAdmin, 0, 1)}">A</span>
+                <span class="user-status-dot" title="Sesión activa"></span>
+                <span th:text="${nombreCortoAdmin}">Administradora</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="user-dropdown-menu" id="adminUserDropdown">
+                <div class="user-dropdown-head">
+                    <div class="text-sm font-bold text-dark" th:text="${nombreCortoAdmin}">Administradora</div>
+                    <div class="text-xs text-muted" th:text="${usuarioActual.correo}">admin@correo.com</div>
+                </div>
+                <button type="button" class="user-dropdown-link" onclick="openAdminSection('perfilTab', 'adminProfileName')">
+                    <th:block th:replace="~{fragments/atoms/icons :: user}"></th:block>
+                    Mi Perfil
+                </button>
+                <button type="button" class="user-dropdown-link" onclick="openAdminSection('perfilTab', 'adminNewPass')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    Seguridad
+                </button>
+                <button type="button" class="user-dropdown-link" onclick="openAdminSection('bloqueosTab', null)">
+                    <th:block th:replace="~{fragments/atoms/icons :: sliders}"></th:block>
+                    Configuración
+                </button>
+                <form th:action="@{/cerrar-sesion}" method="post" style="margin-top:4px; border-top:1px solid var(--color-border-subtle); padding-top:4px;">
+                    <button type="submit" class="user-dropdown-link danger">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                        Cerrar sesión
+                    </button>
+                </form>
             </div>
-            <button type="button" class="btn-gold-pill" onclick="openNewAppointmentModal()">+ Nueva Cita</button>
-            <form th:action="@{/cerrar-sesion}" method="post" style="display:inline;">
-                <button type="submit" class="btn-white-pill py-2 px-3 text-xs" style="cursor:pointer;">Cerrar sesión</button>
-            </form>
         </div>
-    </div>
+    </header>
 
     <!-- TAB 1: DASHBOARD -->
     <div id="dashboardTab" class="admin-tab-pane active">
+        <div class="flex-between mb-6" style="flex-wrap:wrap; gap:14px;">
+            <div>
+                <span class="section-eyebrow">CHICLAYO · PANEL DE GESTIÓN</span>
+                <h1 class="font-heading text-3xl text-dark my-1">
+                    Bienvenida, <span th:text="${nombreCortoAdmin}">Administradora</span>
+                </h1>
+                <p class="text-sm text-body">Resumen de citas, ocupación e ingresos del día.</p>
+            </div>
+            <button type="button" class="btn-gold-pill" onclick="switchAdminTab('nuevaReservaTab', document.querySelectorAll('.admin-nav-link-btn')[1])">+ Nueva Reserva</button>
+        </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-6); margin-bottom: var(--space-10);">
             <div class="kpi-card-admin">
                 <div class="kpi-icon-admin"><th:block th:replace="~{fragments/atoms/icons :: calendar}"></th:block></div>
@@ -295,7 +362,7 @@
                     <h3 class="font-heading text-xl text-dark">Agenda de Hoy</h3>
                     <p class="text-xs text-muted">Citas programadas para el día de hoy ordenadas por hora.</p>
                 </div>
-                <button type="button" class="btn-link-explore text-gold text-sm" onclick="switchAdminTab('citasTab', document.querySelectorAll('.admin-nav-link-btn')[1])">
+                <button type="button" class="btn-link-explore text-gold text-sm" onclick="switchAdminTab('citasTab', document.querySelectorAll('.admin-nav-link-btn')[2])">
                     Ver todas las citas →
                 </button>
             </div>
@@ -325,6 +392,59 @@
                     </tbody>
                 </table>
             </div>
+        </div>
+    </div>
+
+    <!-- TAB NUEVA RESERVA (MÓDULO EN SIDEBAR) -->
+    <div id="nuevaReservaTab" class="admin-tab-pane">
+        <div class="card-surface-box" style="max-width:760px;">
+            <h3 class="font-heading text-xl text-dark mb-1">Nueva Reserva Presencial / Telefónica</h3>
+            <p class="text-xs text-muted mb-5">Las citas creadas desde el panel administrativo se registran automáticamente como Confirmadas.</p>
+
+            <div id="nrErrorBox" class="modal-error-box"></div>
+
+            <form onsubmit="handleSidebarNewBooking(event)">
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;" class="mb-3">
+                    <div>
+                        <label class="label-figma">Nombre de la Clienta <span class="req">*</span></label>
+                        <input type="text" id="nrName" class="input-figma" placeholder="Ej. Camila Flores" minlength="3" required>
+                    </div>
+                    <div>
+                        <label class="label-figma">Teléfono WhatsApp <span class="req">*</span></label>
+                        <input type="tel" id="nrPhone" class="input-figma" placeholder="974812390" minlength="6" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="label-figma">Correo Electrónico (opcional)</label>
+                    <input type="email" id="nrEmail" class="input-figma" placeholder="camila@gmail.com">
+                </div>
+                <div class="mb-3">
+                    <label class="label-figma">Servicios <span class="req">*</span></label>
+                    <div id="nrCartList" style="background:var(--color-bg-soft); border:1px solid var(--color-border-schedule); border-radius:10px; padding:10px; margin-bottom:8px;"></div>
+                    <div class="text-xs text-muted mb-2" id="nrCartSummary">0 servicios · 0 min · S/ 0.00</div>
+                    <select id="nrServiceSelect" class="input-figma" onchange="nrAddService()">
+                        <option value="">+ Agregar servicio...</option>
+                        <option th:each="s : ${servicios}" th:if="${s.activo}" th:value="${s.id}"
+                                th:data-nombre="${s.nombre}" th:data-precio="${s.precio}" th:data-duracion="${s.duracionMinutos}"
+                                th:text="${s.nombre + ' - ' + s.precioFormateado + ' (' + s.duracionFormateada + ')'}"></option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="label-figma">Fecha <span class="req">*</span></label>
+                    <input type="date" id="nrDate" class="input-figma" required onchange="nrLoadSlots()">
+                </div>
+                <div class="mb-4">
+                    <label class="label-figma">Horario Disponible <span class="req">*</span></label>
+                    <input type="hidden" id="nrTime">
+                    <div id="nrSlotsGrid" class="time-slots-grid-admin"></div>
+                    <div id="nrSlotsMsg" class="text-xs text-muted mt-2"></div>
+                </div>
+                <div class="mb-4">
+                    <label class="label-figma">Notas (opcional)</label>
+                    <textarea id="nrNotes" class="input-figma" rows="2" placeholder="Observaciones de atención..."></textarea>
+                </div>
+                <button type="submit" id="nrSubmitBtn" class="btn-gold-pill w-100">Confirmar y Registrar Cita</button>
+            </form>
         </div>
     </div>
 
@@ -594,36 +714,36 @@
         </div>
     </div>
 
-    <!-- TAB 6: REPORTES CSV -->
+    <!-- TAB 6: REPORTES EXCEL -->
     <div id="reportesTab" class="admin-tab-pane">
         <div class="card-surface-box">
-            <h3 class="font-heading text-xl text-dark mb-2">Reportes y Exportación CSV</h3>
-            <p class="text-xs text-muted mb-6">Descarga reportes reales desde la base de datos en formato CSV compatible con Excel.</p>
+            <h3 class="font-heading text-xl text-dark mb-2">Reportes en Excel (.xls)</h3>
+            <p class="text-xs text-muted mb-6">Descarga reportes reales desde la base de datos en formato compatible con Microsoft Excel.</p>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-6);">
                 <div class="card-surface-box text-center p-6" style="background: var(--color-bg-body);">
                     <div class="kpi-icon-admin" style="margin:0 auto 12px;"><th:block th:replace="~{fragments/atoms/icons :: calendar}"></th:block></div>
                     <h4 class="text-md text-dark mb-1">Citas Registradas</h4>
                     <p class="text-xs text-muted mb-4">Detalle completo de citas y estados.</p>
-                    <a href="/api/reportes/citas" class="btn-gold-pill text-xs py-2 px-4 text-decoration-none">Descargar CSV</a>
+                    <a href="/api/reportes/citas" class="btn-gold-pill text-xs py-2 px-4 text-decoration-none">Descargar Excel</a>
                 </div>
                 <div class="card-surface-box text-center p-6" style="background: var(--color-bg-body);">
                     <div class="kpi-icon-admin" style="margin:0 auto 12px;"><th:block th:replace="~{fragments/atoms/icons :: users}"></th:block></div>
                     <h4 class="text-md text-dark mb-1">Directorio de Clientes</h4>
                     <p class="text-xs text-muted mb-4">Visitas, contacto y último servicio.</p>
-                    <a href="/api/reportes/clientes" class="btn-gold-pill text-xs py-2 px-4 text-decoration-none">Descargar CSV</a>
+                    <a href="/api/reportes/clientes" class="btn-gold-pill text-xs py-2 px-4 text-decoration-none">Descargar Excel</a>
                 </div>
                 <div class="card-surface-box text-center p-6" style="background: var(--color-bg-body);">
                     <div class="kpi-icon-admin" style="margin:0 auto 12px;"><th:block th:replace="~{fragments/atoms/icons :: scissors}"></th:block></div>
                     <h4 class="text-md text-dark mb-1">Catálogo de Servicios</h4>
                     <p class="text-xs text-muted mb-4">Precios, duración y disponibilidad.</p>
-                    <a href="/api/reportes/servicios" class="btn-gold-pill text-xs py-2 px-4 text-decoration-none">Descargar CSV</a>
+                    <a href="/api/reportes/servicios" class="btn-gold-pill text-xs py-2 px-4 text-decoration-none">Descargar Excel</a>
                 </div>
                 <div class="card-surface-box text-center p-6" style="background: var(--color-bg-body);">
                     <div class="kpi-icon-admin" style="margin:0 auto 12px;"><th:block th:replace="~{fragments/atoms/icons :: dollar}"></th:block></div>
                     <h4 class="text-md text-dark mb-1">Reporte de Ingresos</h4>
                     <p class="text-xs text-muted mb-4">Citas válidas (no canceladas).</p>
-                    <a href="/api/reportes/ingresos" class="btn-gold-pill text-xs py-2 px-4 text-decoration-none">Descargar CSV</a>
+                    <a href="/api/reportes/ingresos" class="btn-gold-pill text-xs py-2 px-4 text-decoration-none">Descargar Excel</a>
                 </div>
             </div>
         </div>
@@ -909,11 +1029,140 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         const hoy = hoyStr();
-        ['adminNewDate', 'rescheduleNewDate', 'blockFecha'].forEach(id => {
+        ['adminNewDate', 'rescheduleNewDate', 'blockFecha', 'nrDate'].forEach(id => {
             const el = document.getElementById(id);
             if (el) { el.value = hoy; el.min = hoy; }
         });
+        nrRenderCart();
     });
+
+    function toggleAdminUserMenu(event) {
+        event.stopPropagation();
+        document.getElementById('adminUserDropdown')?.classList.toggle('open');
+    }
+
+    document.addEventListener('click', () => {
+        document.getElementById('adminUserDropdown')?.classList.remove('open');
+    });
+
+    function openAdminSection(tabId, focusId) {
+        document.getElementById('adminUserDropdown')?.classList.remove('open');
+        const btnMap = { bloqueosTab: 5 };
+        const navBtns = document.querySelectorAll('.admin-nav-link-btn');
+        switchAdminTab(tabId, btnMap[tabId] !== undefined ? navBtns[btnMap[tabId]] : null);
+        if (focusId) {
+            setTimeout(() => document.getElementById(focusId)?.focus(), 150);
+        }
+    }
+
+    const nrCart = new Map();
+
+    function nrAddService() {
+        const sel = document.getElementById('nrServiceSelect');
+        const opt = sel.options[sel.selectedIndex];
+        if (!opt || !opt.value) return;
+        const id = Number(opt.value);
+        if (!nrCart.has(id)) {
+            nrCart.set(id, {
+                id,
+                nombre: opt.getAttribute('data-nombre'),
+                precio: Number(opt.getAttribute('data-precio')),
+                duracion: Number(opt.getAttribute('data-duracion'))
+            });
+            nrRenderCart();
+            nrLoadSlots();
+        }
+        sel.value = '';
+    }
+
+    function nrRemoveService(id) {
+        nrCart.delete(id);
+        nrRenderCart();
+        nrLoadSlots();
+    }
+
+    function nrRenderCart() {
+        const box = document.getElementById('nrCartList');
+        const sum = document.getElementById('nrCartSummary');
+        if (!box || !sum) return;
+        if (nrCart.size === 0) {
+            box.innerHTML = '<div class="text-xs text-muted">Agrega al menos un servicio para ver los horarios disponibles.</div>';
+            sum.textContent = '0 servicios · 0 min · S/ 0.00';
+            return;
+        }
+        let total = 0, mins = 0;
+        box.innerHTML = '';
+        nrCart.forEach(s => {
+            total += s.precio;
+            mins += s.duracion;
+            const chip = document.createElement('span');
+            chip.className = 'badge-price-desde';
+            chip.style.cssText = 'display:inline-flex; align-items:center; gap:6px; margin:2px 4px 2px 0;';
+            chip.innerHTML = `${s.nombre} (${s.duracion}m) <button type="button" style="border:none;background:none;cursor:pointer;font-weight:700;color:inherit;" onclick="nrRemoveService(${s.id})">x</button>`;
+            box.appendChild(chip);
+        });
+        sum.textContent = `${nrCart.size} servicio(s) · ${mins} min · S/ ${total.toFixed(2)}`;
+    }
+
+    function nrLoadSlots() {
+        const fecha = document.getElementById('nrDate')?.value;
+        if (!fecha) return;
+        if (nrCart.size === 0) {
+            document.getElementById('nrSlotsGrid').innerHTML = '';
+            document.getElementById('nrSlotsMsg').textContent = 'Selecciona al menos un servicio para consultar horarios.';
+            return;
+        }
+        let mins = 0;
+        nrCart.forEach(s => { mins += s.duracion; });
+        const ids = Array.from(nrCart.keys()).join(',');
+        renderSlotChips('nrSlotsGrid', 'nrSlotsMsg', 'nrTime', fecha, Math.max(mins, 60), ids, null);
+    }
+
+    async function handleSidebarNewBooking(e) {
+        e.preventDefault();
+        showModalError('nrErrorBox', '');
+        const btn = document.getElementById('nrSubmitBtn');
+        const nombre = document.getElementById('nrName').value.trim();
+        const tel = document.getElementById('nrPhone').value.trim();
+        const telLimpio = tel.replace(/\s+/g, '');
+        const correo = document.getElementById('nrEmail').value.trim();
+        const fecha = document.getElementById('nrDate').value;
+        const hora = document.getElementById('nrTime').value;
+        const notas = document.getElementById('nrNotes').value.trim() || 'Registrado desde panel administrativo';
+
+        if (nombre.length < 3) { showModalError('nrErrorBox', 'Ingresa el nombre completo (mínimo 3 caracteres).'); return; }
+        if (!/^9\d{8}$/.test(telLimpio) && telLimpio.length < 6) { showModalError('nrErrorBox', 'Ingresa un teléfono celular válido.'); return; }
+        if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) { showModalError('nrErrorBox', 'El correo electrónico no tiene formato válido.'); return; }
+        if (nrCart.size === 0) { showModalError('nrErrorBox', 'Agrega al menos un servicio.'); return; }
+        if (!hora) { showModalError('nrErrorBox', 'Selecciona un horario disponible.'); return; }
+
+        btn.disabled = true;
+        btn.textContent = 'Registrando cita...';
+        try {
+            const res = await fetch('/api/citas', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    nombreCliente: nombre, telefonoCliente: tel, correoCliente: correo,
+                    servicioIds: Array.from(nrCart.keys()), fechaCita: fecha, horaCita: hora, notas
+                })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                showModalError('nrErrorBox', data.error || 'No se pudo registrar la cita.');
+                nrLoadSlots();
+                btn.disabled = false;
+                btn.textContent = 'Confirmar y Registrar Cita';
+                return;
+            }
+            showToast('Reserva Confirmada', `Cita ${data.cita?.codigo || ''} registrada en estado Confirmada.`);
+            setTimeout(() => location.reload(), 600);
+        } catch (err) {
+            showModalError('nrErrorBox', 'Error de conexión con el servidor.');
+            btn.disabled = false;
+            btn.textContent = 'Confirmar y Registrar Cita';
+        }
+    }
 
     function switchAdminTab(tabId, btn) {
         document.querySelectorAll('.admin-nav-link-btn').forEach(b => b.classList.remove('active'));
