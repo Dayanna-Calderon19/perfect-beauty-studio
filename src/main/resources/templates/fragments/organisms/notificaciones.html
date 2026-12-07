@@ -49,13 +49,35 @@
                 <button type="button" class="btn-close-modal" onclick="notifUI.closeDetail()" aria-label="Cerrar">&times;</button>
             </div>
 
-            <div style="display:grid; gap:12px;">
-                <p id="notifDetMensaje" class="text-sm text-dark m-0" style="line-height:1.55;"></p>
-                <div id="notifDetBox" class="modal-section-card--soft d-none" style="font-size:0.84rem; line-height:1.55;">
-                    <div class="modal-section-title" style="margin-bottom:4px;">Información de la Reserva</div>
+            <div style="display:grid; gap:14px;">
+                <p id="notifDetMensaje" class="text-sm text-dark m-0" style="line-height:1.6;"></p>
+                <div id="notifDetBox" class="modal-section-card--soft d-none" style="font-size:0.84rem; line-height:1.5;">
+                    <div class="modal-section-title" style="margin-bottom:8px;">Información de la Reserva</div>
                     <div id="notifDetExtra" class="text-body"></div>
                 </div>
             </div>
+            <style>
+                .notif-det-grid { display: grid; gap: 7px; }
+                .notif-det-row {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: baseline;
+                    gap: 12px;
+                    padding-bottom: 6px;
+                    border-bottom: 1px dashed rgba(184, 138, 68, 0.22);
+                    font-size: 0.84rem;
+                }
+                .notif-det-row:last-child { border-bottom: none; padding-bottom: 0; }
+                .notif-det-key {
+                    font-size: 0.72rem;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: 0.05em;
+                    color: var(--color-text-muted);
+                    flex-shrink: 0;
+                }
+                .notif-det-row strong { text-align: right; }
+            </style>
 
             <div class="modal-footer-actions">
                 <button type="button" class="btn-white-pill" onclick="notifUI.closeDetail()">Cerrar</button>

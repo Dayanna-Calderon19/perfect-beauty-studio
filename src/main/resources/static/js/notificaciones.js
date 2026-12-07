@@ -103,12 +103,25 @@ const notifUI = (() => {
         document.getElementById('notifDetEyebrow').textContent = badgeLabel(n.tipo).toUpperCase();
         document.getElementById('notifDetTitulo').textContent = n.titulo || 'Notificación';
         document.getElementById('notifDetFecha').textContent = n.fecha ? `Recibida el ${n.fecha}` : '';
-        document.getElementById('notifDetMensaje').textContent = n.mensaje || '';
+        document.getElementById('notifDetMensaje').textContent = (n.mensaje || '').replace(/\.{2,}$/, '.');
 
         const box = document.getElementById('notifDetBox');
         const extra = document.getElementById('notifDetExtra');
         if (n.detalle) {
-            extra.textContent = n.detalle;
+            const partes = String(n.detalle).split(' · ').map(p => p.trim()).filter(Boolean);
+            const estructurado = partes.some(p => p.includes(': '));
+            if (estructurado) {
+                extra.innerHTML = `<div class="notif-det-grid">${partes.map(p => {
+                    const idx = p.indexOf(': ');
+                    if (idx === -1) return `<div class="notif-det-row"><span></span><strong>${escapeHtml(p)}</strong></div>`;
+                    const k = p.slice(0, idx).trim();
+                    const v = p.slice(idx + 2).trim();
+                    const isTotal = k.toLowerCase() === 'total';
+                    return `<div class="notif-det-row"><span class="notif-det-key">${escapeHtml(k)}</span><strong class="${isTotal ? 'text-gold' : 'text-dark'}">${escapeHtml(v)}</strong></div>`;
+                }).join('')}</div>`;
+            } else {
+                extra.textContent = n.detalle;
+            }
             box.classList.remove('d-none');
         } else {
             box.classList.add('d-none');
