@@ -350,12 +350,16 @@
             border: 1px solid var(--color-border);
             display: grid;
             grid-template-columns: 1fr 1fr;
-            align-items: center;
+            align-items: stretch;
         }
 
         .banner-confidence-left {
             padding: var(--space-10);
             background: linear-gradient(135deg, var(--color-bg-soft), var(--color-gold-badge));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
         }
 
         .banner-confidence-map {
