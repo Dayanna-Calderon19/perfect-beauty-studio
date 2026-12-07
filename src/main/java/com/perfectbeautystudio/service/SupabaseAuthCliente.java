@@ -53,12 +53,36 @@ public class SupabaseAuthCliente {
     }
 
     public ResultadoAuth registrarUsuario(String correo, String contrasena, String nombreCompleto, String telefono) {
+        String correoLimpio = correo.trim();
+        String telLimpio = telefono != null ? telefono.trim() : "";
+
+        if (propiedades.tieneServiceRole()) {
+            Map<String, Object> userMetadata = Map.of(
+                    "nombre_completo", nombreCompleto.trim(),
+                    "telefono", telLimpio
+            );
+            Map<String, Object> appMetadata = Map.of("rol", "CLIENTE");
+            Map<String, Object> cuerpoAdmin = new HashMap<>();
+            cuerpoAdmin.put("email", correoLimpio);
+            cuerpoAdmin.put("password", contrasena);
+            cuerpoAdmin.put("email_confirm", true);
+            cuerpoAdmin.put("user_metadata", userMetadata);
+            cuerpoAdmin.put("app_metadata", appMetadata);
+
+            JsonNode jsonAdmin = enviarPost("/auth/v1/admin/users", propiedades.getServiceRoleKey(), propiedades.getServiceRoleKey(), cuerpoAdmin);
+            String idAdmin = jsonAdmin.path("id").asText("");
+            if (idAdmin.isBlank()) {
+                throw new IllegalStateException("No se pudo completar el registro en Supabase Auth.");
+            }
+            return iniciarSesion(correoLimpio, contrasena);
+        }
+
         Map<String, Object> metadata = new HashMap<>();
         metadata.put("nombre_completo", nombreCompleto.trim());
-        metadata.put("telefono", telefono != null ? telefono.trim() : "");
+        metadata.put("telefono", telLimpio);
 
         Map<String, Object> cuerpo = Map.of(
-                "email", correo.trim(),
+                "email", correoLimpio,
                 "password", contrasena,
                 "data", metadata
         );
@@ -70,7 +94,7 @@ public class SupabaseAuthCliente {
         }
         return new ResultadoAuth(
                 UUID.fromString(idTexto),
-                usuario.path("email").asText(correo.trim()),
+                usuario.path("email").asText(correoLimpio),
                 json.path("access_token").asText(""),
                 json.path("refresh_token").asText("")
         );
@@ -195,11 +219,20 @@ public class SupabaseAuthCliente {
         if (msg.contains("Invalid login credentials")) {
             return "Correo o contraseña incorrectos.";
         }
-        if (msg.contains("User already registered")) {
+        if (msg.contains("User already registered") || msg.contains("already been registered")) {
             return "Ya existe una cuenta registrada con ese correo.";
         }
         if (msg.contains("Email not confirmed")) {
             return "Debes confirmar tu correo electrónico antes de iniciar sesión.";
+        }
+        if (msg.contains("is invalid") || msg.contains("Unable to validate email")) {
+            return "El correo electrónico no es válido o su dominio no existe. Usa un correo real (ej. @gmail.com).";
+        }
+        if (msg.contains("rate limit")) {
+            return "Se alcanzó el límite temporal de envíos. Intenta nuevamente en unos minutos.";
+        }
+        if (msg.contains("Password should be at least")) {
+            return "La contraseña debe tener al menos 6 caracteres.";
         }
         return msg.isBlank() ? "Error de autenticación (código " + statusCode + ")." : msg;
     }
