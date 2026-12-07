@@ -70,6 +70,44 @@
             padding: 1.5rem;
             box-shadow: var(--shadow-card);
         }
+        .citas-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--color-border-subtle);
+        }
+        .citas-filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .citas-filter-btn {
+            padding: 0.42rem 0.95rem;
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--color-border);
+            background: var(--color-white);
+            color: var(--color-text-body);
+            font-family: var(--font-body);
+            font-size: var(--font-size-xs);
+            font-weight: var(--font-weight-semibold);
+            cursor: pointer;
+            transition: all var(--motion-fast) var(--ease-out);
+        }
+        .citas-filter-btn:hover {
+            border-color: var(--color-gold-primary);
+            color: var(--color-gold-primary);
+            background: var(--color-gold-light);
+        }
+        .citas-filter-btn.active {
+            background: var(--color-gold-primary);
+            border-color: var(--color-gold-primary);
+            color: var(--color-white);
+        }
         .citas-empty-state {
             text-align: center;
             padding: 3rem 1.5rem;
@@ -109,6 +147,7 @@
             font-weight: var(--font-weight-semibold);
             cursor: pointer;
             transition: all var(--motion-fast) var(--ease-out);
+            white-space: nowrap;
         }
         .btn-cancelar-cita:hover {
             background: var(--color-status-danger);
@@ -199,49 +238,68 @@
             <a th:href="@{/reservar}" class="btn-gold-pill">Reservar mi primera cita</a>
         </div>
 
-        <div th:if="${!#lists.isEmpty(citas)}" class="table-responsive" style="overflow-x:auto;">
-            <table class="admin-data-table">
-                <thead>
-                <tr>
-                    <th>Código</th>
-                    <th>Fecha y Horario</th>
-                    <th>Servicios</th>
-                    <th>Total</th>
-                    <th>Estado</th>
-                    <th style="text-align:right;">Acción</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="c : ${citas}">
-                    <td>
-                        <span class="badge-price-desde" th:text="${c.codigo}">PBS-001</span>
-                    </td>
-                    <td>
-                        <div class="font-semibold text-dark" th:text="${c.fechaCita}">2026-12-01</div>
-                        <div class="text-xs text-muted mt-1" th:text="${c.horaCita + ' · ' + c.duracionTotalMin + ' min'}">10:00 a.m.</div>
-                    </td>
-                    <td style="max-width:300px;">
-                        <span class="text-sm text-dark font-medium" th:text="${c.resumenServicios}">Corte de cabello</span>
-                    </td>
-                    <td>
-                        <span class="font-bold text-gold" th:text="${c.precioFormateado}">S/ 45.00</span>
-                    </td>
-                    <td>
-                        <span class="status-pill" th:classappend="${c.estado.name()}" th:text="${c.estado.etiqueta}">PENDIENTE</span>
-                    </td>
-                    <td style="text-align:right;">
-                        <button type="button"
-                                class="btn-cancelar-cita"
-                                th:if="${c.estado.name() == 'PENDIENTE' or c.estado.name() == 'CONFIRMADA'}"
-                                th:onclick="|abrirModalCancelarCita(${c.id}, '${c.codigo}')|">
-                            Cancelar cita
-                        </button>
-                        <span th:unless="${c.estado.name() == 'PENDIENTE' or c.estado.name() == 'CONFIRMADA'}" class="text-xs text-muted">—</span>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
+        <th:block th:if="${!#lists.isEmpty(citas)}">
+            <div class="citas-toolbar">
+                <div>
+                    <h2 class="font-heading text-lg text-dark m-0">Detalle de Reservas</h2>
+                    <p class="text-xs text-muted m-0">Puedes cancelar citas pendientes o confirmadas si necesitas reprogramar tu visita.</p>
+                </div>
+                <div class="citas-filter-group">
+                    <button type="button" class="citas-filter-btn active" onclick="filtrarMisCitas('TODAS', this)">Todas</button>
+                    <button type="button" class="citas-filter-btn" onclick="filtrarMisCitas('ACTIVAS', this)">Activas</button>
+                    <button type="button" class="citas-filter-btn" onclick="filtrarMisCitas('COMPLETADA', this)">Completadas</button>
+                    <button type="button" class="citas-filter-btn" onclick="filtrarMisCitas('CANCELADA', this)">Canceladas</button>
+                </div>
+            </div>
+
+            <div class="table-responsive" style="overflow-x:auto;">
+                <table class="admin-data-table">
+                    <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Fecha y Horario</th>
+                        <th>Servicios</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                        <th style="text-align:right;">Acción</th>
+                    </tr>
+                    </thead>
+                    <tbody id="misCitasTableBody">
+                    <tr th:each="c : ${citas}" th:data-estado="${c.estado.name()}">
+                        <td>
+                            <span class="badge-price-desde" th:text="${c.codigo}">PBS-001</span>
+                        </td>
+                        <td>
+                            <div class="font-semibold text-dark" th:text="${c.fechaFormateada}">07/12/2026</div>
+                            <div class="text-xs text-muted mt-1" th:text="${c.horaCita + ' · ' + c.duracionTotalFormateada}">10:00 a.m. · 45 min</div>
+                        </td>
+                        <td style="max-width:300px;">
+                            <div class="text-sm text-dark font-medium" th:text="${c.nombresServicios}">Corte de cabello</div>
+                            <div th:if="${c.notas != null and !#strings.isEmpty(c.notas)}" class="text-xs text-muted mt-1" th:text="'Nota: ' + ${c.notas}"></div>
+                        </td>
+                        <td>
+                            <span class="font-bold text-gold" th:text="${c.precioTotalFormateado}">S/ 45.00</span>
+                        </td>
+                        <td>
+                            <span class="status-pill" th:classappend="${c.estado.name()}" th:text="${c.estado.etiqueta}">PENDIENTE</span>
+                        </td>
+                        <td style="text-align:right;">
+                            <button type="button"
+                                    class="btn-cancelar-cita"
+                                    th:if="${c.estado.name() == 'PENDIENTE' or c.estado.name() == 'CONFIRMADA'}"
+                                    th:onclick="|abrirModalCancelarCita(${c.id}, '${c.codigo}')|">
+                                Cancelar cita
+                            </button>
+                            <span th:unless="${c.estado.name() == 'PENDIENTE' or c.estado.name() == 'CONFIRMADA'}" class="text-xs text-muted">—</span>
+                        </td>
+                    </tr>
+                    <tr id="filaSinResultadosFiltro" class="d-none">
+                        <td colspan="6" class="text-center text-muted py-6">No hay citas registradas con ese filtro.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </th:block>
     </section>
 </main>
 
@@ -267,6 +325,28 @@
 
 <script>
     let citaIdPendienteCancelar = null;
+
+    function filtrarMisCitas(filtro, btn) {
+        document.querySelectorAll('.citas-filter-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+
+        const filas = document.querySelectorAll('#misCitasTableBody tr[data-estado]');
+        let visibles = 0;
+        filas.forEach(fila => {
+            const est = fila.getAttribute('data-estado');
+            let mostrar = true;
+            if (filtro === 'ACTIVAS') {
+                mostrar = est === 'PENDIENTE' || est === 'CONFIRMADA' || est === 'REPROGRAMADA';
+            } else if (filtro !== 'TODAS') {
+                mostrar = est === filtro;
+            }
+            fila.classList.toggle('d-none', !mostrar);
+            if (mostrar) visibles++;
+        });
+
+        const emptyRow = document.getElementById('filaSinResultadosFiltro');
+        if (emptyRow) emptyRow.classList.toggle('d-none', visibles > 0);
+    }
 
     function abrirModalCancelarCita(id, codigo) {
         citaIdPendienteCancelar = id;
