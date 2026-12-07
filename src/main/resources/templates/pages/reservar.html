@@ -359,7 +359,7 @@
         }
         .mobile-bottom-cta { display: none; }
         @media (max-width: 900px) {
-            body { padding-bottom: 76px; }
+            body { padding-bottom: 86px; }
             .reserva-grid { grid-template-columns: 1fr; }
             .reserva-summary-sticky { display: none; }
             .fields-2col { grid-template-columns: 1fr; gap: 0; }
@@ -368,14 +368,70 @@
                 display: flex;
                 position: fixed;
                 left: 0; right: 0; bottom: 0;
-                background: var(--color-white);
-                border-top: 1px solid var(--color-border);
-                padding: 12px 16px;
+                background: rgba(255, 255, 255, 0.96);
+                backdrop-filter: blur(12px);
+                border-top: 1px solid var(--color-border-schedule);
+                padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
                 align-items: center;
                 justify-content: space-between;
                 gap: 10px;
                 z-index: 50;
-                box-shadow: 0 -6px 20px rgba(30,22,16,0.08);
+                box-shadow: 0 -8px 24px rgba(30, 22, 16, 0.08);
+            }
+            .mobile-cta-summary {
+                flex: 1;
+                min-width: 0;
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+            }
+            .mobile-cta-eyebrow {
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                font-size: 0.68rem;
+                font-weight: 600;
+                letter-spacing: 0.04em;
+                color: var(--color-text-muted);
+                text-transform: uppercase;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .mobile-cta-meta {
+                color: var(--color-gold-dark);
+                font-weight: 600;
+                text-transform: none;
+                letter-spacing: 0;
+            }
+            .mobile-cta-price {
+                font-family: var(--font-heading);
+                font-size: 1.18rem;
+                font-weight: 700;
+                color: var(--color-gold-primary);
+                line-height: 1.1;
+            }
+            .mobile-cta-actions {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex-shrink: 0;
+            }
+            .mobile-cta-next {
+                min-height: 42px;
+                padding: 0 18px !important;
+                font-size: 0.78rem !important;
+                font-weight: 700 !important;
+                letter-spacing: 0.04em;
+                transition: opacity 0.18s ease, transform 0.15s ease;
+            }
+            .mobile-cta-next.is-muted {
+                opacity: 0.65;
+            }
+            .mobile-cta-back {
+                min-height: 42px;
+                padding: 0 12px !important;
+                font-size: 0.76rem !important;
             }
         }
         @media (max-width: 720px) {
@@ -391,10 +447,10 @@
     <div class="client-topbar-inner">
         <a th:href="@{/}" class="brand-figma">
             <span class="brand-figma-title">Perfect Beauty</span>
-            <span class="brand-figma-sub">CHICLAYO · RESERVA EN LÍNEA</span>
+            <span class="brand-figma-sub">CHICLAYO · RESERVAS</span>
         </a>
         <div class="client-topbar-user">
-            <span class="client-topbar-greeting">Hola, <strong class="text-dark" th:text="${usuarioActual.nombreCompleto}">Cliente</strong></span>
+            <span class="client-topbar-greeting">Hola, <strong class="text-dark" th:text="${#strings.arraySplit(usuarioActual.nombreCompleto, ' ')[0]}">Cliente</strong></span>
             <th:block th:replace="~{fragments/organisms/notificaciones :: bell}"></th:block>
         </div>
         <div class="client-topbar-nav">
@@ -643,12 +699,17 @@
 
     <!-- BARRA FIJA MÓVIL -->
     <div class="mobile-bottom-cta">
-        <button type="button" id="btnMobAtras" class="btn-white-pill py-2 px-3 text-xs" onclick="pasoAnterior()" style="display:none;">← Atrás</button>
-        <div style="flex:1;">
-            <div class="text-xs text-muted">Total estimado</div>
-            <strong id="mobileSumTotal" class="text-gold">S/ 0.00</strong>
+        <div class="mobile-cta-summary">
+            <div class="mobile-cta-eyebrow">
+                <span>Total estimado</span>
+                <span id="mobileSumMeta" class="mobile-cta-meta">· Sin elegir</span>
+            </div>
+            <strong id="mobileSumTotal" class="mobile-cta-price">S/ 0.00</strong>
         </div>
-        <button type="button" id="btnMobSiguiente" class="btn-gold-pill py-2 px-4 text-xs" onclick="pasoSiguiente()">Siguiente →</button>
+        <div class="mobile-cta-actions">
+            <button type="button" id="btnMobAtras" class="btn-white-pill mobile-cta-back" onclick="pasoAnterior()" style="display:none;">← Atrás</button>
+            <button type="button" id="btnMobSiguiente" class="btn-gold-pill mobile-cta-next is-muted" onclick="pasoSiguiente()">Siguiente →</button>
+        </div>
     </div>
 </main>
 
@@ -785,6 +846,16 @@
         document.getElementById('sumDuracion').textContent = formatearDuracion(t.mins);
         document.getElementById('sumTotal').textContent = `S/ ${t.total.toFixed(2)}`;
         document.getElementById('mobileSumTotal').textContent = `S/ ${t.total.toFixed(2)}`;
+        const mobMeta = document.getElementById('mobileSumMeta');
+        if (mobMeta) {
+            mobMeta.textContent = t.count > 0
+                ? `· ${t.count} ${t.count === 1 ? 'serv.' : 'servs.'} · ${formatearDuracion(t.mins)}`
+                : '· Sin elegir';
+        }
+        const btnMobSig = document.getElementById('btnMobSiguiente');
+        if (btnMobSig && pasoActual === 1) {
+            btnMobSig.classList.toggle('is-muted', t.count === 0);
+        }
         document.getElementById('sumFecha').textContent = document.getElementById('resFecha').value || '-';
     }
 
@@ -1020,7 +1091,8 @@
 
         const textoSig = pasoActual === 4 ? 'Confirmar y Reservar Cita' : 'Siguiente →';
         btnSig.textContent = textoSig;
-        btnMobSig.textContent = pasoActual === 4 ? 'Confirmar Cita' : 'Siguiente →';
+        btnMobSig.textContent = pasoActual === 4 ? 'Confirmar' : 'Siguiente →';
+        btnMobSig.classList.toggle('is-muted', pasoActual === 1 && carrito.size === 0);
     }
 
     function poblarRevisionFinal() {

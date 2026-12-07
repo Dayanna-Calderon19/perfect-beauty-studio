@@ -147,7 +147,7 @@
             <span class="brand-figma-sub">CHICLAYO · MI CUENTA</span>
         </a>
         <div class="client-topbar-user">
-            <span class="client-topbar-greeting">Hola, <strong class="text-dark" th:text="${usuarioActual.nombreCompleto}">Cliente</strong></span>
+            <span class="client-topbar-greeting">Hola, <strong class="text-dark" th:text="${#strings.arraySplit(usuarioActual.nombreCompleto, ' ')[0]}">Cliente</strong></span>
             <th:block th:replace="~{fragments/organisms/notificaciones :: bell}"></th:block>
         </div>
         <div class="client-topbar-nav">
