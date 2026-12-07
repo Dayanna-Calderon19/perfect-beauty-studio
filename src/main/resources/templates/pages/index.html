@@ -437,7 +437,9 @@
                         Iniciar sesión
                     </a>
 
-                    <th:block th:if="${usuarioActual != null}" th:replace="~{fragments/organisms/notificaciones :: bell}"></th:block>
+                    <th:block th:if="${usuarioActual != null}">
+                        <th:block th:replace="~{fragments/organisms/notificaciones :: bell}"></th:block>
+                    </th:block>
                     <div th:if="${usuarioActual != null}" class="user-menu-wrap" id="userMenuWrap">
                         <button type="button" class="user-pill-btn" onclick="toggleUserDropdown(event)" aria-expanded="false">
                             <span class="user-avatar-circle js-user-avatar-initial" th:text="${#strings.substring(usuarioActual.nombreCompleto, 0, 1)}">U</span>
@@ -1562,7 +1564,9 @@
     </div>
 
     <!-- Interactive Scripts for Spectacular Experience -->
-    <th:block th:if="${usuarioActual != null}" th:replace="~{fragments/organisms/notificaciones :: panel(${usuarioActual.esAdmin()})}"></th:block>
+    <th:block th:if="${usuarioActual != null}">
+        <th:block th:replace="~{fragments/organisms/notificaciones :: panel(${usuarioActual.esAdmin()})}"></th:block>
+    </th:block>
     <script th:src="@{/js/cliente-modales.js}"></script>
     <script th:inline="javascript">
         window.usuarioAutenticado = /*[[${usuarioActual != null}]]*/ false;
