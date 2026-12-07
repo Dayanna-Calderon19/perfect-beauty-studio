@@ -3,8 +3,6 @@
 > **Versión:** 2.0 (Producción — Spring Boot + Supabase PostgreSQL + Supabase Auth + Flyway + Render)  
 > **URL Pública:** https://perfect-beauty-studio.onrender.com/  
 > **Repositorio:** https://github.com/Dayanna-Calderon19/perfect-beauty-studio  
-> **Curso:** Herramientas de Prototipado — Ingeniería de Sistemas e Informática (2026)
-
 ---
 
 ## 1. Descripción General del Proyecto
