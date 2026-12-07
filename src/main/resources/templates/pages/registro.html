@@ -486,7 +486,9 @@
                     <div class="field-wrap">
                         <label class="field-label" for="telefono">Teléfono celular <span class="req-mark">*</span></label>
                         <input id="telefono" type="tel" th:field="*{telefono}" class="input-control"
-                               placeholder="Ej. 974 812 390" autocomplete="tel" required>
+                               inputmode="numeric" maxlength="11" pattern="\s*9(\s*\d){8}\s*"
+                               title="Ingresa un celular peruano de 9 dígitos iniciando en 9"
+                               placeholder="Ej. 974812390" autocomplete="tel" required>
                         <span class="field-error" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></span>
                     </div>
                 </div>

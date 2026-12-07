@@ -34,16 +34,18 @@ public class PerfilServicio {
     @Transactional
     public UsuarioAutenticado actualizarDatos(UsuarioAutenticado usuarioActual, String nombreCompleto, String telefono,
                                               HttpServletRequest request, HttpServletResponse response) {
-        if (nombreCompleto == null || nombreCompleto.trim().length() < 3) {
-            throw new IllegalArgumentException("El nombre completo debe tener al menos 3 caracteres.");
+        String nombreLimpio = nombreCompleto != null ? nombreCompleto.trim() : "";
+        if (nombreLimpio.length() < 3 || nombreLimpio.matches("^\\d+$")) {
+            throw new IllegalArgumentException("El nombre completo debe tener al menos 3 letras.");
         }
-        if (telefono == null || telefono.trim().length() < 6) {
-            throw new IllegalArgumentException("Ingresa un teléfono válido.");
+        String telefonoNormalizado = telefono != null ? telefono.replaceAll("\\s+", "") : "";
+        if (!telefonoNormalizado.matches("^9\\d{8}$")) {
+            throw new IllegalArgumentException("Ingresa un celular peruano de 9 dígitos iniciando en 9 (ej. 974812390).");
         }
 
         Perfil perfil = obtenerPerfil(usuarioActual.getPerfilId());
-        perfil.setNombreCompleto(nombreCompleto.trim());
-        perfil.setTelefono(telefono.trim());
+        perfil.setNombreCompleto(nombreLimpio);
+        perfil.setTelefono(telefonoNormalizado);
         perfil = perfilRepositorio.save(perfil);
 
         UsuarioAutenticado actualizado = new UsuarioAutenticado(

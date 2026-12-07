@@ -200,40 +200,62 @@
             <h3 class="font-heading text-xl text-dark mb-1">Datos Personales y Seguridad</h3>
             <p class="text-xs text-muted mb-5">Los cambios se aplican de inmediato a tu cuenta.</p>
 
+            <div th:if="${mensajeExito}" class="perfil-alert-ok" th:text="${mensajeExito}"></div>
+            <div th:if="${mensajeError}" class="perfil-alert-err" th:text="${mensajeError}"></div>
             <div th:if="${exito}" class="perfil-alert-ok" th:text="${exito}"></div>
             <div th:if="${error}" class="perfil-alert-err" th:text="${error}"></div>
 
             <form th:action="@{/mi-perfil}" method="post" class="d-flex flex-column gap-4" autocomplete="off">
                 <div>
                     <label class="label-figma" for="perfilNombre">Nombre Completo <span class="req">*</span></label>
-                    <input id="perfilNombre" type="text" name="nombreCompleto" class="input-figma" required
+                    <input id="perfilNombre" type="text" name="nombreCompleto" class="input-figma" minlength="3" required
                            th:value="${usuarioActual.nombreCompleto}">
                 </div>
 
                 <div class="perfil-form-row">
                     <div>
-                        <label class="label-figma" for="perfilCorreo">Correo Electrónico <span class="req">*</span></label>
-                        <input id="perfilCorreo" type="email" name="correo" class="input-figma" required
+                        <label class="label-figma" for="perfilCorreo">Correo Electrónico</label>
+                        <input id="perfilCorreo" type="email" class="input-figma" readonly
+                               style="background:var(--color-bg-soft); color:var(--color-text-muted); cursor:not-allowed;"
+                               title="El correo de acceso no se puede modificar"
                                th:value="${usuarioActual.correo}">
                     </div>
                     <div>
                         <label class="label-figma" for="perfilTelefono">Teléfono / WhatsApp <span class="req">*</span></label>
                         <input id="perfilTelefono" type="tel" name="telefono" class="input-figma" required
+                               inputmode="numeric" maxlength="11" pattern="\s*9(\s*\d){8}\s*"
+                               placeholder="Ej. 974812390"
+                               title="Ingresa un celular peruano de 9 dígitos iniciando en 9"
                                th:value="${usuarioActual.telefono}">
                     </div>
                 </div>
 
-                <div class="perfil-password-box">
-                    <label class="label-figma" for="perfilNuevaPass">Nueva Contraseña <span class="text-muted font-normal">(opcional)</span></label>
-                    <input id="perfilNuevaPass" type="password" name="nuevaContrasena" class="input-figma"
-                           minlength="6" autocomplete="new-password"
-                           placeholder="Déjalo vacío si deseas mantener tu contraseña actual">
-                    <span class="text-xs text-muted d-block mt-1">Mínimo 6 caracteres si deseas actualizarla.</span>
-                </div>
-
                 <div class="perfil-form-actions">
                     <a th:href="${usuarioActual.esAdmin() ? '/admin' : '/'}" class="btn-white-pill">Volver</a>
-                    <button type="submit" class="btn-gold-pill">Guardar Cambios</button>
+                    <button type="submit" class="btn-gold-pill">Guardar Datos</button>
+                </div>
+            </form>
+
+            <form th:action="@{/mi-perfil/contrasena}" method="post" class="d-flex flex-column gap-4 mt-6" autocomplete="off">
+                <div class="perfil-password-box">
+                    <div class="text-sm font-bold text-dark mb-3">Cambiar Contraseña</div>
+                    <div class="perfil-form-row">
+                        <div>
+                            <label class="label-figma" for="perfilNuevaPass">Nueva Contraseña <span class="req">*</span></label>
+                            <input id="perfilNuevaPass" type="password" name="nuevaContrasena" class="input-figma"
+                                   minlength="6" autocomplete="new-password" required
+                                   placeholder="Mínimo 6 caracteres">
+                        </div>
+                        <div>
+                            <label class="label-figma" for="perfilConfirmarPass">Confirmar Contraseña <span class="req">*</span></label>
+                            <input id="perfilConfirmarPass" type="password" name="confirmarContrasena" class="input-figma"
+                                   minlength="6" autocomplete="new-password" required
+                                   placeholder="Repite la contraseña">
+                        </div>
+                    </div>
+                    <div class="perfil-form-actions mt-4">
+                        <button type="submit" class="btn-white-pill">Actualizar Contraseña</button>
+                    </div>
                 </div>
             </form>
         </section>

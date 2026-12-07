@@ -85,11 +85,24 @@ public class CitaServicio {
             throw new IllegalStateException("Ese horario ya no está disponible. Por favor elige otro.");
         }
 
+        String nombreLimpio = dto.getNombreCliente() != null ? dto.getNombreCliente().trim() : "";
+        if (nombreLimpio.length() < 3 || nombreLimpio.matches("^\\d+$")) {
+            throw new IllegalArgumentException("Ingresa un nombre válido de al menos 3 letras.");
+        }
+        String telefonoNormalizado = dto.getTelefonoCliente() != null ? dto.getTelefonoCliente().replaceAll("\\s+", "") : "";
+        if (!telefonoNormalizado.matches("^9\\d{8}$")) {
+            throw new IllegalArgumentException("Ingresa un celular peruano de 9 dígitos iniciando en 9 (ej. 974812390).");
+        }
+        String correoLimpio = dto.getCorreoCliente() != null ? dto.getCorreoCliente().trim() : "";
+        if (!correoLimpio.isEmpty() && !correoLimpio.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            throw new IllegalArgumentException("El correo electrónico no tiene un formato válido.");
+        }
+
         Cita cita = new Cita();
         cita.setCodigo(generarCodigoUnico());
-        cita.setNombreCliente(dto.getNombreCliente().trim());
-        cita.setTelefonoCliente(dto.getTelefonoCliente().trim());
-        cita.setCorreoCliente(dto.getCorreoCliente() != null ? dto.getCorreoCliente().trim() : null);
+        cita.setNombreCliente(nombreLimpio);
+        cita.setTelefonoCliente(telefonoNormalizado);
+        cita.setCorreoCliente(!correoLimpio.isEmpty() ? correoLimpio : null);
         cita.setServicios(servicios);
         cita.setPrecioTotal(total);
         cita.setDuracionTotalMinutos(duracionTotal);

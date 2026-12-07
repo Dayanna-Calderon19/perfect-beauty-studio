@@ -50,12 +50,12 @@
         const telefono = document.getElementById('mpTelefono').value.trim();
         const telLimpio = telefono.replace(/\s+/g, '');
 
-        if (nombre.length < 3) {
-            setAlert('perfilModalAlert', 'Ingresa tu nombre completo (mínimo 3 caracteres).', false);
+        if (nombre.length < 3 || /^\d+$/.test(nombre)) {
+            setAlert('perfilModalAlert', 'Ingresa tu nombre completo (mínimo 3 letras).', false);
             return;
         }
-        if (!/^9\d{8}$/.test(telLimpio) && telLimpio.length < 6) {
-            setAlert('perfilModalAlert', 'Ingresa un teléfono celular válido (9 dígitos).', false);
+        if (!/^9\d{8}$/.test(telLimpio)) {
+            setAlert('perfilModalAlert', 'Ingresa un celular peruano de 9 dígitos iniciando en 9 (ej. 974812390).', false);
             return;
         }
 
@@ -66,7 +66,7 @@
             const res = await fetch('/api/perfil', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ nombreCompleto: nombre, telefono })
+                body: JSON.stringify({ nombreCompleto: nombre, telefono: telLimpio })
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) {

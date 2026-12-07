@@ -654,7 +654,8 @@
                         </div>
                         <div>
                             <label class="label-figma">Teléfono WhatsApp <span class="req">*</span></label>
-                            <input type="tel" id="nrPhone" class="input-figma" placeholder="974812390" minlength="6" required>
+                            <input type="tel" id="nrPhone" class="input-figma" placeholder="Ej. 974812390"
+                                   inputmode="numeric" maxlength="11" required>
                         </div>
                     </div>
                     <div class="mb-3">
@@ -1099,7 +1100,8 @@
                     </div>
                     <div class="mb-4">
                         <label class="label-figma">Teléfono <span class="req">*</span></label>
-                        <input type="tel" id="adminProfilePhone" class="input-figma" th:value="${perfil.telefono}" minlength="6" required>
+                        <input type="tel" id="adminProfilePhone" class="input-figma" th:value="${perfil.telefono}"
+                               inputmode="numeric" maxlength="11" placeholder="Ej. 974812390" required>
                     </div>
                     <button type="submit" class="btn-gold-pill w-100">Guardar Datos</button>
                 </form>
@@ -1147,7 +1149,8 @@
                 <div class="admin-modal-grid-2">
                     <div>
                         <label class="label-figma" for="adminNewClientPhone">Teléfono WhatsApp <span class="req">*</span></label>
-                        <input type="tel" id="adminNewClientPhone" class="input-figma" placeholder="974812390" minlength="6" required>
+                        <input type="tel" id="adminNewClientPhone" class="input-figma" placeholder="Ej. 974812390"
+                               inputmode="numeric" maxlength="11" required>
                     </div>
                     <div>
                         <label class="label-figma" for="adminNewClientEmail">Correo Electrónico</label>
@@ -1569,8 +1572,8 @@
         const hora = document.getElementById('nrTime').value;
         const notas = document.getElementById('nrNotes').value.trim() || 'Registrado desde panel administrativo';
 
-        if (nombre.length < 3) { showModalError('nrErrorBox', 'Ingresa el nombre completo (mínimo 3 caracteres).'); return; }
-        if (!/^9\d{8}$/.test(telLimpio) && telLimpio.length < 6) { showModalError('nrErrorBox', 'Ingresa un teléfono celular válido.'); return; }
+        if (nombre.length < 3 || /^\d+$/.test(nombre)) { showModalError('nrErrorBox', 'Ingresa el nombre completo (mínimo 3 letras).'); return; }
+        if (!/^9\d{8}$/.test(telLimpio)) { showModalError('nrErrorBox', 'Ingresa un celular peruano de 9 dígitos iniciando en 9 (ej. 974812390).'); return; }
         if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) { showModalError('nrErrorBox', 'El correo electrónico no tiene formato válido.'); return; }
         if (nrCart.size === 0) { showModalError('nrErrorBox', 'Agrega al menos un servicio.'); return; }
         if (!hora) { showModalError('nrErrorBox', 'Selecciona un horario disponible.'); return; }
@@ -1582,7 +1585,7 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    nombreCliente: nombre, telefonoCliente: tel, correoCliente: correo,
+                    nombreCliente: nombre, telefonoCliente: telLimpio, correoCliente: correo,
                     servicioIds: Array.from(nrCart.keys()), fechaCita: fecha, horaCita: hora, notas
                 })
             });
@@ -1782,8 +1785,8 @@
         const fecha = document.getElementById('adminNewDate').value;
         const hora = document.getElementById('adminNewTime').value;
 
-        if (nombre.length < 3) { showModalError('adminNewAppError', 'El nombre debe tener al menos 3 caracteres.'); return; }
-        if (!/^9\d{8}$/.test(telLimpio) && telLimpio.length < 6) { showModalError('adminNewAppError', 'Ingresa un teléfono celular válido (9 dígitos).'); return; }
+        if (nombre.length < 3 || /^\d+$/.test(nombre)) { showModalError('adminNewAppError', 'El nombre debe tener al menos 3 letras.'); return; }
+        if (!/^9\d{8}$/.test(telLimpio)) { showModalError('adminNewAppError', 'Ingresa un celular peruano de 9 dígitos iniciando en 9 (ej. 974812390).'); return; }
         if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) { showModalError('adminNewAppError', 'El correo electrónico no tiene formato válido.'); return; }
         if (!servicioIds.length) { showModalError('adminNewAppError', 'Selecciona al menos un servicio.'); return; }
         if (!hora) { showModalError('adminNewAppError', 'Selecciona un horario disponible.'); return; }
@@ -1795,7 +1798,7 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    nombreCliente: nombre, telefonoCliente: tel, correoCliente: correo,
+                    nombreCliente: nombre, telefonoCliente: telLimpio, correoCliente: correo,
                     servicioIds, fechaCita: fecha, horaCita: hora,
                     notas: 'Registrado desde panel administrativo'
                 })
@@ -2237,13 +2240,20 @@
     async function handleAdminProfileUpdate(e) {
         e.preventDefault();
         showModalError('perfilErrorBox', '');
+        const nombreCompleto = document.getElementById('adminProfileName').value.trim();
+        const telefono = document.getElementById('adminProfilePhone').value.replace(/\s+/g, '');
+        if (nombreCompleto.length < 3 || /^\d+$/.test(nombreCompleto)) {
+            showModalError('perfilErrorBox', 'El nombre completo debe tener al menos 3 letras.');
+            return;
+        }
+        if (!/^9\d{8}$/.test(telefono)) {
+            showModalError('perfilErrorBox', 'Ingresa un celular peruano de 9 dígitos iniciando en 9 (ej. 974812390).');
+            return;
+        }
         const res = await fetch('/api/perfil', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                nombreCompleto: document.getElementById('adminProfileName').value.trim(),
-                telefono: document.getElementById('adminProfilePhone').value.trim()
-            })
+            body: JSON.stringify({ nombreCompleto, telefono })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) { showModalError('perfilErrorBox', data.error || 'No se pudo actualizar.'); return; }

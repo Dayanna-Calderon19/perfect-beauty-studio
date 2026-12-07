@@ -3,6 +3,7 @@ package com.perfectbeautystudio.dto;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class RegistroUsuarioDto {
@@ -12,7 +13,7 @@ public class RegistroUsuarioDto {
     private String nombreCompleto;
 
     @NotBlank(message = "El teléfono celular es obligatorio.")
-    @Size(min = 6, max = 30, message = "Ingresa un teléfono válido.")
+    @Pattern(regexp = "^\\s*9(\\s*\\d){8}\\s*$", message = "Ingresa un celular peruano de 9 dígitos iniciando en 9 (ej. 974812390).")
     private String telefono;
 
     @NotBlank(message = "El correo electrónico es obligatorio.")

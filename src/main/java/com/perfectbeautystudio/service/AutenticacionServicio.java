@@ -64,18 +64,23 @@ public class AutenticacionServicio {
             throw new IllegalStateException("Ya existe una cuenta registrada con ese correo.");
         }
 
+        String telefonoNormalizado = dto.getTelefono() != null ? dto.getTelefono().replaceAll("\\s+", "") : "";
+        if (!telefonoNormalizado.matches("^9\\d{8}$")) {
+            throw new IllegalArgumentException("Ingresa un celular peruano de 9 dígitos iniciando en 9 (ej. 974812390).");
+        }
+
         SupabaseAuthCliente.ResultadoAuth resultado = supabaseAuthCliente.registrarUsuario(
                 dto.getCorreo(),
                 dto.getContrasena(),
                 dto.getNombreCompleto(),
-                dto.getTelefono()
+                telefonoNormalizado
         );
 
         Perfil perfil = new Perfil();
         perfil.setAuthUserId(resultado.authUserId());
         perfil.setCorreo(resultado.correo());
         perfil.setNombreCompleto(dto.getNombreCompleto().trim());
-        perfil.setTelefono(dto.getTelefono().trim());
+        perfil.setTelefono(telefonoNormalizado);
         perfil.setRol(RolUsuario.CLIENTE);
         perfil.setActivo(true);
         perfil = perfilRepositorio.save(perfil);

@@ -1256,7 +1256,8 @@
                         </div>
                         <div class="mb-3">
                             <label class="label-figma">Teléfono <span class="req">*</span></label>
-                            <input type="tel" id="f10Phone" class="input-figma" placeholder="Ingresa tu número (9 dígitos)"
+                            <input type="tel" id="f10Phone" class="input-figma" placeholder="Ej. 974812390"
+                                   inputmode="numeric" maxlength="11"
                                    th:value="${usuarioActual != null and usuarioActual.telefono != null ? usuarioActual.telefono : ''}" required>
                         </div>
                         <div class="mb-3">
@@ -1358,7 +1359,8 @@
                         </div>
                         <div class="mb-4">
                             <label class="label-figma" for="mpTelefono">Teléfono celular <span class="req">*</span></label>
-                            <input id="mpTelefono" type="tel" class="input-figma" th:value="${usuarioActual.telefono}" placeholder="9 dígitos" required>
+                            <input id="mpTelefono" type="tel" class="input-figma" th:value="${usuarioActual.telefono}"
+                                   inputmode="numeric" maxlength="11" placeholder="Ej. 974812390" required>
                         </div>
                         <button type="submit" id="btnGuardarPerfil" class="btn-gold-pill w-100">Guardar Cambios</button>
                     </form>
@@ -1859,8 +1861,8 @@
             const telVal = document.getElementById('f10Phone').value.replace(/\s+/g, '');
             const emailVal = document.getElementById('f10Email').value.trim();
 
-            if (nombreVal.length < 3) { showFormError('Ingresa tu nombre completo (mínimo 3 caracteres).'); return; }
-            if (!/^9\d{8}$/.test(telVal) && telVal.length < 6) { showFormError('Ingresa un teléfono celular válido (9 dígitos).'); return; }
+            if (nombreVal.length < 3 || /^\d+$/.test(nombreVal)) { showFormError('Ingresa tu nombre completo (mínimo 3 letras).'); return; }
+            if (!/^9\d{8}$/.test(telVal)) { showFormError('Ingresa un celular peruano de 9 dígitos iniciando en 9 (ej. 974812390).'); return; }
             if (emailVal && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) { showFormError('El correo electrónico no tiene un formato válido.'); return; }
             if (cart.size === 0) { showFormError('Agrega al menos un servicio a tu cita.'); return; }
             if (!time) { showFormError('Elige un horario disponible.'); return; }
@@ -1869,7 +1871,7 @@
             window._reservaPendiente = {
                 payload: {
                     nombreCliente: nombreVal,
-                    telefonoCliente: document.getElementById('f10Phone').value.trim(),
+                    telefonoCliente: telVal,
                     correoCliente: emailVal,
                     fechaCita: date,
                     horaCita: time,
@@ -1882,7 +1884,7 @@
             };
 
             document.getElementById('confNombre').textContent = nombreVal;
-            document.getElementById('confTelefono').textContent = document.getElementById('f10Phone').value.trim();
+            document.getElementById('confTelefono').textContent = telVal;
             document.getElementById('confCorreo').textContent = emailVal || 'No registrado';
             const notasWrap = document.getElementById('confNotasWrap');
             if (notasVal) {

@@ -1,8 +1,11 @@
 package com.perfectbeautystudio.dto;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -10,11 +13,14 @@ import java.util.List;
 public class SolicitudCitaDto {
 
     @NotBlank(message = "El nombre es obligatorio.")
+    @Size(min = 3, max = 150, message = "El nombre debe tener entre 3 y 150 caracteres.")
     private String nombreCliente;
 
     @NotBlank(message = "El teléfono celular es obligatorio.")
+    @Pattern(regexp = "^\\s*9(\\s*\\d){8}\\s*$", message = "Ingresa un celular peruano de 9 dígitos iniciando en 9 (ej. 974812390).")
     private String telefonoCliente;
 
+    @Email(message = "Ingresa un correo electrónico válido.")
     private String correoCliente;
 
     @NotEmpty(message = "Debe seleccionar al menos un servicio.")

@@ -591,7 +591,8 @@
                     </div>
                     <div class="mb-2">
                         <label class="label-figma" for="resTelefono">Teléfono celular <span class="req">*</span></label>
-                        <input type="tel" id="resTelefono" class="input-figma" th:value="${usuarioActual.telefono}" placeholder="Ej. 974 812 390" oninput="validarCampoTelefono()">
+                        <input type="tel" id="resTelefono" class="input-figma" th:value="${usuarioActual.telefono}"
+                               inputmode="numeric" maxlength="11" placeholder="Ej. 974812390" oninput="validarCampoTelefono()">
                         <span id="fbTelefono" class="field-feedback"></span>
                     </div>
                 </div>
@@ -1138,7 +1139,7 @@
 
         const payload = {
             nombreCliente: document.getElementById('resNombre').value.trim(),
-            telefonoCliente: document.getElementById('resTelefono').value.trim(),
+            telefonoCliente: document.getElementById('resTelefono').value.replace(/\s+/g, ''),
             correoCliente: document.getElementById('resCorreo').value.trim(),
             fechaCita: fecha,
             horaCita: hora,
