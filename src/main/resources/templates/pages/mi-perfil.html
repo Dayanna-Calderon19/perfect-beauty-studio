@@ -13,16 +13,20 @@
     <link rel="stylesheet" th:href="@{/css/atomic-molecules.css}">
     <link rel="stylesheet" th:href="@{/css/atomic-organisms.css}">
     <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
         body {
             background: var(--color-bg-body);
             color: var(--color-text-dark);
             font-family: var(--font-body);
             min-height: 100vh;
+            margin: 0;
             display: flex;
             flex-direction: column;
         }
         .perfil-shell {
-            max-width: 960px;
+            max-width: 1060px;
             width: 100%;
             margin: 0 auto;
             padding: 2rem 1.5rem 3.5rem;
@@ -30,9 +34,13 @@
         }
         .perfil-grid {
             display: grid;
-            grid-template-columns: 0.85fr 1.35fr;
+            grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr);
             gap: 1.5rem;
             align-items: start;
+        }
+        .perfil-aside-card {
+            display: flex;
+            flex-direction: column;
         }
         .perfil-avatar-badge {
             width: 72px;
@@ -48,6 +56,34 @@
             font-weight: var(--font-weight-bold);
             margin-bottom: 1rem;
             box-shadow: var(--shadow-gold-glow);
+        }
+        .perfil-meta-list {
+            border-top: 1px solid var(--color-border-subtle);
+            padding-top: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            margin-bottom: 1.35rem;
+        }
+        .perfil-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: var(--font-size-xs);
+        }
+        .perfil-aside-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            width: 100%;
+        }
+        .perfil-aside-actions .btn-gold-pill,
+        .perfil-aside-actions .btn-white-pill {
+            width: 100%;
+            max-width: 100%;
+            padding: 0.78rem 1.25rem;
+            text-align: center;
         }
         .perfil-alert-ok {
             background: var(--color-status-success-bg);
@@ -71,10 +107,23 @@
         }
         .perfil-form-row {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
             gap: 1rem;
         }
-        @media (max-width: 820px) {
+        .perfil-password-box {
+            border-top: 1px solid var(--color-border-subtle);
+            padding-top: 1.15rem;
+            margin-top: 0.25rem;
+        }
+        .perfil-form-actions {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            padding-top: 0.75rem;
+        }
+        @media (max-width: 860px) {
             .perfil-grid {
                 grid-template-columns: 1fr;
             }
@@ -114,23 +163,26 @@
 
     <div class="perfil-grid">
         <!-- Tarjeta Resumen -->
-        <aside class="card-surface-box">
+        <aside class="card-surface-box perfil-aside-card">
             <div class="perfil-avatar-badge" th:text="${#strings.substring(usuarioActual.nombreCompleto, 0, 1)}">U</div>
             <h2 class="font-heading text-xl text-dark mb-1" th:text="${usuarioActual.nombreCompleto}">Usuario</h2>
-            <p class="text-sm text-muted mb-4" th:text="${usuarioActual.correo}">correo@ejemplo.com</p>
-            <div style="border-top: 1px solid var(--color-border-subtle); padding-top: 1rem; display: flex; flex-direction: column; gap: 0.65rem;">
-                <div class="d-flex justify-between text-xs">
+            <p class="text-sm text-muted mb-4" style="word-break: break-word;" th:text="${usuarioActual.correo}">correo@ejemplo.com</p>
+
+            <div class="perfil-meta-list">
+                <div class="perfil-meta-row">
                     <span class="text-muted">Rol de cuenta</span>
                     <span class="badge-gold-subtle px-3 py-1 rounded-pill font-bold"
                           th:text="${usuarioActual.esAdmin() ? 'Administradora' : 'Cliente'}">Cliente</span>
                 </div>
-                <div class="d-flex justify-between text-xs">
+                <div class="perfil-meta-row">
                     <span class="text-muted">Teléfono registrado</span>
                     <span class="font-semibold text-dark" th:text="${usuarioActual.telefono != null ? usuarioActual.telefono : 'Sin registrar'}">+51</span>
                 </div>
             </div>
-            <div class="mt-6">
-                <a th:href="@{/reservar}" class="btn-gold-pill w-100">Agendar una cita</a>
+
+            <div class="perfil-aside-actions">
+                <a th:href="@{/reservar}" class="btn-gold-pill">Agendar una cita</a>
+                <a th:if="${!usuarioActual.esAdmin()}" th:href="@{/mis-citas}" class="btn-white-pill">Ver mis citas</a>
             </div>
         </aside>
 
@@ -142,7 +194,7 @@
             <div th:if="${exito}" class="perfil-alert-ok" th:text="${exito}"></div>
             <div th:if="${error}" class="perfil-alert-err" th:text="${error}"></div>
 
-            <form th:action="@{/mi-perfil}" method="post" class="d-flex flex-column gap-4">
+            <form th:action="@{/mi-perfil}" method="post" class="d-flex flex-column gap-4" autocomplete="off">
                 <div>
                     <label class="label-figma" for="perfilNombre">Nombre Completo <span class="req">*</span></label>
                     <input id="perfilNombre" type="text" name="nombreCompleto" class="input-figma" required
@@ -162,13 +214,15 @@
                     </div>
                 </div>
 
-                <div style="border-top: 1px solid var(--color-border-subtle); padding-top: 1rem;">
+                <div class="perfil-password-box">
                     <label class="label-figma" for="perfilNuevaPass">Nueva Contraseña <span class="text-muted font-normal">(opcional)</span></label>
                     <input id="perfilNuevaPass" type="password" name="nuevaContrasena" class="input-figma"
-                           minlength="6" placeholder="Déjalo vacío si deseas mantener tu contraseña actual">
+                           minlength="6" autocomplete="new-password"
+                           placeholder="Déjalo vacío si deseas mantener tu contraseña actual">
+                    <span class="text-xs text-muted d-block mt-1">Mínimo 6 caracteres si deseas actualizarla.</span>
                 </div>
 
-                <div class="d-flex justify-end gap-3 mt-2">
+                <div class="perfil-form-actions">
                     <a th:href="${usuarioActual.esAdmin() ? '/admin' : '/'}" class="btn-white-pill">Volver</a>
                     <button type="submit" class="btn-gold-pill">Guardar Cambios</button>
                 </div>
