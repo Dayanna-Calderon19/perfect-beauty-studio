@@ -125,6 +125,9 @@ public class DisponibilidadServicio {
         }
 
         LocalDate hoy = LocalDate.now(ZONA_LIMA);
+        if (fecha == null || fecha.isBefore(hoy) || fecha.isAfter(hoy.plusMonths(1))) {
+            return List.of();
+        }
         int minutosAhora = minutosActualesLima();
         List<BloqueoAgenda> bloqueos = bloqueoAgendaRepositorio.findByFecha(fecha);
         List<Cita> citasActivas = obtenerCitasActivas(fecha, excluirCitaId);

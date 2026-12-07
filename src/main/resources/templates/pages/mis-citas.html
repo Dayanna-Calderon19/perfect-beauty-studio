@@ -149,21 +149,25 @@
         .status-pill.REPROGRAMADA { background: var(--color-status-info-bg); color: var(--color-status-info); }
         .status-pill.CANCELADA { background: var(--color-status-danger-bg); color: var(--color-status-danger); }
         .status-pill.COMPLETADA { background: var(--color-gold-badge); color: var(--color-gold-dark); }
-        .btn-cancelar-cita {
-            background: var(--color-status-danger-bg);
-            color: var(--color-status-danger);
-            border: 1px solid rgba(198, 40, 40, 0.2);
+        .btn-ver-detalle-cita {
+            background: var(--color-bg-soft);
+            color: var(--color-gold-dark);
+            border: 1px solid var(--color-border-schedule);
             border-radius: var(--radius-pill);
-            padding: 0.42rem 0.9rem;
+            padding: 0.42rem 0.95rem;
             font-family: var(--font-body);
             font-size: 0.75rem;
             font-weight: var(--font-weight-semibold);
             cursor: pointer;
             transition: all var(--motion-fast) var(--ease-out);
             white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
-        .btn-cancelar-cita:hover {
-            background: var(--color-status-danger);
+        .btn-ver-detalle-cita:hover {
+            background: var(--color-gold-primary);
+            border-color: var(--color-gold-primary);
             color: var(--color-white);
         }
         @media (max-width: 768px) {
@@ -230,6 +234,8 @@
             <span class="brand-figma-sub">CHICLAYO · MI AGENDA</span>
         </a>
         <div class="client-topbar-nav">
+            <span class="text-xs text-muted" style="margin-right:4px;">Hola, <strong class="text-dark" th:text="${usuarioActual.nombreCompleto}">Cliente</strong></span>
+            <th:block th:replace="~{fragments/organisms/notificaciones :: bell}"></th:block>
             <a th:href="@{/}" class="client-nav-pill">Inicio</a>
             <a th:href="@{/reservar}" class="client-nav-pill">Nueva reserva</a>
             <a th:href="@{/mis-citas}" class="client-nav-pill active">Mis citas</a>
@@ -300,7 +306,7 @@
             <div class="citas-toolbar">
                 <div>
                     <h2 class="font-heading text-lg text-dark m-0">Detalle de Reservas</h2>
-                    <p class="text-xs text-muted m-0">Puedes cancelar citas pendientes o confirmadas si necesitas reprogramar tu visita.</p>
+                    <p class="text-xs text-muted m-0">Consulta el estado, horario y resumen completo de cada una de tus citas.</p>
                 </div>
                 <div class="citas-filter-group">
                     <button type="button" class="citas-filter-btn active" onclick="filtrarMisCitas('TODAS', this)">Todas</button>
@@ -347,14 +353,19 @@
                         </td>
                         <td data-label="Acción" style="text-align:right;">
                             <button type="button"
-                                    class="btn-cancelar-cita"
-                                    th:if="${c.estado.name() == 'PENDIENTE' or c.estado.name() == 'CONFIRMADA' or c.estado.name() == 'REPROGRAMADA'}"
-                                    th:data-id="${c.id}"
+                                    class="btn-ver-detalle-cita"
                                     th:data-codigo="${c.codigo}"
-                                    onclick="abrirModalCancelarDesdeBtn(this)">
-                                Cancelar cita
+                                    th:data-fecha="${c.fechaFormateada}"
+                                    th:data-hora="${c.horaCita}"
+                                    th:data-duracion="${c.duracionTotalFormateada}"
+                                    th:data-servicios="${c.nombresServicios}"
+                                    th:data-total="${c.precioTotalFormateado}"
+                                    th:data-estado="${c.estado.etiqueta}"
+                                    th:data-estado-code="${c.estado.name()}"
+                                    th:data-notas="${c.notas}"
+                                    onclick="abrirDetalleMiCita(this)">
+                                Ver detalles
                             </button>
-                            <span th:unless="${c.estado.name() == 'PENDIENTE' or c.estado.name() == 'CONFIRMADA' or c.estado.name() == 'REPROGRAMADA'}" class="text-xs text-muted">—</span>
                         </td>
                     </tr>
                     <tr id="filaSinResultadosFiltro" class="d-none">
@@ -367,32 +378,53 @@
     </section>
 </main>
 
-<!-- Modal confirmación elegante -->
-<div id="modalCancelarCita" class="figma-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloCancelarCita">
-    <div class="category-modal-card" style="max-width:440px;">
+<!-- Modal Detalles de Cita -->
+<div id="modalDetalleMiCita" class="figma-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloDetalleMiCita">
+    <div class="category-modal-card" style="max-width:520px;">
         <div class="category-modal-header">
             <div>
-                <span class="section-eyebrow" style="display:block; margin-bottom:2px;">CONFIRMACIÓN</span>
-                <h3 id="tituloCancelarCita">Cancelar Reserva</h3>
+                <span class="section-eyebrow" style="display:block; margin-bottom:2px;">DETALLE DE TU RESERVA</span>
+                <h3 id="tituloDetalleMiCita">Cita <span id="detMiCodigo" class="text-gold">PBS</span></h3>
             </div>
-            <button type="button" class="btn-close-modal" onclick="cerrarModalCancelarCita()" aria-label="Cerrar">&times;</button>
+            <button type="button" class="btn-close-modal" onclick="cerrarDetalleMiCita()" aria-label="Cerrar">&times;</button>
         </div>
-        <p class="text-sm text-body mb-4" style="line-height:1.55;">
-            ¿Estás segura de que deseas cancelar tu cita <strong id="codigoCitaCancelar" class="text-dark">PBS</strong>? Esta acción liberará tu horario para otras clientas.
-        </p>
-        <div id="errCancelarCita" class="text-xs text-danger mb-3 d-none"></div>
+
+        <div style="display:grid; gap:12px; font-size:0.88rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="text-muted font-semibold">Estado actual:</span>
+                <span id="detMiEstado" class="status-pill">Pendiente</span>
+            </div>
+
+            <div class="modal-section-card--soft">
+                <div class="modal-section-title">Fecha y Horario</div>
+                <div><strong>Fecha:</strong> <span id="detMiFecha">-</span></div>
+                <div><strong>Hora de inicio:</strong> <strong id="detMiHora" class="text-gold">-</strong></div>
+                <div><strong>Duración estimada:</strong> <span id="detMiDuracion">-</span></div>
+            </div>
+
+            <div class="modal-section-card">
+                <div class="modal-section-title">Servicios y Total</div>
+                <div class="mb-2"><strong>Servicios:</strong> <span id="detMiServicios">-</span></div>
+                <div><strong>Total:</strong> <strong id="detMiTotal" class="text-gold">-</strong></div>
+            </div>
+
+            <div id="detMiNotasWrap" class="modal-section-card--highlight d-none">
+                <div class="modal-section-title" style="margin-bottom:4px;">Notas / Observaciones</div>
+                <p id="detMiNotas" class="text-body" style="margin:0;"></p>
+            </div>
+        </div>
+
         <div class="modal-footer-actions">
-            <button type="button" class="btn-white-pill" onclick="cerrarModalCancelarCita()">Mantener cita</button>
-            <button type="button" id="btnConfirmarCancelar" class="btn-gold-pill" onclick="confirmarCancelacionCita()">Sí, cancelar</button>
+            <a th:href="@{/reservar}" class="btn-white-pill text-decoration-none">Nueva reserva</a>
+            <button type="button" class="btn-gold-pill" onclick="cerrarDetalleMiCita()">Cerrar</button>
         </div>
     </div>
 </div>
 
+<th:block th:replace="~{fragments/organisms/notificaciones :: panel(${usuarioActual.esAdmin()})}"></th:block>
 <footer th:replace="~{fragments/organisms/footer :: footer}"></footer>
 
 <script>
-    let citaIdPendienteCancelar = null;
-
     function filtrarMisCitas(filtro, btn) {
         document.querySelectorAll('.citas-filter-btn').forEach(b => b.classList.remove('active'));
         if (btn) btn.classList.add('active');
@@ -415,46 +447,34 @@
         if (emptyRow) emptyRow.classList.toggle('d-none', visibles > 0);
     }
 
-    function abrirModalCancelarDesdeBtn(btn) {
-        const id = btn?.getAttribute('data-id');
-        const codigo = btn?.getAttribute('data-codigo') || '';
-        abrirModalCancelarCita(id, codigo);
-    }
+    function abrirDetalleMiCita(btn) {
+        if (!btn) return;
+        document.getElementById('detMiCodigo').textContent = btn.getAttribute('data-codigo') || '';
+        document.getElementById('detMiFecha').textContent = btn.getAttribute('data-fecha') || '';
+        document.getElementById('detMiHora').textContent = btn.getAttribute('data-hora') || '';
+        document.getElementById('detMiDuracion').textContent = btn.getAttribute('data-duracion') || '';
+        document.getElementById('detMiServicios').textContent = btn.getAttribute('data-servicios') || '';
+        document.getElementById('detMiTotal').textContent = btn.getAttribute('data-total') || '';
 
-    function abrirModalCancelarCita(id, codigo) {
-        citaIdPendienteCancelar = id;
-        document.getElementById('codigoCitaCancelar').textContent = codigo || '';
-        document.getElementById('errCancelarCita').classList.add('d-none');
-        document.getElementById('modalCancelarCita').classList.add('active');
-    }
+        const estPill = document.getElementById('detMiEstado');
+        const code = btn.getAttribute('data-estado-code') || 'PENDIENTE';
+        estPill.className = 'status-pill ' + code;
+        estPill.textContent = btn.getAttribute('data-estado') || code;
 
-    function cerrarModalCancelarCita() {
-        citaIdPendienteCancelar = null;
-        document.getElementById('modalCancelarCita').classList.remove('active');
-    }
-
-    async function confirmarCancelacionCita() {
-        if (!citaIdPendienteCancelar) return;
-        const btn = document.getElementById('btnConfirmarCancelar');
-        const err = document.getElementById('errCancelarCita');
-        btn.disabled = true;
-        btn.textContent = 'Cancelando...';
-        try {
-            const res = await fetch('/api/citas/' + citaIdPendienteCancelar + '/cancelar', { method: 'POST' });
-            if (res.ok) {
-                location.reload();
-                return;
-            }
-            const d = await res.json().catch(() => ({}));
-            err.textContent = d.error || 'No se pudo cancelar la cita.';
-            err.classList.remove('d-none');
-        } catch (e) {
-            err.textContent = 'Error de conexión al cancelar la cita.';
-            err.classList.remove('d-none');
-        } finally {
-            btn.disabled = false;
-            btn.textContent = 'Sí, cancelar';
+        const notas = (btn.getAttribute('data-notas') || '').trim();
+        const notasWrap = document.getElementById('detMiNotasWrap');
+        if (notas) {
+            document.getElementById('detMiNotas').textContent = notas;
+            notasWrap.classList.remove('d-none');
+        } else {
+            notasWrap.classList.add('d-none');
         }
+
+        document.getElementById('modalDetalleMiCita').classList.add('active');
+    }
+
+    function cerrarDetalleMiCita() {
+        document.getElementById('modalDetalleMiCita').classList.remove('active');
     }
 </script>
 </body>

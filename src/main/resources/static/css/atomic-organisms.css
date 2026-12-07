@@ -515,6 +515,151 @@
     }
 }
 
+/* --- NOTIFICACIONES: CAMPANA, PANEL LATERAL Y DETALLE --- */
+.notif-bell-btn {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border);
+    background: var(--color-white);
+    color: var(--color-text-dark);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all var(--motion-fast) var(--ease-out);
+}
+
+.notif-bell-btn:hover {
+    border-color: var(--color-gold-primary);
+    background: var(--color-gold-light);
+    color: var(--color-gold-primary);
+}
+
+.notif-badge-count {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--color-status-danger);
+    color: var(--color-white);
+    font-family: var(--font-body);
+    font-size: 0.65rem;
+    font-weight: var(--font-weight-bold);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--color-white);
+    line-height: 1;
+}
+
+.notif-badge-count.d-none {
+    display: none !important;
+}
+
+.notif-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(30, 22, 16, 0.42);
+    backdrop-filter: blur(3px);
+    z-index: 1950;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s ease;
+}
+
+.notif-drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.notif-drawer-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 390px;
+    max-width: 92vw;
+    height: 100dvh;
+    background: var(--color-white);
+    border-left: 1px solid var(--color-border);
+    box-shadow: -12px 0 36px rgba(30, 22, 16, 0.16);
+    z-index: 1960;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(104%);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.notif-drawer-panel.open {
+    transform: translateX(0);
+}
+
+.notif-drawer-header {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--color-border-subtle);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--color-bg-cream);
+}
+
+.notif-drawer-subbar {
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--color-border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--color-white);
+}
+
+.notif-drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.notif-item-card {
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--color-border);
+    background: var(--color-white);
+    border-radius: 14px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    position: relative;
+}
+
+.notif-item-card:hover {
+    border-color: var(--color-gold-primary);
+    background: var(--color-gold-light);
+}
+
+.notif-item-card.unread {
+    background: var(--color-bg-soft);
+    border-color: var(--color-border-schedule);
+}
+
+.notif-unread-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-gold-primary);
+    display: inline-block;
+    flex-shrink: 0;
+}
+
 /* --- 8. FIGMA FRAME 10 (RESERVA FULL SCREEN / MODAL) --- */
 .frame10-modal-box {
     background: var(--color-bg-cream);

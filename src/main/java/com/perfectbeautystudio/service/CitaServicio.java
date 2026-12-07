@@ -9,6 +9,7 @@ import com.perfectbeautystudio.repository.CitaRepositorio;
 import com.perfectbeautystudio.repository.PerfilRepositorio;
 import com.perfectbeautystudio.repository.ServicioRepositorio;
 import com.perfectbeautystudio.security.UsuarioAutenticado;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,15 +30,26 @@ public class CitaServicio {
     private final ServicioRepositorio servicioRepositorio;
     private final PerfilRepositorio perfilRepositorio;
     private final DisponibilidadServicio disponibilidadServicio;
+    private final NotificacionServicio notificacionServicio;
 
     public CitaServicio(CitaRepositorio citaRepositorio,
                         ServicioRepositorio servicioRepositorio,
                         PerfilRepositorio perfilRepositorio,
                         DisponibilidadServicio disponibilidadServicio) {
+        this(citaRepositorio, servicioRepositorio, perfilRepositorio, disponibilidadServicio, null);
+    }
+
+    @Autowired
+    public CitaServicio(CitaRepositorio citaRepositorio,
+                        ServicioRepositorio servicioRepositorio,
+                        PerfilRepositorio perfilRepositorio,
+                        DisponibilidadServicio disponibilidadServicio,
+                        NotificacionServicio notificacionServicio) {
         this.citaRepositorio = citaRepositorio;
         this.servicioRepositorio = servicioRepositorio;
         this.perfilRepositorio = perfilRepositorio;
         this.disponibilidadServicio = disponibilidadServicio;
+        this.notificacionServicio = notificacionServicio;
     }
 
     @Transactional
@@ -65,6 +77,7 @@ public class CitaServicio {
                 .sum();
 
         LocalDate fecha = dto.getFechaCita();
+        validarVentanaUnMes(fecha);
         String horaNormalizada = DisponibilidadServicio.formatearHora(
                 DisponibilidadServicio.convertirAMinutos(dto.getHoraCita()));
 
@@ -90,7 +103,11 @@ public class CitaServicio {
             perfilRepositorio.findById(usuarioActual.getPerfilId()).ifPresent(cita::setPerfil);
         }
 
-        return citaRepositorio.save(cita);
+        Cita guardada = citaRepositorio.save(cita);
+        if (!creadaPorAdmin && notificacionServicio != null) {
+            notificacionServicio.notificarNuevaReservaParaAdmin(guardada);
+        }
+        return guardada;
     }
 
     @Transactional(readOnly = true)
@@ -139,6 +156,7 @@ public class CitaServicio {
         if (cita.getEstado() == EstadoCita.CANCELADA || cita.getEstado() == EstadoCita.COMPLETADA) {
             throw new IllegalStateException("No puedes reprogramar una cita " + cita.getEstado().getEtiqueta().toLowerCase() + ".");
         }
+        validarVentanaUnMes(nuevaFecha);
         String horaNormalizada = DisponibilidadServicio.formatearHora(
                 DisponibilidadServicio.convertirAMinutos(nuevaHora));
         List<Long> servicioIds = cita.getServicios().stream().map(Servicio::getId).toList();
@@ -167,7 +185,11 @@ public class CitaServicio {
                 throw new IllegalStateException("Confirma la cita antes de marcarla como completada.");
             }
             cita.setEstado(nuevoEstado);
-            return citaRepositorio.save(cita);
+            Cita guardada = citaRepositorio.save(cita);
+            if (notificacionServicio != null) {
+                notificacionServicio.notificarCambioCitaParaCliente(guardada);
+            }
+            return guardada;
         });
     }
 
@@ -177,6 +199,7 @@ public class CitaServicio {
             if (cita.getEstado() == EstadoCita.CANCELADA || cita.getEstado() == EstadoCita.COMPLETADA) {
                 throw new IllegalStateException("No se puede reprogramar una cita " + cita.getEstado().getEtiqueta().toLowerCase() + ".");
             }
+            validarVentanaUnMes(nuevaFecha);
             String horaNormalizada = DisponibilidadServicio.formatearHora(
                     DisponibilidadServicio.convertirAMinutos(nuevaHora));
             List<Long> servicioIds = cita.getServicios().stream().map(Servicio::getId).toList();
@@ -186,7 +209,11 @@ public class CitaServicio {
             cita.setFechaCita(nuevaFecha);
             cita.setHoraCita(horaNormalizada);
             cita.setEstado(EstadoCita.REPROGRAMADA);
-            return citaRepositorio.save(cita);
+            Cita guardada = citaRepositorio.save(cita);
+            if (notificacionServicio != null) {
+                notificacionServicio.notificarCambioCitaParaCliente(guardada);
+            }
+            return guardada;
         });
     }
 
@@ -235,6 +262,14 @@ public class CitaServicio {
                 clientesDistintos,
                 servicioRepositorio.count()
         );
+    }
+
+    private void validarVentanaUnMes(LocalDate fecha) {
+        LocalDate hoy = LocalDate.now(ZONA_LIMA);
+        LocalDate limite = hoy.plusMonths(1);
+        if (fecha == null || fecha.isBefore(hoy) || fecha.isAfter(limite)) {
+            throw new IllegalArgumentException("Solo se permiten reservas dentro del plazo máximo de 1 mes (hasta el " + limite + ").");
+        }
     }
 
     private String generarCodigoUnico() {

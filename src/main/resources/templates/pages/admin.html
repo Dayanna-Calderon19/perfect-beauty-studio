@@ -459,7 +459,9 @@
             </div>
         </div>
 
-        <div class="user-menu-wrap" id="adminUserMenuWrap">
+        <div class="d-flex items-center gap-3">
+            <th:block th:replace="~{fragments/organisms/notificaciones :: bell}"></th:block>
+            <div class="user-menu-wrap" id="adminUserMenuWrap">
             <button type="button" class="user-pill-btn" onclick="toggleAdminUserMenu(event)">
                 <span class="user-avatar-circle" th:text="${#strings.substring(nombreCortoAdmin, 0, 1)}">A</span>
                 <span class="user-status-dot" title="Sesión activa"></span>
@@ -490,6 +492,7 @@
                     </button>
                 </form>
             </div>
+        </div>
         </div>
     </header>
 
@@ -1354,6 +1357,7 @@
     </div>
 </div>
 
+<th:block th:replace="~{fragments/organisms/notificaciones :: panel(true)}"></th:block>
 <script th:src="@{/js/admin-citas.js}"></script>
 
 <script>
@@ -1371,12 +1375,21 @@
         return new Date().toISOString().split('T')[0];
     }
 
+    function maxMesStr() {
+        const d = new Date();
+        d.setMonth(d.getMonth() + 1);
+        return d.toISOString().split('T')[0];
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         const hoy = hoyStr();
-        ['adminNewDate', 'rescheduleNewDate', 'blockFecha', 'nrDate'].forEach(id => {
+        const maxMes = maxMesStr();
+        ['adminNewDate', 'rescheduleNewDate', 'nrDate'].forEach(id => {
             const el = document.getElementById(id);
-            if (el) { el.value = hoy; el.min = hoy; }
+            if (el) { el.value = hoy; el.min = hoy; el.max = maxMes; }
         });
+        const bf = document.getElementById('blockFecha');
+        if (bf) { bf.value = hoy; bf.min = hoy; }
         nrRenderCart();
     });
 

@@ -437,6 +437,7 @@
                         Iniciar sesión
                     </a>
 
+                    <th:block th:if="${usuarioActual != null}" th:replace="~{fragments/organisms/notificaciones :: bell}"></th:block>
                     <div th:if="${usuarioActual != null}" class="user-menu-wrap" id="userMenuWrap">
                         <button type="button" class="user-pill-btn" onclick="toggleUserDropdown(event)" aria-expanded="false">
                             <span class="user-avatar-circle js-user-avatar-initial" th:text="${#strings.substring(usuarioActual.nombreCompleto, 0, 1)}">U</span>
@@ -1121,6 +1122,7 @@
             <div class="modal-service-item">
                 <div class="modal-service-thumb-info">
                     <img th:src="@{/img/balayage1.jpg}" alt="Balayage" class="modal-service-thumb">
+                    <div>
                         <div class="modal-service-name">Balayage</div>
                         <div class="modal-service-duration">⏱ 3 h</div>
                     </div>
@@ -1560,17 +1562,21 @@
     </div>
 
     <!-- Interactive Scripts for Spectacular Experience -->
+    <th:block th:if="${usuarioActual != null}" th:replace="~{fragments/organisms/notificaciones :: panel(${usuarioActual.esAdmin()})}"></th:block>
     <script th:src="@{/js/cliente-modales.js}"></script>
     <script th:inline="javascript">
         window.usuarioAutenticado = /*[[${usuarioActual != null}]]*/ false;
     </script>
     <script>
-        // Set today's date in form
+        // Set today's date and 1-month max in form
         const datePicker = document.getElementById('f10Date');
         if (datePicker) {
             const t = new Date();
+            const maxD = new Date(t);
+            maxD.setMonth(maxD.getMonth() + 1);
             const p = n => String(n).padStart(2, '0');
             datePicker.min = datePicker.value = `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`;
+            datePicker.max = `${maxD.getFullYear()}-${p(maxD.getMonth() + 1)}-${p(maxD.getDate())}`;
         }
 
         // Mobile Nav Drawer Toggle (Lateral Izquierdo)

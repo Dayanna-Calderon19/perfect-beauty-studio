@@ -142,6 +142,8 @@
             <span class="brand-figma-sub">CHICLAYO · MI CUENTA</span>
         </a>
         <div class="client-topbar-nav">
+            <span class="text-xs text-muted" style="margin-right:4px;">Hola, <strong class="text-dark" th:text="${usuarioActual.nombreCompleto}">Cliente</strong></span>
+            <th:block th:replace="~{fragments/organisms/notificaciones :: bell}"></th:block>
             <a th:href="@{/}" class="client-nav-pill">Inicio</a>
             <a th:href="@{/reservar}" class="client-nav-pill">Nueva reserva</a>
             <a th:if="${!usuarioActual.esAdmin()}" th:href="@{/mis-citas}" class="client-nav-pill">Mis citas</a>
@@ -231,6 +233,7 @@
     </div>
 </main>
 
+<th:block th:replace="~{fragments/organisms/notificaciones :: panel(${usuarioActual.esAdmin()})}"></th:block>
 <footer th:replace="~{fragments/organisms/footer :: footer}"></footer>
 </body>
 </html>

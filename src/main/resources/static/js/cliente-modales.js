@@ -253,8 +253,13 @@
         citaEnReprogramacion = { id, duracion: duracion || 60, servicioIds };
         document.getElementById('mcReprogCodigo').textContent = codigo;
         const fechaEl = document.getElementById('mcReprogFecha');
-        const hoy = new Date().toISOString().split('T')[0];
+        const hoyDate = new Date();
+        const maxDate = new Date(hoyDate);
+        maxDate.setMonth(maxDate.getMonth() + 1);
+        const p = n => String(n).padStart(2, '0');
+        const hoy = `${hoyDate.getFullYear()}-${p(hoyDate.getMonth() + 1)}-${p(hoyDate.getDate())}`;
         fechaEl.min = hoy;
+        fechaEl.max = `${maxDate.getFullYear()}-${p(maxDate.getMonth() + 1)}-${p(maxDate.getDate())}`;
         fechaEl.value = hoy;
         document.getElementById('mcReprogHora').value = '';
         document.getElementById('misCitasReprogramarPanel').style.display = 'block';
