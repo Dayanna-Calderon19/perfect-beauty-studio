@@ -278,7 +278,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: var(--space-6);
+    padding: var(--space-5);
+    overflow-y: auto;
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--motion-base) var(--ease-out);
@@ -293,13 +294,26 @@
 .category-modal-card {
     background: var(--color-white);
     border-radius: var(--radius-modal);
-    padding: var(--space-8) var(--space-10);
+    padding: var(--space-7) var(--space-8);
     max-width: 520px;
     width: 100%;
+    max-height: calc(100dvh - 40px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
     box-shadow: var(--shadow-modal);
     position: relative;
     transform: scale(0.96);
     transition: transform var(--motion-base) var(--ease-out);
+}
+
+.category-modal-card::-webkit-scrollbar {
+    width: 6px;
+}
+
+.category-modal-card::-webkit-scrollbar-thumb {
+    background: rgba(184, 138, 68, 0.35);
+    border-radius: 999px;
 }
 
 .figma-modal-backdrop.active .category-modal-card {
