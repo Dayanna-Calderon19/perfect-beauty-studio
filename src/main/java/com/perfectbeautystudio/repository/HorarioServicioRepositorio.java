@@ -8,6 +8,7 @@ import java.util.Optional;
 
 public interface HorarioServicioRepositorio extends JpaRepository<HorarioServicio, Long> {
     List<HorarioServicio> findByServicioIdOrderByDiaSemanaAsc(Long servicioId);
+    List<HorarioServicio> findByServicioIdInAndDiaSemana(List<Long> servicioIds, short diaSemana);
     List<HorarioServicio> findByServicioIdInAndDiaSemanaAndActivoTrue(List<Long> servicioIds, short diaSemana);
     Optional<HorarioServicio> findByServicioIdAndDiaSemana(Long servicioId, short diaSemana);
 }

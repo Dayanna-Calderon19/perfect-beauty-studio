@@ -258,7 +258,12 @@ public class CitaApiControlador {
                                                      @RequestBody List<Map<String, Object>> reglas) {
         try {
             List<HorarioServicio> guardados = servicioCatalogoServicio.guardarHorarios(id, reglas);
-            return ResponseEntity.ok(Map.of("exito", true, "horarios", guardados));
+            List<String> advertencias = servicioCatalogoServicio.detectarConflictosHorarios(id, guardados);
+            return ResponseEntity.ok(Map.of(
+                    "exito", true,
+                    "horarios", guardados,
+                    "advertencias", advertencias
+            ));
         } catch (Exception ex) {
             return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
         }

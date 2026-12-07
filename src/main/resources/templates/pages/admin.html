@@ -1208,7 +1208,7 @@
         { num: 3, nombre: 'Miércoles', ini: '09:00', fin: '20:00' },
         { num: 4, nombre: 'Jueves', ini: '09:00', fin: '20:00' },
         { num: 5, nombre: 'Viernes', ini: '09:00', fin: '20:00' },
-        { num: 6, nombre: 'Sábado', ini: '09:00', fin: '18:00' },
+        { num: 6, nombre: 'Sábado', ini: '09:00', fin: '19:00' },
         { num: 7, nombre: 'Domingo', ini: '10:00', fin: '16:00' }
     ];
 
@@ -1868,8 +1868,11 @@
         existentes.forEach(h => { mapa[h.diaSemana] = h; });
 
         container.innerHTML = `
+            <div class="text-xs text-muted mb-2" style="background:var(--color-bg-soft); padding:8px 10px; border-radius:8px; border:1px solid var(--color-border-subtle);">
+                Límites generales del salón: <strong>L-V 09:00–20:00</strong> · <strong>Sáb 09:00–19:00</strong> · <strong>Dom 10:00–16:00</strong>
+            </div>
             <div class="schedule-row-edit" style="font-weight:700; color:var(--color-text-muted);">
-                <span>Día</span><span>Inicio</span><span>Fin</span><span>Bloque</span><span>Cap.</span><span>Activo</span>
+                <span>Día</span><span>Inicio</span><span>Fin</span><span>Bloque (min)</span><span>Capacidad</span><span>Activo</span>
             </div>
         ` + DIAS_SEMANA.map(d => {
             const h = mapa[d.num];
@@ -1878,13 +1881,13 @@
             const intv = h ? h.intervaloMinutos : 60;
             const cap = h ? h.capacidad : 1;
             const act = h ? h.activo : true;
-            return `<div class="schedule-row-edit" data-dia="${d.num}">
+            return `<div class="schedule-row-edit" data-dia="${d.num}" data-nombre="${d.nombre}" data-gen-ini="${d.ini}" data-gen-fin="${d.fin}" style="opacity:${act ? '1' : '0.55'};">
                 <strong>${d.nombre}</strong>
-                <input type="time" class="input-figma sched-ini" value="${ini}" style="padding:6px 8px;">
-                <input type="time" class="input-figma sched-fin" value="${fin}" style="padding:6px 8px;">
-                <input type="number" min="15" max="180" step="15" class="input-figma sched-int" value="${intv}" style="padding:6px 8px;">
-                <input type="number" min="1" max="20" class="input-figma sched-cap" value="${cap}" style="padding:6px 8px;">
-                <input type="checkbox" class="sched-act" ${act ? 'checked' : ''}>
+                <input type="time" class="input-figma sched-ini" value="${ini}" min="${d.ini}" max="${d.fin}" required style="padding:6px 8px;">
+                <input type="time" class="input-figma sched-fin" value="${fin}" min="${d.ini}" max="${d.fin}" required style="padding:6px 8px;">
+                <input type="number" min="15" max="180" step="5" class="input-figma sched-int" value="${intv}" required style="padding:6px 8px;">
+                <input type="number" min="1" max="20" class="input-figma sched-cap" value="${cap}" required style="padding:6px 8px;">
+                <input type="checkbox" class="sched-act" ${act ? 'checked' : ''} onchange="this.closest('.schedule-row-edit').style.opacity = this.checked ? '1' : '0.55'">
             </div>`;
         }).join('');
     }
@@ -1894,16 +1897,42 @@
         showModalError('schedErrorBox', '');
         const id = document.getElementById('schedServiceId').value;
         const reglas = [];
-        document.querySelectorAll('#schedRowsContainer .schedule-row-edit[data-dia]').forEach(row => {
+        const rows = document.querySelectorAll('#schedRowsContainer .schedule-row-edit[data-dia]');
+        for (const row of rows) {
+            const nombreDia = row.getAttribute('data-nombre');
+            const genIni = row.getAttribute('data-gen-ini');
+            const genFin = row.getAttribute('data-gen-fin');
+            const ini = row.querySelector('.sched-ini').value;
+            const fin = row.querySelector('.sched-fin').value;
+            const intv = Number(row.querySelector('.sched-int').value);
+            const cap = Number(row.querySelector('.sched-cap').value);
+            const act = row.querySelector('.sched-act').checked;
+
+            if (!ini || !fin || fin <= ini) {
+                showModalError('schedErrorBox', `${nombreDia}: la hora de fin debe ser posterior a la hora de inicio.`);
+                return;
+            }
+            if (ini < genIni || fin > genFin) {
+                showModalError('schedErrorBox', `${nombreDia}: el horario debe estar dentro del límite general (${genIni} - ${genFin}).`);
+                return;
+            }
+            if (!Number.isFinite(intv) || intv < 15 || intv > 180) {
+                showModalError('schedErrorBox', `${nombreDia}: el bloque debe estar entre 15 y 180 minutos.`);
+                return;
+            }
+            if (act && (!Number.isFinite(cap) || cap < 1 || cap > 20)) {
+                showModalError('schedErrorBox', `${nombreDia}: la capacidad debe estar entre 1 y 20.`);
+                return;
+            }
             reglas.push({
                 diaSemana: Number(row.getAttribute('data-dia')),
-                horaInicio: row.querySelector('.sched-ini').value,
-                horaFin: row.querySelector('.sched-fin').value,
-                intervaloMinutos: Number(row.querySelector('.sched-int').value),
-                capacidad: Number(row.querySelector('.sched-cap').value),
-                activo: row.querySelector('.sched-act').checked
+                horaInicio: ini,
+                horaFin: fin,
+                intervaloMinutos: intv,
+                capacidad: Math.max(1, cap || 1),
+                activo: act
             });
-        });
+        }
         const res = await fetch(`/api/servicios/${id}/horarios`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
@@ -1915,7 +1944,11 @@
             return;
         }
         closeAdminModals();
-        showToast('Horarios Guardados', 'Las franjas horarias del servicio fueron actualizadas.');
+        if (Array.isArray(data.advertencias) && data.advertencias.length > 0) {
+            showToast('Horarios Guardados (con avisos)', `${data.advertencias.length} cita(s) existente(s) quedaron fuera del nuevo horario: ${data.advertencias[0]}`);
+        } else {
+            showToast('Horarios Guardados', 'Las franjas horarias del servicio fueron actualizadas.');
+        }
     }
 
     function toggleBlockHours(todoElDia) {

@@ -16,6 +16,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -41,8 +42,15 @@ public class CitaServicio {
 
     @Transactional
     public synchronized Cita crearCita(SolicitudCitaDto dto, UsuarioAutenticado usuarioActual) {
-        List<Servicio> servicios = servicioRepositorio.findAllById(dto.getServicioIds()).stream()
-                .filter(Servicio::isActivo)
+        Map<Long, Servicio> mapaServicios = new java.util.HashMap<>();
+        for (Servicio s : servicioRepositorio.findAllById(dto.getServicioIds())) {
+            if (s.isActivo()) {
+                mapaServicios.put(s.getId(), s);
+            }
+        }
+        List<Servicio> servicios = dto.getServicioIds().stream()
+                .map(mapaServicios::get)
+                .filter(java.util.Objects::nonNull)
                 .toList();
         if (servicios.isEmpty()) {
             throw new IllegalArgumentException("Los servicios seleccionados no existen o no están disponibles.");

@@ -18,9 +18,11 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeSet;
 
 @Service
@@ -46,15 +48,18 @@ public class DisponibilidadServicio {
         this.servicioRepositorio = servicioRepositorio;
     }
 
-    public int[] horarioAtencion(LocalDate fecha) {
-        DayOfWeek dia = fecha.getDayOfWeek();
-        if (dia == DayOfWeek.SUNDAY) {
+    public static int[] horarioAtencionDia(short diaSemana) {
+        if (diaSemana == DayOfWeek.SUNDAY.getValue()) {
             return new int[]{10 * 60, 16 * 60};
         }
-        if (dia == DayOfWeek.SATURDAY) {
-            return new int[]{9 * 60, 18 * 60};
+        if (diaSemana == DayOfWeek.SATURDAY.getValue()) {
+            return new int[]{9 * 60, 19 * 60};
         }
         return new int[]{9 * 60, 20 * 60};
+    }
+
+    public int[] horarioAtencion(LocalDate fecha) {
+        return horarioAtencionDia((short) fecha.getDayOfWeek().getValue());
     }
 
     public static int convertirAMinutos(String horaTexto) {
@@ -77,6 +82,9 @@ public class DisponibilidadServicio {
         return String.format("%02d:%02d %s", hora12, minutosTotales % 60, hora24 >= 12 ? "p.m." : "a.m.");
     }
 
+    private record VentanaServicio(Long servicioId, int duracion, int inicio, int fin, int intervalo, int capacidad, boolean tieneRegla) {}
+    private record TramoCita(Long servicioId, int inicio, int fin) {}
+
     @Transactional(readOnly = true)
     public List<Map<String, Object>> obtenerHorarios(LocalDate fecha, int duracion, Long excluirCitaId) {
         return obtenerHorarios(fecha, duracion, excluirCitaId, null);
@@ -84,18 +92,24 @@ public class DisponibilidadServicio {
 
     @Transactional(readOnly = true)
     public List<Map<String, Object>> obtenerHorarios(LocalDate fecha, int duracion, Long excluirCitaId, List<Long> servicioIds) {
-        int duracionEfectiva = resolverDuracionEfectiva(duracion, servicioIds);
-        if (duracionEfectiva <= 0) {
+        int[] horarioGeneral = horarioAtencion(fecha);
+        List<VentanaServicio> plan = construirPlanServicios(fecha, duracion, servicioIds, horarioGeneral);
+        if (plan.isEmpty()) {
             return List.of();
         }
 
-        int[] reglas = resolverReglasDia(fecha, servicioIds);
-        int inicioDia = reglas[0];
-        int finDia = reglas[1];
-        int capacidad = reglas[2];
-        int paso = reglas[3];
+        int duracionTotal = plan.stream().mapToInt(VentanaServicio::duracion).sum();
+        if (duracionTotal <= 0 || horarioGeneral[0] + duracionTotal > horarioGeneral[1]) {
+            return List.of();
+        }
 
-        if (finDia <= inicioDia || inicioDia + duracionEfectiva > finDia) {
+        boolean usaReglasExplicitas = plan.stream().anyMatch(VentanaServicio::tieneRegla);
+        int paso = calcularPasoGeneracion(plan, usaReglasExplicitas);
+
+        VentanaServicio primero = plan.get(0);
+        int inicioGeneracion = primero.inicio();
+        int finGeneracion = Math.min(horarioGeneral[1] - duracionTotal, primero.fin() - primero.duracion());
+        if (finGeneracion < inicioGeneracion) {
             return List.of();
         }
 
@@ -103,36 +117,39 @@ public class DisponibilidadServicio {
         int minutosAhora = minutosActualesLima();
         List<BloqueoAgenda> bloqueos = bloqueoAgendaRepositorio.findByFecha(fecha);
         List<Cita> citasActivas = obtenerCitasActivas(fecha, excluirCitaId);
+        List<List<TramoCita>> tramosCitas = citasActivas.stream().map(this::extraerTramosCita).toList();
 
         TreeSet<Integer> candidatos = new TreeSet<>();
-        for (int t = inicioDia; t + duracionEfectiva <= finDia; t += paso) {
+        for (int t = inicioGeneracion; t <= finGeneracion; t += paso) {
             candidatos.add(t);
         }
-        for (Cita c : citasActivas) {
-            int finCita = convertirAMinutos(c.getHoraCita()) + Math.max(c.getDuracionTotalMinutos(), 1);
-            if (finCita >= inicioDia && finCita + duracionEfectiva <= finDia) {
-                candidatos.add(finCita);
+        if (!usaReglasExplicitas || paso <= PASO_DINAMICO_MINUTOS) {
+            for (Cita c : citasActivas) {
+                int finCita = convertirAMinutos(c.getHoraCita()) + Math.max(c.getDuracionTotalMinutos(), 1);
+                if (finCita >= inicioGeneracion && finCita <= finGeneracion) {
+                    candidatos.add(finCita);
+                }
             }
-        }
-        for (BloqueoAgenda b : bloqueos) {
-            if (!b.isTodoElDia() && b.getHoraFin() != null) {
-                int bFin = b.getHoraFin().getHour() * 60 + b.getHoraFin().getMinute();
-                if (bFin >= inicioDia && bFin + duracionEfectiva <= finDia) {
-                    candidatos.add(bFin);
+            for (BloqueoAgenda b : bloqueos) {
+                if (!b.isTodoElDia() && b.getHoraFin() != null) {
+                    int bFin = b.getHoraFin().getHour() * 60 + b.getHoraFin().getMinute();
+                    if (bFin >= inicioGeneracion && bFin <= finGeneracion) {
+                        candidatos.add(bFin);
+                    }
                 }
             }
         }
 
         List<Map<String, Object>> resultado = new ArrayList<>();
         for (int inicioBloque : candidatos) {
-            int finBloque = inicioBloque + duracionEfectiva;
-            String motivo = evaluarDisponibilidadBloque(
-                    fecha, inicioBloque, finBloque, hoy, minutosAhora, capacidad, bloqueos, citasActivas);
+            int finBloque = inicioBloque + duracionTotal;
+            String motivo = evaluarDisponibilidadPlan(
+                    fecha, inicioBloque, finBloque, horarioGeneral, plan, hoy, minutosAhora, bloqueos, tramosCitas);
 
             Map<String, Object> bloque = new LinkedHashMap<>();
             bloque.put("hora", formatearHora(inicioBloque));
             bloque.put("horaFin", formatearHora(finBloque));
-            bloque.put("duracionMinutos", duracionEfectiva);
+            bloque.put("duracionMinutos", duracionTotal);
             bloque.put("disponible", motivo.isEmpty());
             bloque.put("motivo", motivo);
             resultado.add(bloque);
@@ -148,67 +165,131 @@ public class DisponibilidadServicio {
     @Transactional(readOnly = true)
     public boolean estaDisponible(LocalDate fecha, String hora, int duracion, Long excluirCitaId, List<Long> servicioIds) {
         try {
-            int duracionEfectiva = resolverDuracionEfectiva(duracion, servicioIds);
-            if (duracionEfectiva <= 0) {
+            int[] horarioGeneral = horarioAtencion(fecha);
+            List<VentanaServicio> plan = construirPlanServicios(fecha, duracion, servicioIds, horarioGeneral);
+            if (plan.isEmpty()) {
+                return false;
+            }
+            int duracionTotal = plan.stream().mapToInt(VentanaServicio::duracion).sum();
+            if (duracionTotal <= 0) {
                 return false;
             }
             int inicioBloque = convertirAMinutos(hora);
-            int finBloque = inicioBloque + duracionEfectiva;
-            int[] reglas = resolverReglasDia(fecha, servicioIds);
-            if (reglas[1] <= reglas[0] || inicioBloque < reglas[0] || finBloque > reglas[1]) {
+            int finBloque = inicioBloque + duracionTotal;
+            if (inicioBloque < horarioGeneral[0] || finBloque > horarioGeneral[1]) {
                 return false;
             }
             LocalDate hoy = LocalDate.now(ZONA_LIMA);
             int minutosAhora = minutosActualesLima();
             List<BloqueoAgenda> bloqueos = bloqueoAgendaRepositorio.findByFecha(fecha);
-            List<Cita> citasActivas = obtenerCitasActivas(fecha, excluirCitaId);
-            return evaluarDisponibilidadBloque(
-                    fecha, inicioBloque, finBloque, hoy, minutosAhora, reglas[2], bloqueos, citasActivas).isEmpty();
+            List<List<TramoCita>> tramosCitas = obtenerCitasActivas(fecha, excluirCitaId).stream()
+                    .map(this::extraerTramosCita)
+                    .toList();
+            return evaluarDisponibilidadPlan(
+                    fecha, inicioBloque, finBloque, horarioGeneral, plan, hoy, minutosAhora, bloqueos, tramosCitas).isEmpty();
         } catch (RuntimeException ex) {
             return false;
         }
     }
 
-    private int resolverDuracionEfectiva(int duracionSolicitada, List<Long> servicioIds) {
-        if (servicioIds != null && !servicioIds.isEmpty()) {
-            List<Servicio> servicios = servicioRepositorio.findAllById(servicioIds);
-            int suma = servicios.stream()
-                    .filter(Servicio::isActivo)
-                    .mapToInt(Servicio::getDuracionMinutos)
-                    .sum();
-            if (suma > 0) {
-                return suma;
+    private List<VentanaServicio> construirPlanServicios(LocalDate fecha, int duracionSolicitada,
+                                                         List<Long> servicioIds, int[] horarioGeneral) {
+        if (servicioIds == null || servicioIds.isEmpty()) {
+            if (duracionSolicitada <= 0) {
+                return List.of();
+            }
+            return List.of(new VentanaServicio(null, duracionSolicitada, horarioGeneral[0], horarioGeneral[1],
+                    PASO_DINAMICO_MINUTOS, capacidadPorDefecto, false));
+        }
+
+        Map<Long, Servicio> mapaServicios = new HashMap<>();
+        for (Servicio s : servicioRepositorio.findAllById(servicioIds)) {
+            if (s.isActivo()) {
+                mapaServicios.put(s.getId(), s);
             }
         }
-        return Math.max(duracionSolicitada, 0);
+        List<Servicio> ordenados = servicioIds.stream()
+                .map(mapaServicios::get)
+                .filter(Objects::nonNull)
+                .toList();
+        if (ordenados.isEmpty()) {
+            return List.of();
+        }
+
+        short diaSemana = (short) fecha.getDayOfWeek().getValue();
+        Map<Long, HorarioServicio> mapaReglas = new HashMap<>();
+        for (HorarioServicio r : horarioServicioRepositorio.findByServicioIdInAndDiaSemana(servicioIds, diaSemana)) {
+            if (r.getServicio() != null && r.getServicio().getId() != null) {
+                mapaReglas.put(r.getServicio().getId(), r);
+            }
+        }
+
+        List<VentanaServicio> plan = new ArrayList<>();
+        for (Servicio s : ordenados) {
+            HorarioServicio regla = mapaReglas.get(s.getId());
+            if (regla != null && !regla.isActivo()) {
+                return List.of();
+            }
+            int ini = horarioGeneral[0];
+            int fin = horarioGeneral[1];
+            int intervalo = PASO_DINAMICO_MINUTOS;
+            int capacidad = capacidadPorDefecto;
+            boolean tieneRegla = false;
+            if (regla != null) {
+                int rIni = regla.getHoraInicio().getHour() * 60 + regla.getHoraInicio().getMinute();
+                int rFin = regla.getHoraFin().getHour() * 60 + regla.getHoraFin().getMinute();
+                ini = Math.max(horarioGeneral[0], rIni);
+                fin = Math.min(horarioGeneral[1], rFin);
+                intervalo = Math.max(5, regla.getIntervaloMinutos());
+                capacidad = Math.max(1, regla.getCapacidad());
+                tieneRegla = true;
+            }
+            if (fin - ini < s.getDuracionMinutos()) {
+                return List.of();
+            }
+            plan.add(new VentanaServicio(s.getId(), s.getDuracionMinutos(), ini, fin, intervalo, capacidad, tieneRegla));
+        }
+        return plan;
     }
 
-    private int[] resolverReglasDia(LocalDate fecha, List<Long> servicioIds) {
-        int[] horario = horarioAtencion(fecha);
-        int capacidad = capacidadPorDefecto;
-        int paso = PASO_DINAMICO_MINUTOS;
-
-        if (servicioIds != null && !servicioIds.isEmpty()) {
-            short diaSemana = (short) fecha.getDayOfWeek().getValue();
-            List<HorarioServicio> reglas = horarioServicioRepositorio
-                    .findByServicioIdInAndDiaSemanaAndActivoTrue(servicioIds, diaSemana);
-
-            if (!reglas.isEmpty()) {
-                int inicioMin = reglas.stream()
-                        .mapToInt(r -> r.getHoraInicio().getHour() * 60 + r.getHoraInicio().getMinute())
-                        .max()
-                        .orElse(horario[0]);
-                int finMax = reglas.stream()
-                        .mapToInt(r -> r.getHoraFin().getHour() * 60 + r.getHoraFin().getMinute())
-                        .min()
-                        .orElse(horario[1]);
-                horario = new int[]{inicioMin, finMax};
-                capacidad = reglas.stream().mapToInt(HorarioServicio::getCapacidad).min().orElse(capacidad);
-                int intervaloRegla = reglas.stream().mapToInt(HorarioServicio::getIntervaloMinutos).min().orElse(paso);
-                paso = Math.max(5, Math.min(PASO_DINAMICO_MINUTOS, intervaloRegla));
+    private int calcularPasoGeneracion(List<VentanaServicio> plan, boolean usaReglasExplicitas) {
+        if (!usaReglasExplicitas) {
+            return PASO_DINAMICO_MINUTOS;
+        }
+        int paso = 0;
+        for (VentanaServicio v : plan) {
+            if (v.tieneRegla()) {
+                paso = (paso == 0) ? v.intervalo() : mcd(paso, v.intervalo());
             }
         }
-        return new int[]{horario[0], horario[1], capacidad, paso};
+        return Math.max(5, paso == 0 ? PASO_DINAMICO_MINUTOS : paso);
+    }
+
+    private int mcd(int a, int b) {
+        int x = Math.abs(a);
+        int y = Math.abs(b);
+        while (y != 0) {
+            int tmp = x % y;
+            x = y;
+            y = tmp;
+        }
+        return Math.max(1, x);
+    }
+
+    private List<TramoCita> extraerTramosCita(Cita cita) {
+        int cursor = convertirAMinutos(cita.getHoraCita());
+        List<Servicio> srvs = cita.getServicios();
+        if (srvs == null || srvs.isEmpty()) {
+            int dur = Math.max(cita.getDuracionTotalMinutos(), 1);
+            return List.of(new TramoCita(null, cursor, cursor + dur));
+        }
+        List<TramoCita> tramos = new ArrayList<>();
+        for (Servicio s : srvs) {
+            int dur = Math.max(s.getDuracionMinutos(), 1);
+            tramos.add(new TramoCita(s.getId(), cursor, cursor + dur));
+            cursor += dur;
+        }
+        return tramos;
     }
 
     private List<Cita> obtenerCitasActivas(LocalDate fecha, Long excluirCitaId) {
@@ -224,16 +305,20 @@ public class DisponibilidadServicio {
         return ahora.getHour() * 60 + ahora.getMinute();
     }
 
-    private String evaluarDisponibilidadBloque(LocalDate fecha,
-                                               int inicioBloque,
-                                               int finBloque,
-                                               LocalDate hoy,
-                                               int minutosAhora,
-                                               int capacidad,
-                                               List<BloqueoAgenda> bloqueos,
-                                               List<Cita> citasActivas) {
+    private String evaluarDisponibilidadPlan(LocalDate fecha,
+                                            int inicioBloque,
+                                            int finBloque,
+                                            int[] horarioGeneral,
+                                            List<VentanaServicio> plan,
+                                            LocalDate hoy,
+                                            int minutosAhora,
+                                            List<BloqueoAgenda> bloqueos,
+                                            List<List<TramoCita>> tramosCitas) {
         if (fecha.isBefore(hoy) || (fecha.equals(hoy) && inicioBloque <= minutosAhora)) {
             return "Horario pasado";
+        }
+        if (inicioBloque < horarioGeneral[0] || finBloque > horarioGeneral[1]) {
+            return "Fuera de horario general";
         }
         for (BloqueoAgenda b : bloqueos) {
             if (b.isTodoElDia()) {
@@ -247,13 +332,22 @@ public class DisponibilidadServicio {
                 }
             }
         }
-        long traslapes = citasActivas.stream().filter(c -> {
-            int inicioCita = convertirAMinutos(c.getHoraCita());
-            int finCita = inicioCita + Math.max(c.getDuracionTotalMinutos(), 1);
-            return inicioBloque < finCita && inicioCita < finBloque;
-        }).count();
-        if (traslapes >= capacidad) {
-            return "Ocupado";
+        int cursor = inicioBloque;
+        for (VentanaServicio v : plan) {
+            int tramoInicio = cursor;
+            int tramoFin = cursor + v.duracion();
+            if (tramoInicio < v.inicio() || tramoFin > v.fin()) {
+                return "Fuera de horario del servicio";
+            }
+            long traslapes = tramosCitas.stream()
+                    .filter(lista -> lista.stream().anyMatch(t ->
+                            (t.servicioId() == null || v.servicioId() == null || t.servicioId().equals(v.servicioId()))
+                                    && tramoInicio < t.fin() && t.inicio() < tramoFin))
+                    .count();
+            if (traslapes >= v.capacidad()) {
+                return "Ocupado";
+            }
+            cursor = tramoFin;
         }
         return "";
     }
