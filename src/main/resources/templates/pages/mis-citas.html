@@ -286,11 +286,13 @@
                         <td style="text-align:right;">
                             <button type="button"
                                     class="btn-cancelar-cita"
-                                    th:if="${c.estado.name() == 'PENDIENTE' or c.estado.name() == 'CONFIRMADA'}"
-                                    th:onclick="|abrirModalCancelarCita(${c.id}, '${c.codigo}')|">
+                                    th:if="${c.estado.name() == 'PENDIENTE' or c.estado.name() == 'CONFIRMADA' or c.estado.name() == 'REPROGRAMADA'}"
+                                    th:data-id="${c.id}"
+                                    th:data-codigo="${c.codigo}"
+                                    onclick="abrirModalCancelarDesdeBtn(this)">
                                 Cancelar cita
                             </button>
-                            <span th:unless="${c.estado.name() == 'PENDIENTE' or c.estado.name() == 'CONFIRMADA'}" class="text-xs text-muted">—</span>
+                            <span th:unless="${c.estado.name() == 'PENDIENTE' or c.estado.name() == 'CONFIRMADA' or c.estado.name() == 'REPROGRAMADA'}" class="text-xs text-muted">—</span>
                         </td>
                     </tr>
                     <tr id="filaSinResultadosFiltro" class="d-none">
@@ -349,6 +351,12 @@
 
         const emptyRow = document.getElementById('filaSinResultadosFiltro');
         if (emptyRow) emptyRow.classList.toggle('d-none', visibles > 0);
+    }
+
+    function abrirModalCancelarDesdeBtn(btn) {
+        const id = btn?.getAttribute('data-id');
+        const codigo = btn?.getAttribute('data-codigo') || '';
+        abrirModalCancelarCita(id, codigo);
     }
 
     function abrirModalCancelarCita(id, codigo) {
