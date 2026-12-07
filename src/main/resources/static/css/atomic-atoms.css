@@ -498,6 +498,22 @@ textarea:focus-visible {
     flex-wrap: wrap;
 }
 
+.client-topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-left: auto;
+}
+
+.client-topbar-greeting {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 180px;
+}
+
 .client-nav-pill {
     display: inline-flex;
     align-items: center;
@@ -512,6 +528,38 @@ textarea:focus-visible {
     font-weight: var(--font-weight-semibold);
     text-decoration: none;
     transition: all var(--motion-fast) var(--ease-out);
+}
+
+@media (max-width: 900px) {
+    .client-topbar-inner {
+        padding: 0.65rem 1rem;
+        gap: 0.55rem;
+    }
+    .client-topbar-user {
+        margin-left: auto;
+    }
+    .client-topbar-nav {
+        order: 3;
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+    }
+    .client-topbar-nav::-webkit-scrollbar {
+        display: none;
+    }
+    .client-nav-pill {
+        flex-shrink: 0;
+        padding: 0.4rem 0.82rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .client-topbar-greeting {
+        max-width: 112px;
+    }
 }
 
 .client-nav-pill:hover {

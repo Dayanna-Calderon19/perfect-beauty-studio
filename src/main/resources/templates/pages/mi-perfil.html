@@ -16,6 +16,10 @@
         *, *::before, *::after {
             box-sizing: border-box;
         }
+        html, body {
+            max-width: 100%;
+            overflow-x: clip;
+        }
         body {
             background: var(--color-bg-body);
             color: var(--color-text-dark);
@@ -28,6 +32,7 @@
         .perfil-shell {
             max-width: 1060px;
             width: 100%;
+            min-width: 0;
             margin: 0 auto;
             padding: 2rem 1.5rem 3.5rem;
             flex: 1;
@@ -141,9 +146,11 @@
             <span class="brand-figma-title">Perfect Beauty</span>
             <span class="brand-figma-sub">CHICLAYO · MI CUENTA</span>
         </a>
-        <div class="client-topbar-nav">
-            <span class="text-xs text-muted" style="margin-right:4px;">Hola, <strong class="text-dark" th:text="${usuarioActual.nombreCompleto}">Cliente</strong></span>
+        <div class="client-topbar-user">
+            <span class="client-topbar-greeting">Hola, <strong class="text-dark" th:text="${usuarioActual.nombreCompleto}">Cliente</strong></span>
             <th:block th:replace="~{fragments/organisms/notificaciones :: bell}"></th:block>
+        </div>
+        <div class="client-topbar-nav">
             <a th:href="@{/}" class="client-nav-pill">Inicio</a>
             <a th:href="@{/reservar}" class="client-nav-pill">Nueva reserva</a>
             <a th:if="${!usuarioActual.esAdmin()}" th:href="@{/mis-citas}" class="client-nav-pill">Mis citas</a>

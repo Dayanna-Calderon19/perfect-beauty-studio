@@ -14,6 +14,10 @@
     <link rel="stylesheet" th:href="@{/css/atomic-organisms.css}">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            max-width: 100%;
+            overflow-x: clip;
+        }
         body {
             font-family: var(--font-body);
             background-color: var(--color-bg-body);
@@ -358,19 +362,34 @@
                 box-shadow: 12px 0 36px rgba(30,22,16,0.18);
             }
             .admin-sidebar-figma.open { transform: translateX(0); visibility: visible; pointer-events: auto; }
-            .admin-main-viewport { margin-left: 0; padding: var(--space-4); width: 100%; }
-            .admin-topbar-nav { padding: 10px 14px; margin-bottom: 16px; position: sticky; top: 10px; z-index: 90; }
+            .admin-main-viewport { margin-left: 0; padding: 0 var(--space-4) var(--space-6); width: 100%; min-width: 0; }
+            .admin-topbar-nav {
+                padding: 10px 14px;
+                margin-bottom: 16px;
+                position: sticky;
+                top: 0;
+                z-index: 900;
+                border-radius: 0 0 16px 16px;
+                border-top: none;
+                flex-wrap: nowrap;
+                gap: 8px;
+                box-shadow: 0 6px 18px rgba(30, 22, 16, 0.08);
+            }
             .schedule-row-edit { grid-template-columns: 1fr 1fr; }
             .bloqueos-grid-layout,
             .nueva-reserva-grid-admin { grid-template-columns: 1fr; }
             .schedule-row-header { display: none !important; }
         }
         @media (max-width: 640px) {
-            .admin-main-viewport { padding: 12px; }
-            .card-surface-box { padding: 16px !important; border-radius: 14px; }
+            .admin-main-viewport { padding: 0 12px 24px; }
+            .admin-topbar-nav { padding: 8px 10px; margin: 0 -12px 14px; border-radius: 0; border-left: none; border-right: none; gap: 6px; }
+            .admin-topbar-left, .admin-topbar-right { gap: 6px !important; min-width: 0; flex-wrap: nowrap !important; }
+            .admin-topbar-module { max-width: 96px; font-size: 0.88rem; }
+            .card-surface-box { padding: 16px !important; border-radius: 14px; min-width: 0; max-width: 100%; }
             .admin-topbar-date { display: none !important; }
-            .admin-topbar-site-btn { padding: 6px 10px !important; font-size: 0.72rem !important; }
-            .user-pill-name { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .admin-topbar-site-btn { padding: 5px 9px !important; font-size: 0.7rem !important; white-space: nowrap; }
+            .user-pill-btn { padding: 4px 8px 4px 5px; gap: 5px; }
+            .user-pill-name { display: none; }
             .admin-filter-input, .admin-filter-select { max-width: 100%; min-width: 0; }
             .admin-data-table th, .admin-data-table td { padding: 10px 8px; font-size: 0.78rem; }
             .pagination-bar { justify-content: center; text-align: center; }
@@ -447,7 +466,7 @@
 
     <!-- NAVBAR SUPERIOR ADMIN -->
     <header class="admin-topbar-nav">
-        <div class="d-flex items-center gap-3" style="flex-wrap:wrap;">
+        <div class="d-flex items-center gap-3 admin-topbar-left" style="flex-wrap:wrap;">
             <button type="button" id="adminMobileMenuBtn" class="admin-mobile-toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="adminSidebarDrawer" onclick="openAdminSidebar()">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
             </button>
@@ -459,7 +478,7 @@
             </div>
         </div>
 
-        <div class="d-flex items-center gap-3">
+        <div class="d-flex items-center gap-3 admin-topbar-right">
             <th:block th:replace="~{fragments/organisms/notificaciones :: bell}"></th:block>
             <div class="user-menu-wrap" id="adminUserMenuWrap">
             <button type="button" class="user-pill-btn" onclick="toggleAdminUserMenu(event)">

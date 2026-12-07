@@ -19,13 +19,14 @@
 
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        html { scroll-behavior: smooth; }
+        html { scroll-behavior: smooth; max-width: 100%; overflow-x: clip; }
         body {
             font-family: var(--font-body);
             background-color: var(--color-bg-cream);
             color: var(--color-text-dark);
             line-height: var(--leading-normal);
-            overflow-x: hidden;
+            max-width: 100%;
+            overflow-x: clip;
             -webkit-font-smoothing: antialiased;
         }
 
@@ -400,10 +401,18 @@
         .time-slots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--space-2); }
         .time-chip.disabled, .time-chip:disabled { opacity: 0.45; cursor: not-allowed; text-decoration: line-through; background-color: var(--color-bg-subtle); border-color: var(--color-border); }
 
-        @media (max-width: 768px) {
+        @media (max-width: 900px) {
             .contact-grid-2col,
             .banner-confidence-grid {
                 grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .banner-confidence-left {
+                padding: 24px 20px;
+                min-height: 0;
+            }
+            .contact-section-wrap {
+                padding: var(--space-10) var(--space-4) var(--space-12);
             }
         }
     </style>
@@ -432,14 +441,14 @@
             </nav>
 
             <div class="d-flex items-center gap-3">
+                <th:block th:if="${usuarioActual != null}">
+                    <th:block th:replace="~{fragments/organisms/notificaciones :: bell}"></th:block>
+                </th:block>
                 <div class="desktop-auth-actions d-flex items-center gap-3">
                     <a th:if="${usuarioActual == null}" th:href="@{/iniciar-sesion}" class="btn-act btn-act-reschedule btn-admin-nav" title="Iniciar sesión">
                         Iniciar sesión
                     </a>
 
-                    <th:block th:if="${usuarioActual != null}">
-                        <th:block th:replace="~{fragments/organisms/notificaciones :: bell}"></th:block>
-                    </th:block>
                     <div th:if="${usuarioActual != null}" class="user-menu-wrap" id="userMenuWrap">
                         <button type="button" class="user-pill-btn" onclick="toggleUserDropdown(event)" aria-expanded="false">
                             <span class="user-avatar-circle js-user-avatar-initial" th:text="${#strings.substring(usuarioActual.nombreCompleto, 0, 1)}">U</span>
