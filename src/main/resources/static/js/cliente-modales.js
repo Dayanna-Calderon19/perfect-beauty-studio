@@ -277,19 +277,17 @@
             grid.innerHTML = '<span class="text-xs text-muted">Sin horarios disponibles este día. Elige otra fecha.</span>';
             return;
         }
-        slots.forEach(s => {
+        libres.forEach(s => {
             const b = document.createElement('button');
             b.type = 'button';
-            b.className = 'time-chip' + (s.disponible ? '' : ' disabled');
+            b.className = 'time-chip';
             b.textContent = s.hora;
-            if (!s.disponible) b.disabled = true;
-            else {
-                b.onclick = () => {
-                    horaEl.value = s.hora;
-                    grid.querySelectorAll('.time-chip').forEach(c => c.classList.remove('active'));
-                    b.classList.add('active');
-                };
-            }
+            b.title = s.horaFin ? `Finaliza a las ${s.horaFin}` : '';
+            b.onclick = () => {
+                horaEl.value = s.hora;
+                grid.querySelectorAll('.time-chip').forEach(c => c.classList.remove('active'));
+                b.classList.add('active');
+            };
             grid.appendChild(b);
         });
     }

@@ -632,6 +632,14 @@
         return { total, mins, count: carrito.size };
     }
 
+    function formatearDuracion(mins) {
+        const m = Number(mins) || 0;
+        if (m < 60) return `${m} min`;
+        const h = Math.floor(m / 60);
+        const rem = m % 60;
+        return rem === 0 ? `${m} min (${h} h)` : `${m} min (${h} h ${rem} min)`;
+    }
+
     function agregarServicioDesdeSelect(sel) {
         const id = Number(sel.value);
         if (!id) return;
@@ -641,6 +649,7 @@
             localStorage.setItem('pbs_carrito_pendiente', JSON.stringify(Array.from(carrito.keys())));
             renderizarCarrito();
             mostrarErrorPaso(1, '');
+            if (document.getElementById('resFecha')?.value) cargarHorariosReserva();
         }
         sel.value = '';
     }
@@ -649,6 +658,7 @@
         carrito.delete(Number(id));
         localStorage.setItem('pbs_carrito_pendiente', JSON.stringify(Array.from(carrito.keys())));
         renderizarCarrito();
+        if (document.getElementById('resFecha')?.value) cargarHorariosReserva();
     }
 
     function renderizarCarrito() {
@@ -672,7 +682,7 @@
         }
         document.getElementById('warnDuracionExten').classList.toggle('visible', t.mins > 360);
         document.getElementById('sumCantidad').textContent = t.count;
-        document.getElementById('sumDuracion').textContent = `${t.mins} min`;
+        document.getElementById('sumDuracion').textContent = formatearDuracion(t.mins);
         document.getElementById('sumTotal').textContent = `S/ ${t.total.toFixed(2)}`;
         document.getElementById('mobileSumTotal').textContent = `S/ ${t.total.toFixed(2)}`;
         document.getElementById('sumFecha').textContent = document.getElementById('resFecha').value || '-';
@@ -688,7 +698,13 @@
         document.getElementById('sumFecha').textContent = fechaEl.value || '-';
         if (!fechaEl.value) return;
 
-        const duracion = Math.max(totalesCarrito().mins, 60);
+        const duracion = totalesCarrito().mins;
+        if (duracion <= 0) {
+            grid.innerHTML = '';
+            msg.textContent = 'Selecciona al menos un servicio para consultar horarios.';
+            nextBtn.classList.add('d-none');
+            return;
+        }
         const idsParam = Array.from(carrito.keys()).join(',');
         const qIds = idsParam ? `&servicioIds=${idsParam}` : '';
 
@@ -702,29 +718,31 @@
         }
 
         grid.innerHTML = '';
-        slots.forEach(x => {
+        libres.forEach(x => {
             const b = document.createElement('button');
             b.type = 'button';
             b.className = 'time-chip' + (x.hora === horaEl.value ? ' active' : '');
             b.textContent = x.hora;
-            if (!x.disponible) {
-                b.disabled = true;
-                b.title = x.motivo;
-            } else {
-                b.onclick = () => {
-                    horaEl.value = x.hora;
-                    document.getElementById('sumHora').textContent = x.hora;
-                    grid.querySelectorAll('.time-chip').forEach(c => c.classList.remove('active'));
-                    b.classList.add('active');
-                    mostrarErrorPaso(2, '');
-                };
-            }
+            b.title = x.horaFin ? `Finaliza a las ${x.horaFin}` : '';
+            b.onclick = () => {
+                horaEl.value = x.hora;
+                document.getElementById('sumHora').textContent = x.horaFin ? `${x.hora} - ${x.horaFin}` : x.hora;
+                grid.querySelectorAll('.time-chip').forEach(c => c.classList.remove('active'));
+                b.classList.add('active');
+                msg.textContent = x.horaFin
+                    ? `Turno seleccionado: ${x.hora} → ${x.horaFin} (${formatearDuracion(x.duracionMinutos || duracion)})`
+                    : `${libres.length} horario(s) disponible(s).`;
+                mostrarErrorPaso(2, '');
+            };
             grid.appendChild(b);
         });
 
+        const selectedSlot = libres.find(x => x.hora === horaEl.value);
         msg.textContent = libres.length === 0
             ? 'Este día ya no tiene turnos libres para la duración de tus servicios.'
-            : `${libres.length} horario(s) disponible(s).`;
+            : (selectedSlot && selectedSlot.horaFin
+                ? `Turno seleccionado: ${selectedSlot.hora} → ${selectedSlot.horaFin} (${formatearDuracion(selectedSlot.duracionMinutos || duracion)})`
+                : `${libres.length} horario(s) disponible(s) para ${formatearDuracion(duracion)}.`);
         nextBtn.classList.toggle('d-none', libres.length > 0);
     }
 
@@ -734,7 +752,7 @@
         d.setDate(d.getDate() + 1);
         const p = n => String(n).padStart(2, '0');
         const desde = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-        const duracion = Math.max(totalesCarrito().mins, 60);
+        const duracion = totalesCarrito().mins;
         const idsParam = Array.from(carrito.keys()).join(',');
         const qIds = idsParam ? `&servicioIds=${idsParam}` : '';
         const res = await fetch(`/api/disponibilidad/dias?from=${desde}&days=60&duration=${duracion}${qIds}`);
@@ -913,7 +931,7 @@
         document.getElementById('revServiciosLista').innerHTML = Array.from(carrito.values())
             .map(s => `<div style="display:flex;justify-content:space-between;"><span>${s.nombre} (${s.duracionMinutos} min)</span><strong>S/ ${Number(s.precio).toFixed(2)}</strong></div>`)
             .join('');
-        document.getElementById('revDuracion').textContent = `${t.mins} min`;
+        document.getElementById('revDuracion').textContent = formatearDuracion(t.mins);
         document.getElementById('revTotal').textContent = `S/ ${t.total.toFixed(2)}`;
 
         const fecha = document.getElementById('resFecha').value;

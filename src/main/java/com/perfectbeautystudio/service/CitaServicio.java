@@ -41,9 +41,11 @@ public class CitaServicio {
 
     @Transactional
     public synchronized Cita crearCita(SolicitudCitaDto dto, UsuarioAutenticado usuarioActual) {
-        List<Servicio> servicios = servicioRepositorio.findAllById(dto.getServicioIds());
+        List<Servicio> servicios = servicioRepositorio.findAllById(dto.getServicioIds()).stream()
+                .filter(Servicio::isActivo)
+                .toList();
         if (servicios.isEmpty()) {
-            throw new IllegalArgumentException("Los servicios seleccionados no existen.");
+            throw new IllegalArgumentException("Los servicios seleccionados no existen o no están disponibles.");
         }
 
         BigDecimal total = servicios.stream()

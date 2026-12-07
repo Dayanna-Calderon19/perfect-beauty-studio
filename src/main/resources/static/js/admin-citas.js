@@ -226,6 +226,14 @@
         loadAdminNewAvailability();
     }
 
+    function formatDuracionAdmin(mins) {
+        const m = Number(mins) || 0;
+        if (m < 60) return `${m} min`;
+        const h = Math.floor(m / 60);
+        const rem = m % 60;
+        return rem === 0 ? `${m} min (${h} h)` : `${m} min (${h} h ${rem} min)`;
+    }
+
     function renderAdminCart() {
         const box = document.getElementById('adminCartList');
         const summary = document.getElementById('adminCartSummary');
@@ -247,7 +255,7 @@
             chip.innerHTML = `${s.nombre} (${s.duracion}m) <button type="button" style="border:none;background:none;cursor:pointer;font-weight:700;color:inherit;" onclick="window.citasUI.removeSrv(${s.id})">x</button>`;
             box.appendChild(chip);
         });
-        summary.textContent = `${adminCart.size} servicio(s) · ${mins} min · S/ ${total.toFixed(2)}`;
+        summary.textContent = `${adminCart.size} servicio(s) · ${formatDuracionAdmin(mins)} · S/ ${total.toFixed(2)}`;
     }
 
     function getAdminCartTotals() {
@@ -255,7 +263,7 @@
         adminCart.forEach(s => { mins += s.duracion; });
         return {
             ids: Array.from(adminCart.keys()),
-            duracion: Math.max(mins, 60)
+            duracion: mins
         };
     }
 
