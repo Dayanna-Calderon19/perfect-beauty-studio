@@ -398,3 +398,51 @@
     background-color: var(--color-status-danger);
     color: var(--color-white);
 }
+
+/* --- 8. CONTACT INFO ITEMS (SECCIÓN CONTÁCTANOS) --- */
+.contact-info-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+}
+
+.contact-info-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0.65rem 0.75rem;
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg-soft);
+    border: 1px solid var(--color-border-subtle);
+    transition: border-color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
+}
+
+.contact-info-item:hover {
+    border-color: var(--color-gold-primary);
+    transform: translateX(3px);
+}
+
+.contact-icon-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border-schedule);
+    color: var(--color-gold-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-sm);
+}
+
+.contact-info-link {
+    color: var(--color-text-body);
+    text-decoration: none;
+    transition: color var(--motion-fast) var(--ease-out);
+}
+
+.contact-info-link:hover {
+    color: var(--color-gold-primary);
+}
