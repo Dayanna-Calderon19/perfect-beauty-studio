@@ -853,65 +853,7 @@
     </main>
 
     <!-- ================= FOOTER FIGMA ================= -->
-    <footer class="footer-figma">
-        <div class="footer-container-figma">
-            <!-- Brand -->
-            <div>
-                <h4 class="font-heading text-xl text-white mb-1">
-                    Perfect Beauty Studio
-                </h4>
-                <p class="font-heading font-italic text-gold-accent text-md mb-3">
-                    Realza tu belleza, celebra tu esencia.
-                </p>
-                <span class="text-xs text-muted">RUC: 20615815692 · Chiclayo</span>
-            </div>
-
-            <!-- Menú -->
-            <div>
-                <h5 class="footer-col-title">MENÚ</h5>
-                <ul class="footer-nav-list">
-                    <li><a href="#inicio">Inicio</a></li>
-                    <li><a href="#servicios">Servicios</a></li>
-                    <li><a href="#nosotros">Nosotros</a></li>
-                    <li><a href="#contacto">Contacto</a></li>
-                </ul>
-            </div>
-
-            <!-- Contáctanos -->
-            <div>
-                <h5 class="footer-col-title">CONTÁCTANOS</h5>
-                <div class="footer-contact-item">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    <span>Av. Luis Gonzales 106, Chiclayo</span>
-                </div>
-                <div class="footer-contact-item">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72"></path></svg>
-                    <span>+51 901 769 355</span>
-                </div>
-                <div class="footer-contact-item">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                    <span>contacto@perfectbeauty.com</span>
-                </div>
-            </div>
-
-            <!-- Síguenos -->
-            <div>
-                <h5 class="footer-col-title">SÍGUENOS</h5>
-                <div class="footer-social-icons" style="display:flex; gap:12px;">
-                    <a href="https://facebook.com" target="_blank" rel="noopener" class="social-pill-btn" aria-label="Facebook" title="Facebook">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
-                    </a>
-                    <a href="https://instagram.com" target="_blank" rel="noopener" class="social-pill-btn" aria-label="Instagram" title="Instagram">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer-copy-text">
-            © 2026 Perfect Beauty · Todos los derechos reservados.
-        </div>
-    </footer>
+    <footer th:replace="~{fragments/organisms/footer :: footer}"></footer>
 
    
 <!-- ================= MODALS FIGMA (FRAMES 6, 7, 8, 9) ================= -->
@@ -1316,17 +1258,9 @@
                 <div class="flex-grow-1">
                     <h4 class="font-heading text-lg mb-2">Horario de atención</h4>
                     <div class="schedule-times-grid">
-                        <div class="schedule-time-item">
-                            <h5>Lunes - Viernes</h5>
-                            <p>9:00 a.m. - 8:00 p.m.</p>
-                        </div>
-                        <div class="schedule-time-item">
-                            <h5>Sábados</h5>
-                            <p>9:00 a.m. - 6:00 p.m.</p>
-                        </div>
-                        <div class="schedule-time-item">
-                            <h5>Domingos</h5>
-                            <p>10:00 a.m. - 4:00 p.m.</p>
+                        <div class="schedule-time-item" th:each="item : ${horarioGeneralEstudio}">
+                            <h5 th:text="${item.dias}">Lunes - Viernes</h5>
+                            <p th:text="${item.horas}">09:00 a.m. - 08:00 p.m.</p>
                         </div>
                     </div>
                     <div class="text-xs text-muted mt-2">

@@ -339,15 +339,18 @@
 </head>
 <body>
 
-<header class="topbar-reserva">
-    <div class="topbar-inner">
-        <a th:href="@{/}" class="btn btn-pill-sm btn-secondary-outline" style="text-decoration:none;">
-            ← Volver al catálogo
+<header class="client-topbar">
+    <div class="client-topbar-inner">
+        <a th:href="@{/}" class="brand-figma">
+            <span class="brand-figma-title">Perfect Beauty</span>
+            <span class="brand-figma-sub">CHICLAYO · RESERVA EN LÍNEA</span>
         </a>
-        <div class="d-flex items-center gap-3" style="flex-wrap:wrap;">
-            <span class="text-xs text-muted">Hola, <strong class="text-dark" th:text="${usuarioActual.nombreCompleto}">Cliente</strong></span>
-            <a th:if="${!usuarioActual.esAdmin()}" th:href="@{/mis-citas}" class="btn btn-pill-sm btn-secondary-outline" style="text-decoration:none;">Mis citas</a>
-            <a th:if="${usuarioActual.esAdmin()}" th:href="@{/admin}" class="btn btn-pill-sm btn-secondary-outline" style="text-decoration:none;">Panel Admin</a>
+        <div class="client-topbar-nav">
+            <span class="text-xs text-muted" style="margin-right:4px;">Hola, <strong class="text-dark" th:text="${usuarioActual.nombreCompleto}">Cliente</strong></span>
+            <a th:href="@{/}" class="client-nav-pill">Catálogo</a>
+            <a th:if="${!usuarioActual.esAdmin()}" th:href="@{/mis-citas}" class="client-nav-pill">Mis citas</a>
+            <a th:if="${!usuarioActual.esAdmin()}" th:href="@{/mi-perfil}" class="client-nav-pill">Mi perfil</a>
+            <a th:if="${usuarioActual.esAdmin()}" th:href="@{/admin}" class="client-nav-pill">Panel Admin</a>
         </div>
     </div>
 </header>
@@ -1012,5 +1015,7 @@
 
     document.addEventListener('DOMContentLoaded', inicializarReserva);
 </script>
+
+<footer th:replace="~{fragments/organisms/footer :: footer}"></footer>
 </body>
 </html>

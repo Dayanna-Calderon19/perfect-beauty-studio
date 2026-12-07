@@ -426,3 +426,83 @@
 .rounded-lg { border-radius: var(--radius-lg); }
 .rounded-card { border-radius: var(--radius-card); }
 .rounded-pill { border-radius: var(--radius-pill); }
+
+/* Focus-visible accesible y consistente */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--color-gold-primary);
+    outline-offset: 2px;
+}
+
+/* Superficie de tarjeta estandarizada */
+.card-surface-box {
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    padding: var(--space-6);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow var(--motion-base) var(--ease-out), border-color var(--motion-base) var(--ease-out);
+}
+
+.card-surface-box:hover {
+    box-shadow: var(--shadow-card);
+}
+
+/* Cabecera unificada para vistas internas de cliente */
+.client-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    background-color: rgba(247, 243, 237, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.client-topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0.85rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.client-topbar-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+}
+
+.client-nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0.48rem 0.95rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-white);
+    color: var(--color-text-dark);
+    font-family: var(--font-body);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+    transition: all var(--motion-fast) var(--ease-out);
+}
+
+.client-nav-pill:hover {
+    border-color: var(--color-gold-primary);
+    color: var(--color-gold-primary);
+    background-color: var(--color-gold-light);
+}
+
+.client-nav-pill.active {
+    background-color: var(--color-gold-primary);
+    border-color: var(--color-gold-primary);
+    color: var(--color-white);
+}

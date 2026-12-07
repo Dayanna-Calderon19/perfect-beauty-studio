@@ -82,6 +82,17 @@ public class DisponibilidadServicio {
         return String.format("%02d:%02d %s", hora12, minutosTotales % 60, hora24 >= 12 ? "p.m." : "a.m.");
     }
 
+    public static List<Map<String, String>> obtenerHorarioGeneralResumido() {
+        int[] lv = horarioAtencionDia((short) DayOfWeek.MONDAY.getValue());
+        int[] sab = horarioAtencionDia((short) DayOfWeek.SATURDAY.getValue());
+        int[] dom = horarioAtencionDia((short) DayOfWeek.SUNDAY.getValue());
+        return List.of(
+                Map.of("dias", "Lunes - Viernes", "horas", formatearHora(lv[0]) + " - " + formatearHora(lv[1])),
+                Map.of("dias", "Sábados", "horas", formatearHora(sab[0]) + " - " + formatearHora(sab[1])),
+                Map.of("dias", "Domingos", "horas", formatearHora(dom[0]) + " - " + formatearHora(dom[1]))
+        );
+    }
+
     private record VentanaServicio(Long servicioId, int duracion, int inicio, int fin, int intervalo, int capacidad, boolean tieneRegla) {}
     private record TramoCita(Long servicioId, int inicio, int fin) {}
 

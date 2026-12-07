@@ -81,6 +81,44 @@
             color: var(--color-white);
             box-shadow: 0 6px 16px rgba(184, 138, 68, 0.28);
         }
+        .sidebar-footer-card {
+            margin-top: auto;
+            padding: 12px;
+            border-radius: 12px;
+            background: var(--color-bg-soft);
+            border: 1px solid var(--color-border-schedule);
+        }
+        .module-header-bar {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--color-border-subtle);
+        }
+        .nueva-reserva-grid-admin {
+            display: grid;
+            grid-template-columns: 1.35fr 0.85fr;
+            gap: 22px;
+            align-items: start;
+        }
+        .report-card-admin {
+            background: var(--color-bg-body);
+            border: 1px solid var(--color-border);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        .report-card-admin:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-card);
+            border-color: rgba(184, 138, 68, 0.45);
+        }
         .admin-main-viewport { flex: 1; margin-left: 264px; padding: var(--space-8) var(--space-10); min-width: 0; }
         .admin-tab-pane { display: none; animation: fadeInUp 0.25s ease-out; }
         .admin-tab-pane.active { display: block; }
@@ -320,7 +358,8 @@
             .admin-main-viewport { margin-left: 0; padding: var(--space-4); width: 100%; }
             .admin-topbar-nav { padding: 10px 14px; margin-bottom: 16px; position: sticky; top: 10px; z-index: 90; }
             .schedule-row-edit { grid-template-columns: 1fr 1fr; }
-            .bloqueos-grid-layout { grid-template-columns: 1fr; }
+            .bloqueos-grid-layout,
+            .nueva-reserva-grid-admin { grid-template-columns: 1fr; }
         }
         @media (max-width: 640px) {
             .admin-main-viewport { padding: 12px; }
@@ -357,6 +396,7 @@
     </div>
 
     <nav class="sidebar-nav-group">
+        <div class="sidebar-section-label">Operación Diaria</div>
         <button type="button" class="admin-nav-link-btn active" onclick="switchAdminTab('dashboardTab', this)">
             <th:block th:replace="~{fragments/atoms/icons :: dashboard}"></th:block>
             <span>Dashboard</span>
@@ -369,6 +409,8 @@
             <th:block th:replace="~{fragments/atoms/icons :: calendar}"></th:block>
             <span>Gestión de Citas</span>
         </button>
+
+        <div class="sidebar-section-label">Catálogo y Agenda</div>
         <button type="button" class="admin-nav-link-btn" onclick="switchAdminTab('clientesTab', this)">
             <th:block th:replace="~{fragments/atoms/icons :: users}"></th:block>
             <span>Clientes</span>
@@ -381,11 +423,20 @@
             <th:block th:replace="~{fragments/atoms/icons :: sliders}"></th:block>
             <span>Agenda y Bloqueos</span>
         </button>
+
+        <div class="sidebar-section-label">Análisis</div>
         <button type="button" class="admin-nav-link-btn" onclick="switchAdminTab('reportesTab', this)">
             <th:block th:replace="~{fragments/atoms/icons :: trending-up}"></th:block>
             <span>Reportes</span>
         </button>
     </nav>
+
+    <div class="sidebar-footer-card">
+        <div class="text-xs font-bold text-dark mb-1">Sede Chiclayo</div>
+        <div class="text-xs text-muted" style="line-height:1.45;">
+            Horario general activo en reservas en tiempo real.
+        </div>
+    </div>
 </aside>
 
 <main class="admin-main-viewport">
@@ -526,64 +577,91 @@
 
     <!-- TAB NUEVA RESERVA (MÓDULO EN SIDEBAR) -->
     <div id="nuevaReservaTab" class="admin-tab-pane">
-        <div class="card-surface-box" style="max-width:760px;">
-            <h3 class="font-heading text-xl text-dark mb-1">Nueva Reserva Presencial / Telefónica</h3>
-            <p class="text-xs text-muted mb-5">Las citas creadas desde el panel administrativo se registran automáticamente como Confirmadas.</p>
-
-            <div id="nrErrorBox" class="modal-error-box"></div>
-
-            <form onsubmit="handleSidebarNewBooking(event)">
-                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;" class="mb-3">
+        <div class="nueva-reserva-grid-admin">
+            <div class="card-surface-box">
+                <div class="module-header-bar">
                     <div>
-                        <label class="label-figma">Nombre de la Clienta <span class="req">*</span></label>
-                        <input type="text" id="nrName" class="input-figma" placeholder="Ej. Camila Flores" minlength="3" required>
-                    </div>
-                    <div>
-                        <label class="label-figma">Teléfono WhatsApp <span class="req">*</span></label>
-                        <input type="tel" id="nrPhone" class="input-figma" placeholder="974812390" minlength="6" required>
+                        <span class="section-eyebrow">REGISTRO RÁPIDO</span>
+                        <h3 class="font-heading text-xl text-dark m-0">Nueva Reserva Presencial / Telefónica</h3>
+                        <p class="text-xs text-muted mt-1 m-0">Las citas creadas desde el panel administrativo se registran automáticamente como Confirmadas.</p>
                     </div>
                 </div>
-                <div class="mb-3">
-                    <label class="label-figma">Correo Electrónico (opcional)</label>
-                    <input type="email" id="nrEmail" class="input-figma" placeholder="camila@gmail.com">
+
+                <div id="nrErrorBox" class="modal-error-box"></div>
+
+                <form onsubmit="handleSidebarNewBooking(event)">
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;" class="mb-3">
+                        <div>
+                            <label class="label-figma">Nombre de la Clienta <span class="req">*</span></label>
+                            <input type="text" id="nrName" class="input-figma" placeholder="Ej. Camila Flores" minlength="3" required>
+                        </div>
+                        <div>
+                            <label class="label-figma">Teléfono WhatsApp <span class="req">*</span></label>
+                            <input type="tel" id="nrPhone" class="input-figma" placeholder="974812390" minlength="6" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="label-figma">Correo Electrónico (opcional)</label>
+                        <input type="email" id="nrEmail" class="input-figma" placeholder="camila@gmail.com">
+                    </div>
+                    <div class="mb-3">
+                        <label class="label-figma">Servicios <span class="req">*</span></label>
+                        <div id="nrCartList" style="background:var(--color-bg-soft); border:1px solid var(--color-border-schedule); border-radius:10px; padding:10px; margin-bottom:8px;"></div>
+                        <div class="text-xs text-muted mb-2" id="nrCartSummary">0 servicios · 0 min · S/ 0.00</div>
+                        <select id="nrServiceSelect" class="input-figma" onchange="nrAddService()">
+                            <option value="">+ Agregar servicio...</option>
+                            <option th:each="s : ${servicios}" th:if="${s.activo}" th:value="${s.id}"
+                                    th:data-nombre="${s.nombre}" th:data-precio="${s.precio}" th:data-duracion="${s.duracionMinutos}"
+                                    th:text="${s.nombre + ' - ' + s.precioFormateado + ' (' + s.duracionFormateada + ')'}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="label-figma">Fecha <span class="req">*</span></label>
+                        <input type="date" id="nrDate" class="input-figma" required onchange="nrLoadSlots()">
+                    </div>
+                    <div class="mb-4">
+                        <label class="label-figma">Horario Disponible <span class="req">*</span></label>
+                        <input type="hidden" id="nrTime">
+                        <div id="nrSlotsGrid" class="time-slots-grid-admin"></div>
+                        <div id="nrSlotsMsg" class="text-xs text-muted mt-2"></div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="label-figma">Notas (opcional)</label>
+                        <textarea id="nrNotes" class="input-figma" rows="2" placeholder="Observaciones de atención..."></textarea>
+                    </div>
+                    <button type="submit" id="nrSubmitBtn" class="btn-gold-pill w-100">Confirmar y Registrar Cita</button>
+                </form>
+            </div>
+
+            <aside class="card-surface-box" style="background:var(--color-bg-soft); border-color:var(--color-border-schedule);">
+                <span class="section-eyebrow">REFERENCIA DE AGENDA</span>
+                <h4 class="font-heading text-lg text-dark mb-2">Horario General del Estudio</h4>
+                <p class="text-xs text-muted mb-4">Los turnos disponibles se calculan dinámicamente según duración acumulada, bloqueos y capacidad por servicio.</p>
+
+                <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;">
+                    <div th:each="item : ${horarioGeneralEstudio}"
+                         style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:var(--color-white); border:1px solid var(--color-border-subtle); border-radius:10px; font-size:0.8rem;">
+                        <strong class="text-dark" th:text="${item.dias}">Lunes - Viernes</strong>
+                        <span class="text-gold font-semibold" th:text="${item.horas}">09:00 a.m. - 08:00 p.m.</span>
+                    </div>
                 </div>
-                <div class="mb-3">
-                    <label class="label-figma">Servicios <span class="req">*</span></label>
-                    <div id="nrCartList" style="background:var(--color-bg-soft); border:1px solid var(--color-border-schedule); border-radius:10px; padding:10px; margin-bottom:8px;"></div>
-                    <div class="text-xs text-muted mb-2" id="nrCartSummary">0 servicios · 0 min · S/ 0.00</div>
-                    <select id="nrServiceSelect" class="input-figma" onchange="nrAddService()">
-                        <option value="">+ Agregar servicio...</option>
-                        <option th:each="s : ${servicios}" th:if="${s.activo}" th:value="${s.id}"
-                                th:data-nombre="${s.nombre}" th:data-precio="${s.precio}" th:data-duracion="${s.duracionMinutos}"
-                                th:text="${s.nombre + ' - ' + s.precioFormateado + ' (' + s.duracionFormateada + ')'}"></option>
-                    </select>
+
+                <div style="padding-top:12px; border-top:1px solid var(--color-border-subtle); font-size:0.78rem; color:var(--color-text-body); line-height:1.5;">
+                    <strong class="text-dark d-block mb-1">Tip operativo</strong>
+                    Si necesitas ampliar cupos o ajustar el bloque de inicio de un servicio específico, hazlo desde <strong>Servicios → Horarios</strong>.
                 </div>
-                <div class="mb-3">
-                    <label class="label-figma">Fecha <span class="req">*</span></label>
-                    <input type="date" id="nrDate" class="input-figma" required onchange="nrLoadSlots()">
-                </div>
-                <div class="mb-4">
-                    <label class="label-figma">Horario Disponible <span class="req">*</span></label>
-                    <input type="hidden" id="nrTime">
-                    <div id="nrSlotsGrid" class="time-slots-grid-admin"></div>
-                    <div id="nrSlotsMsg" class="text-xs text-muted mt-2"></div>
-                </div>
-                <div class="mb-4">
-                    <label class="label-figma">Notas (opcional)</label>
-                    <textarea id="nrNotes" class="input-figma" rows="2" placeholder="Observaciones de atención..."></textarea>
-                </div>
-                <button type="submit" id="nrSubmitBtn" class="btn-gold-pill w-100">Confirmar y Registrar Cita</button>
-            </form>
+            </aside>
         </div>
     </div>
 
     <!-- TAB 2: GESTIÓN DE CITAS -->
     <div id="citasTab" class="admin-tab-pane">
         <div class="card-surface-box">
-            <div class="flex-between mb-5" style="flex-wrap:wrap; gap:12px;">
+            <div class="module-header-bar">
                 <div>
-                    <h3 class="font-heading text-xl text-dark">Gestión de Citas</h3>
-                    <p class="text-xs text-muted">Filtra por estado, fecha o cliente y administra cada reserva.</p>
+                    <span class="section-eyebrow">AGENDA CENTRAL</span>
+                    <h3 class="font-heading text-xl text-dark m-0">Gestión de Citas</h3>
+                    <p class="text-xs text-muted mt-1 m-0">Filtra por estado, fecha o cliente y administra cada reserva.</p>
                 </div>
                 <button type="button" class="btn-gold-pill text-xs py-2 px-4" onclick="switchAdminTab('nuevaReservaTab', document.querySelectorAll('.admin-nav-link-btn')[1])">+ Nueva Reserva</button>
             </div>
@@ -718,10 +796,11 @@
     <!-- TAB 3: CLIENTES -->
     <div id="clientesTab" class="admin-tab-pane">
         <div class="card-surface-box">
-            <div class="flex-between mb-6" style="flex-wrap:wrap; gap:12px;">
+            <div class="module-header-bar">
                 <div>
-                    <h3 class="font-heading text-xl text-dark">Directorio de Clientes</h3>
-                    <p class="text-xs text-muted">Historial real de visitas, frecuencia y citas por clienta.</p>
+                    <span class="section-eyebrow">BASE DE CLIENTAS</span>
+                    <h3 class="font-heading text-xl text-dark m-0">Directorio de Clientes</h3>
+                    <p class="text-xs text-muted mt-1 m-0">Historial real de visitas, frecuencia y citas por clienta.</p>
                 </div>
                 <input type="text" id="clientesSearchInput" class="input-figma admin-filter-input" placeholder="Buscar por nombre o teléfono..." oninput="filterClientsTable(this.value)">
             </div>
@@ -741,10 +820,11 @@
     <!-- TAB 4: SERVICIOS -->
     <div id="serviciosTab" class="admin-tab-pane">
         <div class="card-surface-box">
-            <div class="flex-between mb-5" style="flex-wrap:wrap; gap:12px;">
+            <div class="module-header-bar">
                 <div>
-                    <h3 class="font-heading text-xl text-dark">Catálogo y Horarios por Servicio</h3>
-                    <p class="text-xs text-muted">Administra precios, duración, imágenes en Storage y franjas horarias.</p>
+                    <span class="section-eyebrow">OFERTA DE SERVICIOS</span>
+                    <h3 class="font-heading text-xl text-dark m-0">Catálogo y Horarios por Servicio</h3>
+                    <p class="text-xs text-muted mt-1 m-0">Administra precios, duración, imágenes en Storage y franjas horarias.</p>
                 </div>
                 <button type="button" class="btn-gold-pill text-xs py-2 px-4" onclick="openNewServiceModal()">+ Nuevo Servicio</button>
             </div>
@@ -881,7 +961,7 @@
             </div>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: var(--space-5);">
-                <div class="card-surface-box p-5 d-flex flex-column justify-between" style="background: var(--color-bg-body); border: 1px solid var(--color-border-light); box-shadow: none;">
+                <div class="report-card-admin">
                     <div>
                         <div class="d-flex items-center justify-between mb-3">
                             <div class="kpi-icon-admin"><th:block th:replace="~{fragments/atoms/icons :: calendar}"></th:block></div>
@@ -894,7 +974,7 @@
                         <th:block th:replace="~{fragments/atoms/icons :: download}"></th:block> Descargar Excel
                     </a>
                 </div>
-                <div class="card-surface-box p-5 d-flex flex-column justify-between" style="background: var(--color-bg-body); border: 1px solid var(--color-border-light); box-shadow: none;">
+                <div class="report-card-admin">
                     <div>
                         <div class="d-flex items-center justify-between mb-3">
                             <div class="kpi-icon-admin"><th:block th:replace="~{fragments/atoms/icons :: users}"></th:block></div>
@@ -907,7 +987,7 @@
                         <th:block th:replace="~{fragments/atoms/icons :: download}"></th:block> Descargar Excel
                     </a>
                 </div>
-                <div class="card-surface-box p-5 d-flex flex-column justify-between" style="background: var(--color-bg-body); border: 1px solid var(--color-border-light); box-shadow: none;">
+                <div class="report-card-admin">
                     <div>
                         <div class="d-flex items-center justify-between mb-3">
                             <div class="kpi-icon-admin"><th:block th:replace="~{fragments/atoms/icons :: scissors}"></th:block></div>
@@ -920,7 +1000,7 @@
                         <th:block th:replace="~{fragments/atoms/icons :: download}"></th:block> Descargar Excel
                     </a>
                 </div>
-                <div class="card-surface-box p-5 d-flex flex-column justify-between" style="background: var(--color-bg-body); border: 1px solid var(--color-border-light); box-shadow: none;">
+                <div class="report-card-admin">
                     <div>
                         <div class="d-flex items-center justify-between mb-3">
                             <div class="kpi-icon-admin"><th:block th:replace="~{fragments/atoms/icons :: dollar}"></th:block></div>

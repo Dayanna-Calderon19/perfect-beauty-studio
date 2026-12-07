@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mi Perfil · Perfect Beauty Studio</title>
+    <title>Mi Perfil · Perfect Beauty Studio Chiclayo</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/design-tokens.css}">
     <link rel="stylesheet" th:href="@{/css/animations.css}">
     <link rel="stylesheet" th:href="@{/css/atomic-atoms.css}">
@@ -14,100 +14,169 @@
     <link rel="stylesheet" th:href="@{/css/atomic-organisms.css}">
     <style>
         body {
-            font-family: var(--font-body);
-            background: var(--color-bg-cream);
+            background: var(--color-bg-body);
             color: var(--color-text-dark);
-            padding: 36px 24px;
+            font-family: var(--font-body);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
-        .profile-wrap {
-            max-width: 820px;
+        .perfil-shell {
+            max-width: 960px;
+            width: 100%;
             margin: 0 auto;
+            padding: 2rem 1.5rem 3.5rem;
+            flex: 1;
         }
-        .profile-grid {
+        .perfil-grid {
+            display: grid;
+            grid-template-columns: 0.85fr 1.35fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+        .perfil-avatar-badge {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: var(--color-gold-primary);
+            color: var(--color-white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-heading);
+            font-size: 1.85rem;
+            font-weight: var(--font-weight-bold);
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow-gold-glow);
+        }
+        .perfil-alert-ok {
+            background: var(--color-status-success-bg);
+            color: var(--color-status-success);
+            border: 1px solid rgba(46, 125, 50, 0.25);
+            padding: 0.85rem 1rem;
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-medium);
+            margin-bottom: 1.25rem;
+        }
+        .perfil-alert-err {
+            background: var(--color-status-danger-bg);
+            color: var(--color-status-danger);
+            border: 1px solid rgba(198, 40, 40, 0.25);
+            padding: 0.85rem 1rem;
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-medium);
+            margin-bottom: 1.25rem;
+        }
+        .perfil-form-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 24px;
+            gap: 1rem;
         }
-        .profile-card {
-            background: var(--color-white);
-            border: 1px solid var(--color-border);
-            border-radius: 20px;
-            padding: 28px;
-            box-shadow: var(--shadow-sm);
-        }
-        .alert-box {
-            padding: 12px 16px;
-            border-radius: 12px;
-            font-size: 0.88rem;
-            margin-bottom: 18px;
-        }
-        .alert-ok { background: #E8F5E9; color: #2E7D32; border: 1px solid #C8E6C9; }
-        .alert-err { background: #FFEBEE; color: #C62828; border: 1px solid #FFCDD2; }
-        @media (max-width: 760px) {
-            .profile-grid { grid-template-columns: 1fr; }
+        @media (max-width: 820px) {
+            .perfil-grid {
+                grid-template-columns: 1fr;
+            }
+            .perfil-form-row {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 <body>
-<div class="profile-wrap">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
-        <div>
-            <span class="eyebrow-gold">MI CUENTA · <span th:text="${perfil.rol.etiqueta}">Cliente</span></span>
-            <h1 class="font-heading text-2xl text-dark" style="margin-top:4px;">Gestión de Perfil</h1>
-        </div>
-        <div style="display:flex; gap:10px; align-items:center;">
-            <a th:if="${usuarioActual.esAdmin()}" th:href="@{/admin}" class="btn btn-pill-sm btn-secondary-outline">Panel Admin</a>
-            <a th:if="${!usuarioActual.esAdmin()}" th:href="@{/mis-citas}" class="btn btn-pill-sm btn-secondary-outline">Mis Citas</a>
-            <a th:href="@{/}" class="btn btn-pill-sm btn-primary-gold">Inicio</a>
+
+<header class="client-topbar">
+    <div class="client-topbar-inner">
+        <a th:href="@{/}" class="brand-figma">
+            <span class="brand-figma-title">Perfect Beauty</span>
+            <span class="brand-figma-sub">CHICLAYO · MI CUENTA</span>
+        </a>
+        <div class="client-topbar-nav">
+            <a th:href="@{/}" class="client-nav-pill">Inicio</a>
+            <a th:href="@{/reservar}" class="client-nav-pill">Nueva reserva</a>
+            <a th:if="${!usuarioActual.esAdmin()}" th:href="@{/mis-citas}" class="client-nav-pill">Mis citas</a>
+            <a th:if="${usuarioActual.esAdmin()}" th:href="@{/admin}" class="client-nav-pill">Panel Admin</a>
+            <a th:href="@{/mi-perfil}" class="client-nav-pill active">Mi perfil</a>
+            <form th:action="@{/cerrar-sesion}" method="post" style="display:inline;">
+                <button type="submit" class="client-nav-pill" style="cursor:pointer;">Salir</button>
+            </form>
         </div>
     </div>
+</header>
 
-    <div th:if="${mensajeExito}" class="alert-box alert-ok" th:text="${mensajeExito}"></div>
-    <div th:if="${mensajeError}" class="alert-box alert-err" th:text="${mensajeError}"></div>
+<main class="perfil-shell">
+    <div class="mb-6">
+        <span class="section-eyebrow">CONFIGURACIÓN PERSONAL</span>
+        <h1 class="font-heading text-3xl text-dark m-0">Mi Perfil</h1>
+        <p class="text-sm text-body mt-1">Mantén tus datos de contacto actualizados para tus recordatorios y reservas.</p>
+    </div>
 
-    <div class="profile-grid">
-        <section class="profile-card">
-            <h2 class="font-heading text-lg text-dark" style="margin-bottom:6px;">Datos Personales</h2>
-            <p class="text-xs text-muted" style="margin-bottom:18px;">Mantén actualizada tu información de contacto.</p>
+    <div class="perfil-grid">
+        <!-- Tarjeta Resumen -->
+        <aside class="card-surface-box">
+            <div class="perfil-avatar-badge" th:text="${#strings.substring(usuarioActual.nombreCompleto, 0, 1)}">U</div>
+            <h2 class="font-heading text-xl text-dark mb-1" th:text="${usuarioActual.nombreCompleto}">Usuario</h2>
+            <p class="text-sm text-muted mb-4" th:text="${usuarioActual.correo}">correo@ejemplo.com</p>
+            <div style="border-top: 1px solid var(--color-border-subtle); padding-top: 1rem; display: flex; flex-direction: column; gap: 0.65rem;">
+                <div class="d-flex justify-between text-xs">
+                    <span class="text-muted">Rol de cuenta</span>
+                    <span class="badge-gold-subtle px-3 py-1 rounded-pill font-bold"
+                          th:text="${usuarioActual.esAdmin() ? 'Administradora' : 'Cliente'}">Cliente</span>
+                </div>
+                <div class="d-flex justify-between text-xs">
+                    <span class="text-muted">Teléfono registrado</span>
+                    <span class="font-semibold text-dark" th:text="${usuarioActual.telefono != null ? usuarioActual.telefono : 'Sin registrar'}">+51</span>
+                </div>
+            </div>
+            <div class="mt-6">
+                <a th:href="@{/reservar}" class="btn-gold-pill w-100">Agendar una cita</a>
+            </div>
+        </aside>
 
-            <form th:action="@{/mi-perfil}" method="post">
-                <div class="form-group-luxury" style="margin-bottom:14px;">
-                    <label class="label-luxury">Correo electrónico</label>
-                    <input type="email" class="input-luxury" th:value="${perfil.correo}" disabled style="background:#F5F0E8; cursor:not-allowed;">
-                </div>
-                <div class="form-group-luxury" style="margin-bottom:14px;">
-                    <label class="label-luxury" for="nombreCompleto">Nombre completo</label>
-                    <input id="nombreCompleto" name="nombreCompleto" type="text" class="input-luxury" th:value="${perfil.nombreCompleto}" minlength="3" required>
-                </div>
-                <div class="form-group-luxury" style="margin-bottom:20px;">
-                    <label class="label-luxury" for="telefono">Teléfono celular</label>
-                    <input id="telefono" name="telefono" type="tel" class="input-luxury" th:value="${perfil.telefono}" minlength="6" required>
-                </div>
-                <button type="submit" class="btn btn-pill btn-primary-gold" style="width:100%; justify-content:center;">
-                    Guardar Cambios
-                </button>
-            </form>
-        </section>
+        <!-- Formulario Principal -->
+        <section class="card-surface-box">
+            <h3 class="font-heading text-xl text-dark mb-1">Datos Personales y Seguridad</h3>
+            <p class="text-xs text-muted mb-5">Los cambios se aplican de inmediato a tu cuenta.</p>
 
-        <section class="profile-card">
-            <h2 class="font-heading text-lg text-dark" style="margin-bottom:6px;">Seguridad y Contraseña</h2>
-            <p class="text-xs text-muted" style="margin-bottom:18px;">Actualiza tu contraseña directamente en Supabase Auth.</p>
+            <div th:if="${exito}" class="perfil-alert-ok" th:text="${exito}"></div>
+            <div th:if="${error}" class="perfil-alert-err" th:text="${error}"></div>
 
-            <form th:action="@{/mi-perfil/contrasena}" method="post">
-                <div class="form-group-luxury" style="margin-bottom:14px;">
-                    <label class="label-luxury" for="nuevaContrasena">Nueva contraseña</label>
-                    <input id="nuevaContrasena" name="nuevaContrasena" type="password" class="input-luxury" placeholder="Mínimo 6 caracteres" minlength="6" required>
+            <form th:action="@{/mi-perfil}" method="post" class="d-flex flex-column gap-4">
+                <div>
+                    <label class="label-figma" for="perfilNombre">Nombre Completo <span class="req">*</span></label>
+                    <input id="perfilNombre" type="text" name="nombreCompleto" class="input-figma" required
+                           th:value="${usuarioActual.nombreCompleto}">
                 </div>
-                <div class="form-group-luxury" style="margin-bottom:20px;">
-                    <label class="label-luxury" for="confirmarContrasena">Confirmar nueva contraseña</label>
-                    <input id="confirmarContrasena" name="confirmarContrasena" type="password" class="input-luxury" placeholder="Repite tu nueva contraseña" minlength="6" required>
+
+                <div class="perfil-form-row">
+                    <div>
+                        <label class="label-figma" for="perfilCorreo">Correo Electrónico <span class="req">*</span></label>
+                        <input id="perfilCorreo" type="email" name="correo" class="input-figma" required
+                               th:value="${usuarioActual.correo}">
+                    </div>
+                    <div>
+                        <label class="label-figma" for="perfilTelefono">Teléfono / WhatsApp <span class="req">*</span></label>
+                        <input id="perfilTelefono" type="tel" name="telefono" class="input-figma" required
+                               th:value="${usuarioActual.telefono}">
+                    </div>
                 </div>
-                <button type="submit" class="btn btn-pill btn-secondary-outline" style="width:100%; justify-content:center;">
-                    Actualizar Contraseña
-                </button>
+
+                <div style="border-top: 1px solid var(--color-border-subtle); padding-top: 1rem;">
+                    <label class="label-figma" for="perfilNuevaPass">Nueva Contraseña <span class="text-muted font-normal">(opcional)</span></label>
+                    <input id="perfilNuevaPass" type="password" name="nuevaContrasena" class="input-figma"
+                           minlength="6" placeholder="Déjalo vacío si deseas mantener tu contraseña actual">
+                </div>
+
+                <div class="d-flex justify-end gap-3 mt-2">
+                    <a th:href="${usuarioActual.esAdmin() ? '/admin' : '/'}" class="btn-white-pill">Volver</a>
+                    <button type="submit" class="btn-gold-pill">Guardar Cambios</button>
+                </div>
             </form>
         </section>
     </div>
-</div>
+</main>
+
+<footer th:replace="~{fragments/organisms/footer :: footer}"></footer>
 </body>
 </html>

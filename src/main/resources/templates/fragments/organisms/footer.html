@@ -1,83 +1,100 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-
-<footer th:fragment="footer" id="contacto" class="footer-luxury">
-    <div class="footer-container">
-        <!-- Brand Info -->
+<footer th:fragment="footer" class="footer-figma">
+    <div class="footer-container-figma">
+        <!-- Marca -->
         <div>
-            <div class="mb-4">
-                <span class="brand-title text-white text-xl">Perfect Beauty</span>
-                <span class="brand-subtitle d-block text-gold">STUDIO · CHICLAYO</span>
-            </div>
-            <p class="text-sm text-muted mb-4" style="line-height: var(--leading-relaxed); max-width: 320px;">
-                Un espacio de lujo pensado para ti. Cuidado capilar, estilismo, maquillaje y spa en Chiclayo con los más altos estándares de calidad.
+            <h4 class="font-heading text-xl text-white mb-1">
+                Perfect Beauty Studio
+            </h4>
+            <p class="font-heading font-italic text-gold-accent text-md mb-3">
+                Realza tu belleza, celebra tu esencia.
             </p>
-            <div class="text-xs text-gold">
-                RUC: 20615815692 · ACTIVO Y HABIDO
-            </div>
+            <p class="text-xs" style="color: rgba(255,255,255,0.68); line-height: 1.6; max-width: 260px;">
+                Estudio especializado en cuidado capilar, maquillaje profesional y bienestar en Chiclayo.
+            </p>
+            <span class="text-xs d-block mt-3" style="color: rgba(255,255,255,0.52);">RUC: 20615815692 · Chiclayo, Perú</span>
         </div>
 
-        <!-- Links -->
+        <!-- Menú -->
         <div>
-            <h4 class="font-body text-sm font-bold uppercase tracking-wide text-white mb-4">
-                Navegación
-            </h4>
-            <ul class="d-flex flex-column gap-2 p-0 m-0" style="list-style: none;">
-                <li><a href="#inicio" class="text-muted text-sm">Inicio</a></li>
-                <li><a href="#servicios" class="text-muted text-sm">Servicios</a></li>
-                <li><a href="#nosotros" class="text-muted text-sm">Nosotros</a></li>
-                <li><a th:href="@{/admin}" class="text-muted text-sm">Panel Admin</a></li>
+            <h5 class="footer-col-title">MENÚ</h5>
+            <ul class="footer-nav-list">
+                <li><a th:href="@{/#inicio}">Inicio</a></li>
+                <li><a th:href="@{/#servicios}">Servicios</a></li>
+                <li><a th:href="@{/#nosotros}">Nosotros</a></li>
+                <li><a th:href="@{/#contacto}">Contacto</a></li>
+                <li><a th:href="@{/reservar}">Reservar cita</a></li>
             </ul>
         </div>
 
-        <!-- Horarios -->
+        <!-- Horario de Atención (Fuente real: DisponibilidadServicio.horarioAtencionDia) -->
         <div>
-            <h4 class="font-body text-sm font-bold uppercase tracking-wide text-white mb-4">
-                Horario de Atención
-            </h4>
-            <div class="d-flex flex-column gap-2 text-sm text-muted">
-                <div>
-                    <strong class="d-block text-white">Lunes - Viernes:</strong>
-                    9:00 a.m. - 8:00 p.m.
-                </div>
-                <div>
-                    <strong class="d-block text-white">Sábados:</strong>
-                    9:00 a.m. - 8:00 p.m.
-                </div>
-                <div>
-                    <strong class="d-block text-white">Domingos:</strong>
-                    10:00 a.m. - 4:00 p.m.
-                </div>
+            <h5 class="footer-col-title d-flex items-center gap-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                HORARIO DE ATENCIÓN
+            </h5>
+            <ul class="footer-schedule-list" th:if="${horarioGeneralEstudio != null}">
+                <li class="footer-schedule-row" th:each="item : ${horarioGeneralEstudio}">
+                    <span class="footer-schedule-day" th:text="${item.dias}">Lunes - Viernes</span>
+                    <span class="footer-schedule-hours" th:text="${item.horas}">09:00 a.m. - 08:00 p.m.</span>
+                </li>
+            </ul>
+            <ul class="footer-schedule-list" th:if="${horarioGeneralEstudio == null}">
+                <li class="footer-schedule-row">
+                    <span class="footer-schedule-day">Lunes - Viernes</span>
+                    <span class="footer-schedule-hours">09:00 a.m. - 08:00 p.m.</span>
+                </li>
+                <li class="footer-schedule-row">
+                    <span class="footer-schedule-day">Sábados</span>
+                    <span class="footer-schedule-hours">09:00 a.m. - 07:00 p.m.</span>
+                </li>
+                <li class="footer-schedule-row">
+                    <span class="footer-schedule-day">Domingos</span>
+                    <span class="footer-schedule-hours">10:00 a.m. - 04:00 p.m.</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Contáctanos -->
+        <div>
+            <h5 class="footer-col-title">CONTÁCTANOS</h5>
+            <div class="footer-contact-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                <span>Av. Luis Gonzales 106, Cercado de Chiclayo</span>
+            </div>
+            <div class="footer-contact-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72"></path></svg>
+                <span>+51 901 769 355</span>
+            </div>
+            <div class="footer-contact-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                <span>contacto@perfectbeauty.com</span>
             </div>
         </div>
 
-        <!-- Ubicación & Contacto -->
+        <!-- Síguenos -->
         <div>
-            <h4 class="font-body text-sm font-bold uppercase tracking-wide text-white mb-4">
-                Encuéntranos
-            </h4>
-            <p class="text-sm text-muted" style="line-height: var(--leading-normal);">
-                Av. Luis Gonzales Nro. 106<br>
-                Cercado de Chiclayo, Lambayeque
-            </p>
-            <div class="mt-4">
-                <a href="https://wa.me/51979456123" target="_blank" class="btn btn-pill-sm btn-primary-gold text-xs">
-                    WhatsApp Directo
+            <h5 class="footer-col-title">SÍGUENOS</h5>
+            <div class="footer-social-icons">
+                <a href="https://facebook.com" target="_blank" rel="noopener" class="social-pill-btn" aria-label="Facebook" title="Facebook">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+                </a>
+                <a href="https://instagram.com" target="_blank" rel="noopener" class="social-pill-btn" aria-label="Instagram" title="Instagram">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
                 </a>
             </div>
         </div>
     </div>
 
-    <div class="footer-bottom">
-        <div>
-            &copy; 2026 Perfect Beauty Studio Perú S.A.C. Todos los derechos reservados.
-        </div>
-        <div>
-            Implementación con Spring Boot, Atomic Design & Design Systems
-        </div>
+    <div class="footer-copy-text">
+        <span>© 2026 Perfect Beauty Studio · Todos los derechos reservados.</span>
+        <span>Atención con reserva previa y disponibilidad en tiempo real</span>
     </div>
 </footer>
-
 </body>
 </html>
