@@ -13,6 +13,14 @@
     <link rel="stylesheet" th:href="@{/css/atomic-molecules.css}">
     <link rel="stylesheet" th:href="@{/css/atomic-organisms.css}">
     <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        html, body {
+            margin: 0;
+            max-width: 100%;
+            overflow-x: clip;
+        }
         body {
             background: var(--color-bg-body);
             color: var(--color-text-dark);
@@ -24,8 +32,9 @@
         .citas-shell {
             max-width: 1120px;
             width: 100%;
+            min-width: 0;
             margin: 0 auto;
-            padding: 2rem 1.5rem 3.5rem;
+            padding: 2rem 1.25rem 3.5rem;
             flex: 1;
         }
         .citas-hero-header {
@@ -51,6 +60,8 @@
             display: flex;
             align-items: center;
             gap: 0.9rem;
+            min-width: 0;
+            max-width: 100%;
         }
         .citas-stat-icon {
             width: 42px;
@@ -69,6 +80,8 @@
             border-radius: var(--radius-card);
             padding: 1.5rem;
             box-shadow: var(--shadow-card);
+            min-width: 0;
+            max-width: 100%;
         }
         .citas-toolbar {
             display: flex;
@@ -154,11 +167,56 @@
             color: var(--color-white);
         }
         @media (max-width: 768px) {
+            .citas-shell {
+                padding: 1.25rem 1rem 2.5rem;
+            }
             .citas-summary-strip {
                 grid-template-columns: 1fr;
             }
             .citas-table-card {
                 padding: 1rem;
+            }
+            .citas-table-card .admin-data-table thead {
+                display: none;
+            }
+            .citas-table-card .admin-data-table,
+            .citas-table-card .admin-data-table tbody,
+            .citas-table-card .admin-data-table tr,
+            .citas-table-card .admin-data-table td {
+                display: block;
+                width: 100%;
+            }
+            .citas-table-card .admin-data-table tr[data-estado] {
+                background: var(--color-bg-soft);
+                border: 1px solid var(--color-border-schedule);
+                border-radius: var(--radius-lg);
+                padding: 0.85rem;
+                margin-bottom: 0.85rem;
+            }
+            .citas-table-card .admin-data-table td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 0.75rem;
+                padding: 0.45rem 0;
+                border-bottom: 1px dashed var(--color-border-subtle);
+                text-align: right !important;
+                max-width: 100% !important;
+            }
+            .citas-table-card .admin-data-table td:last-child {
+                border-bottom: none;
+                padding-bottom: 0;
+                padding-top: 0.65rem;
+            }
+            .citas-table-card .admin-data-table td::before {
+                content: attr(data-label);
+                font-size: 0.7rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                color: var(--color-text-muted);
+                text-align: left;
+                flex-shrink: 0;
             }
         }
     </style>
@@ -266,24 +324,28 @@
                     </thead>
                     <tbody id="misCitasTableBody">
                     <tr th:each="c : ${citas}" th:data-estado="${c.estado.name()}">
-                        <td>
+                        <td data-label="Código">
                             <span class="badge-price-desde" th:text="${c.codigo}">PBS-001</span>
                         </td>
-                        <td>
-                            <div class="font-semibold text-dark" th:text="${c.fechaFormateada}">07/12/2026</div>
-                            <div class="text-xs text-muted mt-1" th:text="${c.horaCita + ' · ' + c.duracionTotalFormateada}">10:00 a.m. · 45 min</div>
+                        <td data-label="Fecha y horario">
+                            <div>
+                                <div class="font-semibold text-dark" th:text="${c.fechaFormateada}">07/12/2026</div>
+                                <div class="text-xs text-muted mt-1" th:text="${c.horaCita + ' · ' + c.duracionTotalFormateada}">10:00 a.m. · 45 min</div>
+                            </div>
                         </td>
-                        <td style="max-width:300px;">
-                            <div class="text-sm text-dark font-medium" th:text="${c.nombresServicios}">Corte de cabello</div>
-                            <div th:if="${c.notas != null and !#strings.isEmpty(c.notas)}" class="text-xs text-muted mt-1" th:text="'Nota: ' + ${c.notas}"></div>
+                        <td data-label="Servicios" style="max-width:300px;">
+                            <div>
+                                <div class="text-sm text-dark font-medium" th:text="${c.nombresServicios}">Corte de cabello</div>
+                                <div th:if="${c.notas != null and !#strings.isEmpty(c.notas)}" class="text-xs text-muted mt-1" th:text="'Nota: ' + ${c.notas}"></div>
+                            </div>
                         </td>
-                        <td>
+                        <td data-label="Total">
                             <span class="font-bold text-gold" th:text="${c.precioTotalFormateado}">S/ 45.00</span>
                         </td>
-                        <td>
+                        <td data-label="Estado">
                             <span class="status-pill" th:classappend="${c.estado.name()}" th:text="${c.estado.etiqueta}">PENDIENTE</span>
                         </td>
-                        <td style="text-align:right;">
+                        <td data-label="Acción" style="text-align:right;">
                             <button type="button"
                                     class="btn-cancelar-cita"
                                     th:if="${c.estado.name() == 'PENDIENTE' or c.estado.name() == 'CONFIRMADA' or c.estado.name() == 'REPROGRAMADA'}"

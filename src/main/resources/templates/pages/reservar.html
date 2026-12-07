@@ -167,6 +167,13 @@
             border-radius: 20px;
             padding: 26px;
             box-shadow: var(--shadow-sm);
+            min-width: 0;
+            max-width: 100%;
+        }
+        #selectAgregarServicio {
+            width: 100%;
+            max-width: 100%;
+            text-overflow: ellipsis;
         }
         .step-pane {
             display: none;
@@ -228,10 +235,14 @@
             border-color: var(--color-gold-primary);
             background: var(--color-gold-light);
         }
-        .time-chip.active {
-            background: var(--color-gold-primary);
-            color: #fff;
-            border-color: var(--color-gold-primary);
+        .time-chip.active,
+        .time-chip.active:hover,
+        .time-chip.active:focus,
+        .time-chip.active:focus-visible {
+            background: var(--color-gold-primary) !important;
+            color: #fff !important;
+            border-color: var(--color-gold-primary) !important;
+            box-shadow: var(--shadow-gold-glow);
         }
         .time-chip:disabled {
             opacity: 0.42;

@@ -334,10 +334,13 @@
     background-color: var(--color-gold-light);
 }
 
-.time-chip.active {
-    background-color: var(--color-gold-primary);
-    color: var(--color-white);
-    border-color: var(--color-gold-primary);
+.time-chip.active,
+.time-chip.active:hover,
+.time-chip.active:focus,
+.time-chip.active:focus-visible {
+    background-color: var(--color-gold-primary) !important;
+    color: var(--color-white) !important;
+    border-color: var(--color-gold-primary) !important;
     box-shadow: var(--shadow-gold-glow);
 }
 
