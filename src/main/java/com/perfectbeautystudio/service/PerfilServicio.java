@@ -17,11 +17,15 @@ import org.springframework.transaction.annotation.Transactional;
 public class PerfilServicio {
 
     private final PerfilRepositorio perfilRepositorio;
+    private final com.perfectbeautystudio.repository.CitaRepositorio citaRepositorio;
     private final SupabaseAuthCliente supabaseAuthCliente;
     private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
 
-    public PerfilServicio(PerfilRepositorio perfilRepositorio, SupabaseAuthCliente supabaseAuthCliente) {
+    public PerfilServicio(PerfilRepositorio perfilRepositorio,
+                          com.perfectbeautystudio.repository.CitaRepositorio citaRepositorio,
+                          SupabaseAuthCliente supabaseAuthCliente) {
         this.perfilRepositorio = perfilRepositorio;
+        this.citaRepositorio = citaRepositorio;
         this.supabaseAuthCliente = supabaseAuthCliente;
     }
 
@@ -47,6 +51,16 @@ public class PerfilServicio {
         perfil.setNombreCompleto(nombreLimpio);
         perfil.setTelefono(telefonoNormalizado);
         perfil = perfilRepositorio.save(perfil);
+
+        java.util.List<com.perfectbeautystudio.entity.Cita> citasCliente =
+                citaRepositorio.findByPerfilIdOrderByFechaCitaDescHoraCitaDesc(perfil.getId());
+        if (!citasCliente.isEmpty()) {
+            for (com.perfectbeautystudio.entity.Cita c : citasCliente) {
+                c.setNombreCliente(nombreLimpio);
+                c.setTelefonoCliente(telefonoNormalizado);
+            }
+            citaRepositorio.saveAll(citasCliente);
+        }
 
         UsuarioAutenticado actualizado = new UsuarioAutenticado(
                 perfil.getId(),

@@ -10,5 +10,6 @@ public interface CitaRepositorio extends JpaRepository<Cita, Long> {
     List<Cita> findAllByOrderByIdDesc();
     List<Cita> findByFechaCitaOrderByHoraCitaAsc(LocalDate fechaCita);
     List<Cita> findByPerfilIdOrderByIdDesc(Long perfilId);
+    List<Cita> findByPerfilIdOrderByFechaCitaDescHoraCitaDesc(Long perfilId);
     boolean existsByCodigo(String codigo);
 }

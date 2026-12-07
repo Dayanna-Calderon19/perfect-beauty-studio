@@ -872,7 +872,7 @@
             <div class="table-responsive">
                 <table class="admin-data-table">
                     <thead>
-                    <tr><th>Clienta</th><th>Teléfono</th><th>Correo</th><th>Visitas</th><th>Último Servicio</th><th class="text-right">Historial</th></tr>
+                    <tr><th>Clienta</th><th>Teléfono</th><th>Correo</th><th>Visitas</th><th>Último Servicio</th><th class="text-right">Acciones</th></tr>
                     </thead>
                     <tbody id="clientsTableBody">
                     <tr><td colspan="6" class="text-center text-muted py-6">Cargando directorio de clientes...</td></tr>
@@ -1295,7 +1295,7 @@
                             <div id="newSrvFileInfo" class="text-xs text-muted mt-1">JPG, PNG o WEBP (máx. 5 MB). Se guardará en Supabase Storage.</div>
                         </div>
                     </div>
-                    <input type="url" id="newSrvImage" class="input-figma mt-2" placeholder="O pega una URL externa (opcional)" oninput="previewServiceUrl(this.value)">
+                    <input type="text" id="newSrvImage" class="input-figma mt-2" placeholder="Pega una URL externa o ruta local (ej. /img/corte1.jpg)" oninput="previewServiceUrl(this.value)">
                 </div>
                 <div class="mb-3">
                     <label class="label-figma" for="newSrvDesc">Descripción <span class="req">*</span></label>
@@ -1342,6 +1342,37 @@
             <div class="modal-footer-actions">
                 <button type="button" class="btn-white-pill" onclick="closeAdminModals()">Cancelar</button>
                 <button type="submit" class="btn-gold-pill">Guardar Horarios del Servicio</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: EDITAR CLIENTA -->
+<div id="editClientModal" class="figma-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloEditClient">
+    <div class="category-modal-card" style="max-width: 460px;">
+        <div class="category-modal-header">
+            <div>
+                <span class="section-eyebrow" style="display:block; margin-bottom:2px;">DIRECTORIO</span>
+                <h3 id="tituloEditClient">Editar Datos de Clienta</h3>
+            </div>
+            <button type="button" class="btn-close-modal" onclick="closeAdminModals()" aria-label="Cerrar">✕</button>
+        </div>
+        <div id="editClientError" class="modal-error-box"></div>
+        <form onsubmit="handleEditClientSubmit(event)" style="display:grid; gap:14px;">
+            <input type="hidden" id="editClientOldPhone">
+            <div>
+                <label class="label-figma" for="editClientName">Nombre completo <span class="req">*</span></label>
+                <input type="text" id="editClientName" class="input-figma" minlength="3" required>
+            </div>
+            <div>
+                <label class="label-figma" for="editClientPhone">Teléfono celular <span class="req">*</span></label>
+                <input type="tel" id="editClientPhone" class="input-figma" inputmode="numeric" maxlength="9"
+                       pattern="9[0-9]{8}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,9)"
+                       placeholder="Ej. 974812390" required>
+            </div>
+            <div class="modal-footer-actions" style="margin-top:4px;">
+                <button type="button" class="btn-white-pill" onclick="closeAdminModals()">Cancelar</button>
+                <button type="submit" id="saveEditClientBtn" class="btn-gold-pill">Guardar Cambios</button>
             </div>
         </form>
     </div>
@@ -1919,11 +1950,63 @@
                 <td><span class="text-muted">${c.correo}</span></td>
                 <td><span class="badge-price-desde">${c.totalVisitas} cita(s)</span></td>
                 <td>${c.ultimoServicio || 'General'}</td>
-                <td class="text-right">
-                    <button type="button" class="btn-act btn-act-confirm" onclick="openClientHistoryModal('${c.telefono}', '${c.nombre.replace(/'/g, '')}')">Ver Ficha</button>
+                <td class="text-right" style="white-space:nowrap;">
+                    <div class="d-flex justify-end gap-2" style="flex-wrap:wrap;">
+                        <button type="button" class="btn-act btn-act-reschedule" onclick="openEditClientModal('${c.telefono}', '${c.nombre.replace(/'/g, '')}')">Editar</button>
+                        <button type="button" class="btn-act btn-act-confirm" onclick="openClientHistoryModal('${c.telefono}', '${c.nombre.replace(/'/g, '')}')">Ver Ficha</button>
+                    </div>
                 </td>
             </tr>
         `).join('');
+    }
+
+    function openEditClientModal(telefono, nombre) {
+        showModalError('editClientError', '');
+        document.getElementById('editClientOldPhone').value = telefono || '';
+        document.getElementById('editClientName').value = nombre || '';
+        document.getElementById('editClientPhone').value = telefono || '';
+        document.getElementById('editClientModal')?.classList.add('active');
+    }
+
+    async function handleEditClientSubmit(e) {
+        e.preventDefault();
+        showModalError('editClientError', '');
+        const telefonoActual = document.getElementById('editClientOldPhone').value.trim();
+        const nombre = document.getElementById('editClientName').value.trim();
+        const telefono = document.getElementById('editClientPhone').value.replace(/\D/g, '').slice(0, 9);
+
+        if (nombre.length < 3 || /^\d+$/.test(nombre)) {
+            showModalError('editClientError', 'El nombre debe tener al menos 3 letras.');
+            return;
+        }
+        if (!/^9\d{8}$/.test(telefono)) {
+            showModalError('editClientError', 'Ingresa un celular peruano de 9 dígitos iniciando en 9 (ej. 974812390).');
+            return;
+        }
+
+        const btn = document.getElementById('saveEditClientBtn');
+        btn.disabled = true;
+        btn.textContent = 'Guardando...';
+        try {
+            const res = await fetch('/api/clientes/actualizar', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ telefonoActual, nombre, telefono })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                showModalError('editClientError', data.error || 'No se pudo actualizar el cliente.');
+                return;
+            }
+            closeAdminModals();
+            showToast('Cliente Actualizado', data.mensaje || 'Datos actualizados correctamente.');
+            loadClientsDirectory();
+        } catch (err) {
+            showModalError('editClientError', 'Error de conexión con el servidor.');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Guardar Cambios';
+        }
     }
 
     async function openClientHistoryModal(telefono, nombre) {

@@ -207,7 +207,7 @@ public class CitaApiControlador {
             Object img = payload.get("urlImagen");
             servicio.setUrlImagen(img != null && !img.toString().isBlank()
                     ? img.toString().trim()
-                    : "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=80");
+                    : "/img/salon1.jpg");
             servicio.setActivo(true);
             servicio.setDestacado(Boolean.parseBoolean(String.valueOf(payload.getOrDefault("destacado", false))));
 
@@ -320,10 +320,15 @@ public class CitaApiControlador {
         Map<String, Map<String, Object>> mapaClientes = new LinkedHashMap<>();
 
         for (Cita c : citas) {
-            String telefono = c.getTelefonoCliente() != null ? c.getTelefonoCliente() : "Sin teléfono";
+            String nombre = c.getPerfil() != null && c.getPerfil().getNombreCompleto() != null
+                    ? c.getPerfil().getNombreCompleto()
+                    : c.getNombreCliente();
+            String telefono = c.getPerfil() != null && c.getPerfil().getTelefono() != null
+                    ? c.getPerfil().getTelefono()
+                    : (c.getTelefonoCliente() != null ? c.getTelefonoCliente() : "Sin teléfono");
             mapaClientes.computeIfAbsent(telefono, k -> {
                 Map<String, Object> mapa = new LinkedHashMap<>();
-                mapa.put("nombre", c.getNombreCliente());
+                mapa.put("nombre", nombre);
                 mapa.put("telefono", telefono);
                 mapa.put("correo", c.getCorreoCliente() != null && !c.getCorreoCliente().isBlank() ? c.getCorreoCliente() : "No registrado");
                 mapa.put("totalVisitas", 0);
@@ -342,6 +347,31 @@ public class CitaApiControlador {
     @GetMapping("/clientes/{telefono}/citas")
     public List<Cita> listarHistorialCliente(@PathVariable String telefono) {
         return citaServicio.obtenerPorTelefono(telefono);
+    }
+
+    @PutMapping("/clientes/actualizar")
+    public ResponseEntity<?> actualizarClienteAdmin(@RequestBody Map<String, String> payload) {
+        String telefonoActual = payload.get("telefonoActual") != null ? payload.get("telefonoActual").trim() : "";
+        String nombreNuevo = payload.get("nombre") != null ? payload.get("nombre").trim() : "";
+        String telefonoNuevo = payload.get("telefono") != null ? payload.get("telefono").replaceAll("\\s+", "") : "";
+
+        if (nombreNuevo.length() < 3 || nombreNuevo.matches("^\\d+$")) {
+            return ResponseEntity.badRequest().body(Map.of("error", "El nombre debe tener al menos 3 letras."));
+        }
+        if (!telefonoNuevo.matches("^9\\d{8}$")) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Ingresa un celular peruano de 9 dígitos iniciando en 9 (ej. 974812390)."));
+        }
+
+        List<Cita> citas = citaServicio.obtenerPorTelefono(telefonoActual);
+        if (citas.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "No se encontraron registros para ese cliente."));
+        }
+        for (Cita c : citas) {
+            c.setNombreCliente(nombreNuevo);
+            c.setTelefonoCliente(telefonoNuevo);
+            citaServicio.guardar(c);
+        }
+        return ResponseEntity.ok(Map.of("exito", true, "mensaje", "Datos del cliente actualizados correctamente."));
     }
 
     @PutMapping("/perfil")

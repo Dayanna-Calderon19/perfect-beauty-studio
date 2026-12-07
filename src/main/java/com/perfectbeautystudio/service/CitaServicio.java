@@ -285,6 +285,11 @@ public class CitaServicio {
         }
     }
 
+    @Transactional
+    public Cita guardar(Cita cita) {
+        return citaRepositorio.save(cita);
+    }
+
     private String generarCodigoUnico() {
         String codigo;
         do {
