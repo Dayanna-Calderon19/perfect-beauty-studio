@@ -583,18 +583,20 @@
 </main>
 
 <!-- MODAL ÉXITO -->
-<div id="modalReservaExitosa" class="figma-modal-backdrop" role="dialog" aria-modal="true">
+<div id="modalReservaExitosa" class="figma-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloReservaExitosa">
     <div class="category-modal-card" style="max-width: 480px; text-align:center;">
-        <div style="width:56px; height:56px; margin:0 auto 12px; border-radius:50%; background:var(--color-gold-light); color:var(--color-gold-primary); display:flex; align-items:center; justify-content:center;">
+        <div class="modal-icon-circle">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
         </div>
-        <h3 class="font-heading text-xl text-dark mb-2">Cita Reservada</h3>
+        <span class="section-eyebrow" style="display:block; margin-bottom:4px;">SOLICITUD REGISTRADA</span>
+        <h3 id="tituloReservaExitosa" class="font-heading text-xl text-dark mb-2">Cita Reservada</h3>
         <p class="text-sm text-muted mb-4">Tu solicitud quedó registrada con código <strong id="okCodigo" class="text-gold"></strong>.</p>
-        <div style="background:var(--color-bg-soft); border-radius:12px; padding:14px; text-align:left; font-size:0.86rem; margin-bottom:18px;">
-            <div><strong>Servicios:</strong> <span id="okServicios"></span></div>
-            <div><strong>Fecha y hora:</strong> <span id="okFecha"></span> · <span id="okHora"></span></div>
+        <div class="modal-section-card--soft mb-5" style="text-align:left; font-size:0.86rem;">
+            <div class="modal-section-title">Resumen de tu Cita</div>
+            <div class="mb-1"><strong>Servicios:</strong> <span id="okServicios"></span></div>
+            <div><strong>Fecha y hora:</strong> <span id="okFecha"></span> · <strong id="okHora" class="text-gold"></strong></div>
         </div>
-        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <div class="modal-footer-actions" style="justify-content:center; margin-top:0;">
             <a th:href="@{/mis-citas}" class="btn-gold-pill text-decoration-none">Ver Mis Citas</a>
             <a id="okWhatsapp" target="_blank" rel="noopener" class="btn-white-pill text-decoration-none">Enviar por WhatsApp</a>
         </div>

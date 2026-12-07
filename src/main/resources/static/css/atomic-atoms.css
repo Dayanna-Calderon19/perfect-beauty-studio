@@ -286,6 +286,22 @@
     box-shadow: var(--shadow-focus);
 }
 
+.input-figma:disabled {
+    background-color: var(--color-bg-subtle);
+    color: var(--color-text-muted);
+    border-color: var(--color-border);
+    cursor: not-allowed;
+    opacity: 0.85;
+}
+
+.btn-gold-pill:disabled,
+.btn-white-pill:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
 .label-figma {
     display: block;
     font-family: var(--font-body);

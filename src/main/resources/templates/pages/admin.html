@@ -360,6 +360,7 @@
             .schedule-row-edit { grid-template-columns: 1fr 1fr; }
             .bloqueos-grid-layout,
             .nueva-reserva-grid-admin { grid-template-columns: 1fr; }
+            .schedule-row-header { display: none !important; }
         }
         @media (max-width: 640px) {
             .admin-main-viewport { padding: 12px; }
@@ -1062,217 +1063,288 @@
 </main>
 
 <!-- MODAL: NUEVA CITA MANUAL -->
-<div id="newAppointmentModal" class="figma-modal-backdrop">
-    <div class="category-modal-card" style="max-width: 600px;">
+<div id="newAppointmentModal" class="figma-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloNewAppModal">
+    <div class="category-modal-card" style="max-width: 640px;">
         <div class="category-modal-header">
-            <h3>Agendar Cita Manual</h3>
-            <button type="button" class="btn-close-modal" onclick="closeAdminModals()">✕</button>
+            <div>
+                <span class="section-eyebrow" style="display:block; margin-bottom:2px;">AGENDA MANUAL</span>
+                <h3 id="tituloNewAppModal">Agendar Cita Manual</h3>
+                <p class="modal-subtitle">Registra una reserva presencial o telefónica con confirmación inmediata.</p>
+            </div>
+            <button type="button" class="btn-close-modal" onclick="closeAdminModals()" aria-label="Cerrar">✕</button>
         </div>
         <div id="adminNewAppError" class="modal-error-box"></div>
-        <form onsubmit="handleAdminCreateAppointment(event)">
-            <div class="mb-3">
-                <label class="label-figma">Nombre de la Clienta <span class="req">*</span></label>
-                <input type="text" id="adminNewClientName" class="input-figma" placeholder="Ej. Camila Flores" minlength="3" required>
+        <form onsubmit="handleAdminCreateAppointment(event)" style="display:grid; gap:14px;">
+            <div class="modal-section-card--soft">
+                <div class="modal-section-title">1. Datos de la Clienta</div>
+                <div class="mb-3">
+                    <label class="label-figma" for="adminNewClientName">Nombre de la Clienta <span class="req">*</span></label>
+                    <input type="text" id="adminNewClientName" class="input-figma" placeholder="Ej. Camila Flores" minlength="3" required>
+                </div>
+                <div class="admin-modal-grid-2">
+                    <div>
+                        <label class="label-figma" for="adminNewClientPhone">Teléfono WhatsApp <span class="req">*</span></label>
+                        <input type="tel" id="adminNewClientPhone" class="input-figma" placeholder="974812390" minlength="6" required>
+                    </div>
+                    <div>
+                        <label class="label-figma" for="adminNewClientEmail">Correo Electrónico</label>
+                        <input type="email" id="adminNewClientEmail" class="input-figma" placeholder="camila@gmail.com">
+                    </div>
+                </div>
             </div>
-            <div class="admin-modal-grid-2 mb-3">
-                <div>
-                    <label class="label-figma">Teléfono WhatsApp <span class="req">*</span></label>
-                    <input type="tel" id="adminNewClientPhone" class="input-figma" placeholder="974812390" minlength="6" required>
+
+            <div class="modal-section-card">
+                <div class="modal-section-title">2. Servicios, Fecha y Horario</div>
+                <div class="mb-3">
+                    <label class="label-figma" for="adminNewServiceSelect">Servicios a Realizar (Multi-selección) <span class="req">*</span></label>
+                    <div id="adminCartList" style="background:var(--color-bg-soft); border:1px solid var(--color-border-schedule); border-radius:10px; padding:10px; margin-bottom:8px;"></div>
+                    <div class="d-flex justify-between text-xs text-muted mb-2">
+                        <span id="adminCartSummary">0 servicios · 0 min · S/ 0.00</span>
+                    </div>
+                    <select id="adminNewServiceSelect" class="input-figma" onchange="citasUI.addSrv()">
+                        <option value="">+ Agregar otro servicio...</option>
+                        <option th:each="s : ${servicios}" th:if="${s.activo}" th:value="${s.id}"
+                                th:data-nombre="${s.nombre}" th:data-precio="${s.precio}" th:data-duracion="${s.duracionMinutos}"
+                                th:text="${s.nombre + ' - ' + s.precioFormateado + ' (' + s.duracionFormateada + ')'}"></option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="label-figma" for="adminNewDate">Fecha de Cita <span class="req">*</span></label>
+                    <input type="date" id="adminNewDate" class="input-figma" required onchange="citasUI.loadAdminNewAvailability()">
                 </div>
                 <div>
-                    <label class="label-figma">Correo Electrónico</label>
-                    <input type="email" id="adminNewClientEmail" class="input-figma" placeholder="camila@gmail.com">
+                    <label class="label-figma">Horario Disponible <span class="req">*</span></label>
+                    <input type="hidden" id="adminNewTime" required>
+                    <div id="adminNewSlotsGrid" class="time-slots-grid-admin"></div>
+                    <div id="adminNewSlotsMsg" class="text-xs text-muted mt-2"></div>
                 </div>
             </div>
-            <div class="mb-3">
-                <label class="label-figma">Servicios a Realizar (Multi-selección) <span class="req">*</span></label>
-                <div id="adminCartList" style="background:var(--color-bg-soft); border:1px solid var(--color-border-schedule); border-radius:10px; padding:10px; margin-bottom:8px;"></div>
-                <div class="d-flex justify-between text-xs text-muted mb-2">
-                    <span id="adminCartSummary">0 servicios · 0 min · S/ 0.00</span>
-                </div>
-                <select id="adminNewServiceSelect" class="input-figma" onchange="citasUI.addSrv()">
-                    <option value="">+ Agregar otro servicio...</option>
-                    <option th:each="s : ${servicios}" th:if="${s.activo}" th:value="${s.id}"
-                            th:data-nombre="${s.nombre}" th:data-precio="${s.precio}" th:data-duracion="${s.duracionMinutos}"
-                            th:text="${s.nombre + ' - ' + s.precioFormateado + ' (' + s.duracionFormateada + ')'}"></option>
-                </select>
+
+            <div class="modal-footer-actions" style="margin-top:4px;">
+                <button type="button" class="btn-white-pill" onclick="closeAdminModals()">Cancelar</button>
+                <button type="submit" id="adminSubmitBtn" class="btn-gold-pill">Guardar Cita</button>
             </div>
-            <div class="mb-3">
-                <label class="label-figma">Fecha de Cita <span class="req">*</span></label>
-                <input type="date" id="adminNewDate" class="input-figma" required onchange="citasUI.loadAdminNewAvailability()">
-            </div>
-            <div class="mb-4">
-                <label class="label-figma">Horario Disponible <span class="req">*</span></label>
-                <input type="hidden" id="adminNewTime" required>
-                <div id="adminNewSlotsGrid" class="time-slots-grid-admin"></div>
-                <div id="adminNewSlotsMsg" class="text-xs text-muted mt-2"></div>
-            </div>
-            <button type="submit" id="adminSubmitBtn" class="btn-gold-pill w-100">Guardar Cita</button>
         </form>
     </div>
 </div>
 
 <!-- MODAL: REPROGRAMAR CITA -->
-<div id="rescheduleModal" class="figma-modal-backdrop">
-    <div class="category-modal-card" style="max-width: 520px;">
+<div id="rescheduleModal" class="figma-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloRescheduleModal">
+    <div class="category-modal-card" style="max-width: 540px;">
         <div class="category-modal-header">
-            <h3>Reprogramar Cita</h3>
-            <button type="button" class="btn-close-modal" onclick="closeAdminModals()">✕</button>
+            <div>
+                <span class="section-eyebrow" style="display:block; margin-bottom:2px;">CAMBIO DE TURNO</span>
+                <h3 id="tituloRescheduleModal">Reprogramar Cita</h3>
+                <p class="modal-subtitle">Selecciona una nueva fecha y un bloque horario disponible.</p>
+            </div>
+            <button type="button" class="btn-close-modal" onclick="closeAdminModals()" aria-label="Cerrar">✕</button>
         </div>
         <div id="rescheduleError" class="modal-error-box"></div>
-        <form onsubmit="handleRescheduleSubmit(event)">
+        <form onsubmit="handleRescheduleSubmit(event)" style="display:grid; gap:14px;">
             <input type="hidden" id="rescheduleAppId">
             <input type="hidden" id="rescheduleServiceIds">
             <input type="hidden" id="rescheduleDuration" value="60">
-            <p class="text-sm text-body mb-4">Reprogramando turno para: <strong id="rescheduleClientName" class="text-dark">Cliente</strong></p>
-            <div class="mb-3">
-                <label class="label-figma">Nueva Fecha <span class="req">*</span></label>
-                <input type="date" id="rescheduleNewDate" class="input-figma" required onchange="loadRescheduleAvailability()">
+            <div class="modal-section-card--soft">
+                <div class="modal-section-title" style="margin-bottom:4px;">Clienta</div>
+                <strong id="rescheduleClientName" class="text-dark text-sm">Cliente</strong>
             </div>
-            <div class="mb-5">
-                <label class="label-figma">Nuevo Horario Disponible <span class="req">*</span></label>
-                <input type="hidden" id="rescheduleNewTime" required>
-                <div id="rescheduleSlotsGrid" class="time-slots-grid-admin"></div>
-                <div id="rescheduleSlotsMsg" class="text-xs text-muted mt-2"></div>
+            <div class="modal-section-card">
+                <div class="mb-3">
+                    <label class="label-figma" for="rescheduleNewDate">Nueva Fecha <span class="req">*</span></label>
+                    <input type="date" id="rescheduleNewDate" class="input-figma" required onchange="loadRescheduleAvailability()">
+                </div>
+                <div>
+                    <label class="label-figma">Nuevo Horario Disponible <span class="req">*</span></label>
+                    <input type="hidden" id="rescheduleNewTime" required>
+                    <div id="rescheduleSlotsGrid" class="time-slots-grid-admin"></div>
+                    <div id="rescheduleSlotsMsg" class="text-xs text-muted mt-2"></div>
+                </div>
             </div>
-            <button type="submit" id="rescheduleSubmitBtn" class="btn-gold-pill w-100">Confirmar Reprogramación</button>
+            <div class="modal-footer-actions" style="margin-top:4px;">
+                <button type="button" class="btn-white-pill" onclick="closeAdminModals()">Cancelar</button>
+                <button type="submit" id="rescheduleSubmitBtn" class="btn-gold-pill">Confirmar Reprogramación</button>
+            </div>
         </form>
     </div>
 </div>
 
 <!-- MODAL: CREAR / EDITAR SERVICIO -->
-<div id="newServiceModal" class="figma-modal-backdrop">
-    <div class="category-modal-card" style="max-width: 580px;">
+<div id="newServiceModal" class="figma-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="serviceModalTitle">
+    <div class="category-modal-card" style="max-width: 600px;">
         <div class="category-modal-header">
-            <h3 id="serviceModalTitle">Agregar Nuevo Servicio</h3>
-            <button type="button" class="btn-close-modal" onclick="closeAdminModals()">✕</button>
+            <div>
+                <span class="section-eyebrow" style="display:block; margin-bottom:2px;">CATÁLOGO DE SERVICIOS</span>
+                <h3 id="serviceModalTitle">Agregar Nuevo Servicio</h3>
+                <p class="modal-subtitle">Configura el nombre, tarifario, duración estimada e imagen del servicio.</p>
+            </div>
+            <button type="button" class="btn-close-modal" onclick="closeAdminModals()" aria-label="Cerrar">✕</button>
         </div>
         <div id="serviceModalError" class="modal-error-box"></div>
-        <form onsubmit="handleSaveService(event)">
+        <form onsubmit="handleSaveService(event)" style="display:grid; gap:14px;">
             <input type="hidden" id="srvEditId">
-            <div class="mb-3">
-                <label class="label-figma">Nombre del Servicio <span class="req">*</span></label>
-                <input type="text" id="newSrvName" class="input-figma" minlength="3" required>
-            </div>
-            <div class="mb-3">
-                <label class="label-figma">Categoría <span class="req">*</span></label>
-                <select id="newSrvCategory" class="input-figma" required>
-                    <option value="CORTE_PEINADO">Corte &amp; Peinado</option>
-                    <option value="MAQUILLAJE">Maquillaje</option>
-                    <option value="COLORACION">Coloración</option>
-                    <option value="SPA_TRATAMIENTOS">Spa &amp; Tratamientos</option>
-                </select>
-            </div>
-            <div class="admin-modal-grid-2 mb-3">
-                <div>
-                    <label class="label-figma">Precio (S/) <span class="req">*</span></label>
-                    <input type="number" step="0.01" min="0" id="newSrvPrice" class="input-figma" required>
+            <div class="modal-section-card--soft">
+                <div class="modal-section-title">Información y Tarifario</div>
+                <div class="mb-3">
+                    <label class="label-figma" for="newSrvName">Nombre del Servicio <span class="req">*</span></label>
+                    <input type="text" id="newSrvName" class="input-figma" minlength="3" required>
                 </div>
-                <div>
-                    <label class="label-figma">Duración (min) <span class="req">*</span></label>
-                    <input type="number" min="10" step="5" id="newSrvDuration" class="input-figma" required>
+                <div class="mb-3">
+                    <label class="label-figma" for="newSrvCategory">Categoría <span class="req">*</span></label>
+                    <select id="newSrvCategory" class="input-figma" required>
+                        <option value="CORTE_PEINADO">Corte &amp; Peinado</option>
+                        <option value="MAQUILLAJE">Maquillaje</option>
+                        <option value="COLORACION">Coloración</option>
+                        <option value="SPA_TRATAMIENTOS">Spa &amp; Tratamientos</option>
+                    </select>
                 </div>
-            </div>
-            <div class="mb-3">
-                <label class="label-figma">Imagen del Servicio (Supabase Storage)</label>
-                <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; background:var(--color-bg-soft); border:1px dashed var(--color-border-input); border-radius:12px; padding:12px;">
-                    <img id="newSrvPreview" src="" alt="Vista previa"
-                         style="width:76px; height:76px; object-fit:cover; border-radius:10px; border:1px solid var(--color-border); display:none; flex-shrink:0;">
-                    <div id="newSrvPreviewEmpty"
-                         style="width:76px; height:76px; border-radius:10px; border:1px solid var(--color-border); background:var(--color-white); display:flex; align-items:center; justify-content:center; font-size:0.72rem; color:var(--color-text-muted); text-align:center; padding:4px; flex-shrink:0;">
-                        Sin imagen
+                <div class="admin-modal-grid-2">
+                    <div>
+                        <label class="label-figma" for="newSrvPrice">Precio (S/) <span class="req">*</span></label>
+                        <input type="number" step="0.01" min="0" id="newSrvPrice" class="input-figma" required>
                     </div>
-                    <div style="flex:1; min-width:0;">
-                        <input type="file" id="newSrvFile" accept="image/jpeg,image/png,image/webp" class="input-figma" style="padding:8px;" onchange="previewServiceImage(this)">
-                        <div id="newSrvFileInfo" class="text-xs text-muted mt-1">JPG, PNG o WEBP (máx. 5 MB). Se guardará en Supabase Storage.</div>
+                    <div>
+                        <label class="label-figma" for="newSrvDuration">Duración (min) <span class="req">*</span></label>
+                        <input type="number" min="10" step="5" id="newSrvDuration" class="input-figma" required>
                     </div>
                 </div>
-                <input type="url" id="newSrvImage" class="input-figma mt-2" placeholder="O pega una URL externa (opcional)" oninput="previewServiceUrl(this.value)">
             </div>
-            <div class="mb-3">
-                <label class="label-figma">Descripción <span class="req">*</span></label>
-                <textarea id="newSrvDesc" class="input-figma" rows="2" required></textarea>
-            </div>
-            <div class="mb-4">
+
+            <div class="modal-section-card">
+                <div class="modal-section-title">Imagen y Descripción</div>
+                <div class="mb-3">
+                    <label class="label-figma">Imagen del Servicio (Supabase Storage)</label>
+                    <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; background:var(--color-bg-soft); border:1px dashed var(--color-border-input); border-radius:12px; padding:12px;">
+                        <img id="newSrvPreview" src="" alt="Vista previa"
+                             style="width:76px; height:76px; object-fit:cover; border-radius:10px; border:1px solid var(--color-border); display:none; flex-shrink:0;">
+                        <div id="newSrvPreviewEmpty"
+                             style="width:76px; height:76px; border-radius:10px; border:1px solid var(--color-border); background:var(--color-white); display:flex; align-items:center; justify-content:center; font-size:0.72rem; color:var(--color-text-muted); text-align:center; padding:4px; flex-shrink:0;">
+                            Sin imagen
+                        </div>
+                        <div style="flex:1; min-width:0;">
+                            <input type="file" id="newSrvFile" accept="image/jpeg,image/png,image/webp" class="input-figma" style="padding:8px;" onchange="previewServiceImage(this)">
+                            <div id="newSrvFileInfo" class="text-xs text-muted mt-1">JPG, PNG o WEBP (máx. 5 MB). Se guardará en Supabase Storage.</div>
+                        </div>
+                    </div>
+                    <input type="url" id="newSrvImage" class="input-figma mt-2" placeholder="O pega una URL externa (opcional)" oninput="previewServiceUrl(this.value)">
+                </div>
+                <div class="mb-3">
+                    <label class="label-figma" for="newSrvDesc">Descripción <span class="req">*</span></label>
+                    <textarea id="newSrvDesc" class="input-figma" rows="2" required></textarea>
+                </div>
                 <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; cursor:pointer;">
                     <input type="checkbox" id="newSrvFeatured"> Destacar en la página principal
                 </label>
             </div>
-            <button type="submit" id="saveServiceBtn" class="btn-gold-pill w-100">Guardar Servicio</button>
+
+            <div class="modal-footer-actions" style="margin-top:4px;">
+                <button type="button" class="btn-white-pill" onclick="closeAdminModals()">Cancelar</button>
+                <button type="submit" id="saveServiceBtn" class="btn-gold-pill">Guardar Servicio</button>
+            </div>
         </form>
     </div>
 </div>
 
 <!-- MODAL: HORARIOS POR SERVICIO -->
-<div id="serviceScheduleModal" class="figma-modal-backdrop">
-    <div class="category-modal-card" style="max-width: 720px;">
+<div id="serviceScheduleModal" class="figma-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloSchedModal">
+    <div class="category-modal-card" style="max-width: 740px;">
         <div class="category-modal-header">
-            <h3>Horarios de Atención: <span id="schedServiceName">Servicio</span></h3>
-            <button type="button" class="btn-close-modal" onclick="closeAdminModals()">✕</button>
+            <div>
+                <span class="section-eyebrow" style="display:block; margin-bottom:2px;">DISPONIBILIDAD SEMANAL</span>
+                <h3 id="tituloSchedModal">Horarios de Atención: <span id="schedServiceName" class="text-gold">Servicio</span></h3>
+                <p class="modal-subtitle">Define días activos, franja horaria, bloque de inicio (min) y capacidad simultánea.</p>
+            </div>
+            <button type="button" class="btn-close-modal" onclick="closeAdminModals()" aria-label="Cerrar">✕</button>
         </div>
-        <p class="text-xs text-muted mb-3">Define días, ventana horaria, intervalo en minutos y capacidad simultánea para este servicio.</p>
         <div id="schedErrorBox" class="modal-error-box"></div>
         <form onsubmit="handleSaveServiceSchedule(event)">
             <input type="hidden" id="schedServiceId">
-            <div id="schedRowsContainer" style="max-height:360px; overflow-y:auto; margin-bottom:16px;"></div>
-            <button type="submit" class="btn-gold-pill w-100">Guardar Horarios del Servicio</button>
+            <div class="modal-section-card--soft" style="padding:12px 14px;">
+                <div class="schedule-row-edit schedule-row-header" style="font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--color-text-muted); border-bottom:1.5px solid var(--color-border); padding-top:0;">
+                    <span>Día</span>
+                    <span>Inicio</span>
+                    <span>Fin</span>
+                    <span>Bloque</span>
+                    <span>Cupos</span>
+                    <span>Activo</span>
+                </div>
+                <div id="schedRowsContainer" style="max-height:340px; overflow-y:auto;"></div>
+            </div>
+            <div class="modal-footer-actions">
+                <button type="button" class="btn-white-pill" onclick="closeAdminModals()">Cancelar</button>
+                <button type="submit" class="btn-gold-pill">Guardar Horarios del Servicio</button>
+            </div>
         </form>
     </div>
 </div>
 
 <!-- MODAL: FICHA DE CLIENTA -->
-<div id="clientHistoryModal" class="figma-modal-backdrop">
-    <div class="category-modal-card" style="max-width: 680px;">
+<div id="clientHistoryModal" class="figma-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloClientModal">
+    <div class="category-modal-card" style="max-width: 700px;">
         <div class="category-modal-header">
-            <h3>Historial de Clienta: <span id="clientModalName">Clienta</span></h3>
-            <button type="button" class="btn-close-modal" onclick="closeAdminModals()">✕</button>
+            <div>
+                <span class="section-eyebrow" style="display:block; margin-bottom:2px;">FICHA DE CLIENTA</span>
+                <h3 id="tituloClientModal">Historial de Clienta: <span id="clientModalName" class="text-gold">Clienta</span></h3>
+                <p class="modal-subtitle">Resumen de citas y servicios realizados en el estudio.</p>
+            </div>
+            <button type="button" class="btn-close-modal" onclick="closeAdminModals()" aria-label="Cerrar">✕</button>
         </div>
         <div id="clientHistoryContent" class="table-responsive" style="max-height:400px; overflow-y:auto;"></div>
+        <div class="modal-footer-actions">
+            <button type="button" class="btn-white-pill" onclick="closeAdminModals()">Cerrar</button>
+        </div>
     </div>
 </div>
 
 <!-- MODAL: DETALLE COMPLETO DE CITA -->
-<div id="appointmentDetailModal" class="figma-modal-backdrop">
-    <div class="category-modal-card" style="max-width: 540px;">
+<div id="appointmentDetailModal" class="figma-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloDetModal">
+    <div class="category-modal-card" style="max-width: 560px;">
         <div class="category-modal-header">
             <div>
                 <span class="section-eyebrow" style="display:block; margin-bottom:2px;">DETALLE DE RESERVA</span>
-                <h3 style="margin:0;">Cita <span id="detCodigo" class="text-gold"></span></h3>
+                <h3 id="tituloDetModal">Cita <span id="detCodigo" class="text-gold"></span></h3>
             </div>
-            <button type="button" class="btn-close-modal" onclick="closeAdminModals()">✕</button>
+            <button type="button" class="btn-close-modal" onclick="closeAdminModals()" aria-label="Cerrar">✕</button>
         </div>
         <div style="display:grid; gap:12px; font-size:0.88rem;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span class="text-muted">Estado actual:</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:2px 0;">
+                <span class="text-muted font-semibold">Estado actual:</span>
                 <span id="detEstado" class="status-pill"></span>
             </div>
-            <div style="background:var(--color-bg-soft); border-radius:12px; padding:12px;">
+            <div class="modal-section-card--soft">
+                <div class="modal-section-title">Datos de la Clienta</div>
                 <div><strong>Clienta:</strong> <span id="detCliente"></span></div>
                 <div><strong>Teléfono:</strong> <span id="detTelefono"></span></div>
                 <div><strong>Correo:</strong> <span id="detCorreo"></span></div>
             </div>
-            <div style="background:var(--color-white); border:1px solid var(--color-border); border-radius:12px; padding:12px;">
+            <div class="modal-section-card">
+                <div class="modal-section-title">Servicios y Programación</div>
                 <div><strong>Servicios:</strong> <span id="detServicios"></span></div>
                 <div><strong>Fecha y Hora:</strong> <span id="detFecha"></span> · <strong id="detHora" class="text-gold"></strong></div>
                 <div><strong>Duración:</strong> <span id="detDuracion"></span> · <strong>Total:</strong> <strong id="detTotal" class="text-gold"></strong></div>
             </div>
-            <div style="background:var(--color-bg-schedule); border-radius:12px; padding:12px;">
-                <strong>Notas / Observaciones:</strong>
-                <p id="detNotas" class="text-body mt-1" style="margin:4px 0 0;"></p>
+            <div class="modal-section-card--highlight">
+                <div class="modal-section-title" style="margin-bottom:4px;">Notas / Observaciones</div>
+                <p id="detNotas" class="text-body" style="margin:0;"></p>
             </div>
+        </div>
+        <div class="modal-footer-actions">
+            <button type="button" class="btn-white-pill" onclick="closeAdminModals()">Cerrar</button>
         </div>
     </div>
 </div>
 
 <!-- MODAL: CONFIRMACIÓN ESTILIZADA -->
-<div id="confirmActionModal" class="figma-modal-backdrop">
-    <div class="category-modal-card" style="max-width: 440px;">
+<div id="confirmActionModal" class="figma-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmActionTitle">
+    <div class="category-modal-card" style="max-width: 450px;">
         <div class="category-modal-header">
-            <h3 id="confirmActionTitle">Confirmar Acción</h3>
-            <button type="button" class="btn-close-modal" onclick="closeAdminModals()">✕</button>
+            <div>
+                <span class="section-eyebrow" style="display:block; margin-bottom:2px;">CONFIRMAR OPERACIÓN</span>
+                <h3 id="confirmActionTitle">Confirmar Acción</h3>
+            </div>
+            <button type="button" class="btn-close-modal" onclick="closeAdminModals()" aria-label="Cerrar">✕</button>
         </div>
-        <p id="confirmActionMessage" class="text-sm text-body mb-6"></p>
-        <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <p id="confirmActionMessage" class="text-sm text-body mb-2" style="line-height:1.55;"></p>
+        <div class="modal-footer-actions">
             <button type="button" class="btn-white-pill" onclick="closeAdminModals()">Volver</button>
             <button type="button" id="confirmActionOkBtn" class="btn-gold-pill" onclick="citasUI.execConfirm()">Confirmar</button>
         </div>

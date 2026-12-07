@@ -1281,12 +1281,14 @@
 
                 <!-- Right: WhatsApp Help Card -->
                 <div class="frame10-help-card js-tilt-card">
-                    <div class="text-2xl mb-2" style="color: var(--color-whatsapp);">💬</div>
+                    <div class="modal-icon-circle mb-3" style="width:44px; height:44px;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.12c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.14.11-1.84-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.18-4.95-4.38-.15-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.02-2.42.27-.29.59-.36.79-.36h.57c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.64-.08.17-.2.74-.86.94-1.15.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.34.07.12.07.7-.17 1.38z"/></svg>
+                    </div>
                     <strong class="text-sm text-dark d-block">¿Necesitas ayuda?</strong>
                     <p class="text-xs text-body my-2">
                         Nuestro equipo estará encantado de atenderte directamente por chat.
                     </p>
-                    <a href="https://wa.me/51901769355" target="_blank" class="btn-gold-pill text-xs py-2 px-3">
+                    <a href="https://wa.me/51901769355" target="_blank" rel="noopener" class="btn-gold-pill text-xs py-2 px-3">
                         Chat WhatsApp
                     </a>
                     <img th:src="@{/img/atencion.jpg}" alt="Atención">
@@ -1304,8 +1306,9 @@
                             <p th:text="${item.horas}">09:00 a.m. - 08:00 p.m.</p>
                         </div>
                     </div>
-                    <div class="text-xs text-muted mt-2">
-                        ℹ️ Te recomendamos reservar con anticipación para asegurar tu horario preferido.
+                    <div class="text-xs text-muted mt-2 d-flex items-center gap-2">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                        <span>Te recomendamos reservar con anticipación para asegurar tu horario preferido.</span>
                     </div>
                 </div>
             </div>
@@ -1334,7 +1337,7 @@
                     <form onsubmit="clienteModales.guardarPerfil(event)">
                         <div class="mb-3">
                             <label class="label-figma">Correo electrónico</label>
-                            <input type="email" class="input-figma" th:value="${usuarioActual.correo}" disabled style="background:#F5F0E8;">
+                            <input type="email" class="input-figma" th:value="${usuarioActual.correo}" disabled>
                         </div>
                         <div class="mb-3">
                             <label class="label-figma" for="mpNombre">Nombre completo <span class="req">*</span></label>
@@ -1354,14 +1357,14 @@
                         <div class="mb-3">
                             <label class="label-figma" for="mpNuevaPass">Nueva contraseña <span class="req">*</span></label>
                             <div style="position:relative; display:flex; align-items:center;">
-                                <input id="mpNuevaPass" type="password" class="input-figma" placeholder="Mínimo 6 caracteres" minlength="6" required style="padding-right:64px;">
+                                <input id="mpNuevaPass" type="password" class="input-figma" placeholder="Mínimo 6 caracteres" minlength="6" autocomplete="new-password" required style="padding-right:64px;">
                                 <button type="button" onclick="clienteModales.togglePass('mpNuevaPass', this)" style="position:absolute; right:10px; border:none; background:none; color:var(--color-text-muted); font-size:0.75rem; font-weight:600; cursor:pointer;">Ver</button>
                             </div>
                         </div>
                         <div class="mb-4">
                             <label class="label-figma" for="mpConfirmarPass">Confirmar contraseña <span class="req">*</span></label>
                             <div style="position:relative; display:flex; align-items:center;">
-                                <input id="mpConfirmarPass" type="password" class="input-figma" placeholder="Repite tu contraseña" minlength="6" required style="padding-right:64px;">
+                                <input id="mpConfirmarPass" type="password" class="input-figma" placeholder="Repite tu contraseña" minlength="6" autocomplete="new-password" required style="padding-right:64px;">
                                 <button type="button" onclick="clienteModales.togglePass('mpConfirmarPass', this)" style="position:absolute; right:10px; border:none; background:none; color:var(--color-text-muted); font-size:0.75rem; font-weight:600; cursor:pointer;">Ver</button>
                             </div>
                         </div>
@@ -1415,11 +1418,11 @@
     <!-- ================= MODAL ADVERTENCIA DE AUTENTICACIÓN ================= -->
     <div id="modalRequiereAuth" class="figma-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloRequiereAuth">
         <div class="category-modal-card" style="max-width: 460px; text-align:center;">
-            <div class="category-modal-header" style="border-bottom:none; padding-bottom:0; justify-content:flex-end;">
+            <div class="category-modal-header" style="border-bottom:none; padding-bottom:0; margin-bottom:8px; justify-content:flex-end;">
                 <button type="button" class="btn-close-modal" onclick="closeModals()" aria-label="Cerrar">✕</button>
             </div>
-            <div style="width:58px; height:58px; margin:0 auto 14px; border-radius:50%; background:var(--color-gold-light); color:var(--color-gold-primary); display:flex; align-items:center; justify-content:center;">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <div class="modal-icon-circle">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
             </div>
             <span class="section-eyebrow" style="display:block; margin-bottom:4px;">AUTENTICACIÓN REQUERIDA</span>
             <h3 id="tituloRequiereAuth" class="font-heading text-xl text-dark mb-2">Inicia sesión para reservar tu cita</h3>
@@ -1429,7 +1432,7 @@
             <div style="display:grid; gap:10px;">
                 <a th:href="@{/iniciar-sesion}" class="btn-gold-pill w-100 text-decoration-none">Iniciar sesión</a>
                 <a th:href="@{/registro}" class="btn-white-pill w-100 text-decoration-none">Crear cuenta de cliente</a>
-                <button type="button" class="btn-link-explore text-xs text-muted mt-1" style="margin:0 auto;" onclick="closeModals()">Seguir explorando servicios</button>
+                <button type="button" class="btn-link-explore text-xs text-muted mt-1" style="margin:0 auto; background:none; border:none; cursor:pointer;" onclick="closeModals()">Seguir explorando servicios</button>
             </div>
         </div>
     </div>
@@ -1440,35 +1443,36 @@
             <div class="category-modal-header">
                 <div>
                     <span class="section-eyebrow" style="margin-bottom:2px; display:block;">REVISA TU RESERVA</span>
-                    <h3 id="tituloConfirmarReserva" style="margin:0;">Confirma los detalles de tu cita</h3>
+                    <h3 id="tituloConfirmarReserva">Confirma los detalles de tu cita</h3>
+                    <p class="modal-subtitle">Verifica que tus datos, servicios y horario sean correctos antes de enviar.</p>
                 </div>
                 <button type="button" class="btn-close-modal" onclick="cerrarModalConfirmacion()" aria-label="Cerrar">✕</button>
             </div>
             <div style="display:grid; gap:14px; font-size:0.9rem;">
-                <div style="background:var(--color-bg-soft); border:1px solid var(--color-border-schedule); border-radius:12px; padding:14px;">
-                    <div class="text-xs text-muted uppercase font-bold mb-2">Datos del Cliente</div>
+                <div class="modal-section-card--soft">
+                    <div class="modal-section-title">Datos del Cliente</div>
                     <div><strong>Nombre:</strong> <span id="confNombre"></span></div>
                     <div><strong>Teléfono:</strong> <span id="confTelefono"></span></div>
                     <div><strong>Correo:</strong> <span id="confCorreo"></span></div>
                     <div id="confNotasWrap" class="d-none"><strong>Notas:</strong> <span id="confNotas"></span></div>
                 </div>
-                <div style="background:var(--color-white); border:1px solid var(--color-border); border-radius:12px; padding:14px;">
-                    <div class="text-xs text-muted uppercase font-bold mb-2">Servicios Seleccionados</div>
+                <div class="modal-section-card">
+                    <div class="modal-section-title">Servicios Seleccionados</div>
                     <div id="confServiciosLista" style="display:grid; gap:6px;"></div>
                     <div style="border-top:1px solid var(--color-border-subtle); margin-top:10px; padding-top:10px; display:flex; justify-content:space-between; font-weight:700;">
                         <span>Duración estimada: <span id="confDuracion"></span></span>
                         <span class="text-gold">Total: <span id="confTotal"></span></span>
                     </div>
                 </div>
-                <div style="background:var(--color-bg-schedule); border:1px solid var(--color-border-schedule); border-radius:12px; padding:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <div class="modal-section-card--highlight" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                     <div>
-                        <div class="text-xs text-muted uppercase font-bold">Fecha y Horario</div>
+                        <div class="modal-section-title" style="margin-bottom:2px;">Fecha y Horario</div>
                         <div><strong id="confFecha"></strong> · <strong id="confHora" class="text-gold"></strong></div>
                     </div>
                     <span class="status-pill PENDIENTE" style="background:var(--color-status-warning-bg); color:var(--color-status-warning); padding:4px 12px; border-radius:999px; font-size:0.75rem; font-weight:700;">Pendiente de confirmación</span>
                 </div>
             </div>
-            <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:20px;">
+            <div class="modal-footer-actions">
                 <button type="button" class="btn-white-pill" onclick="cerrarModalConfirmacion()">Editar datos</button>
                 <button type="button" id="btnConfirmarReservaFinal" class="btn-gold-pill" onclick="confirmarReservaDefinitiva()">Confirmar y Reservar</button>
             </div>
@@ -1505,41 +1509,51 @@
 
                 <div class="frame11-details-list">
                     <div class="frame11-detail-row">
-                        <span>✂️</span>
+                        <span class="text-gold" aria-hidden="true">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><line x1="20" y1="4" x2="8.12" y2="15.88"></line><line x1="14.47" y1="14.48" x2="20" y2="20"></line><line x1="8.12" y1="8.12" x2="12" y2="12"></line></svg>
+                        </span>
                         <div>
                             <strong class="d-block text-xs text-muted">SERVICIO</strong>
                             <span id="f11Service" class="font-semibold text-dark">Corte y Peinado</span>
                         </div>
                     </div>
                     <div class="frame11-detail-row">
-                        <span>📅</span>
+                        <span class="text-gold" aria-hidden="true">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                        </span>
                         <div>
                             <strong class="d-block text-xs text-muted">FECHA</strong>
                             <span id="f11Date" class="font-semibold text-dark">27 de octubre de 2026</span>
                         </div>
                     </div>
                     <div class="frame11-detail-row">
-                        <span>⏱</span>
+                        <span class="text-gold" aria-hidden="true">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        </span>
                         <div>
                             <strong class="d-block text-xs text-muted">HORARIO</strong>
                             <span id="f11Time" class="font-semibold text-dark">10:30 a.m.</span>
                         </div>
                     </div>
                     <div class="frame11-detail-row">
-                        <span>📍</span>
+                        <span class="text-gold" aria-hidden="true">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                        </span>
                         <div>
                             <strong class="d-block text-xs text-muted">UBICACIÓN</strong>
                             <span class="text-sm text-dark">Av. Luis Gonzales 106, Cercado de Chiclayo</span>
                         </div>
                     </div>
                     <div class="frame11-detail-row">
-                        <span>💬</span>
+                        <span class="text-gold" aria-hidden="true">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                        </span>
                         <span class="text-xs text-muted">Si tienes alguna duda, contáctanos por WhatsApp</span>
                     </div>
                 </div>
 
                 <button type="button" class="btn-gold-pill w-100" onclick="closeModals()">
-                    🏠 Volver al inicio
+                    Volver al inicio
                 </button>
             </div>
         </div>

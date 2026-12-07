@@ -363,20 +363,21 @@
     pointer-events: auto;
 }
 
-/* Category Detail Modal (Frames 6, 7, 8, 9) */
+/* Category & Standard Modal Card */
 .category-modal-card {
     background: var(--color-white);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-modal);
     padding: var(--space-7) var(--space-8);
     max-width: 520px;
     width: 100%;
-    max-height: calc(100dvh - 40px);
+    max-height: calc(100dvh - 36px);
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
     box-shadow: var(--shadow-modal);
     position: relative;
-    transform: scale(0.96);
+    transform: translateY(10px) scale(0.97);
     transition: transform var(--motion-base) var(--ease-out);
 }
 
@@ -390,15 +391,16 @@
 }
 
 .figma-modal-backdrop.active .category-modal-card {
-    transform: scale(1);
+    transform: translateY(0) scale(1);
 }
 
 .category-modal-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    margin-bottom: var(--space-6);
-    padding-bottom: var(--space-3);
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+    padding-bottom: var(--space-4);
     border-bottom: 1px solid var(--color-border-subtle);
 }
 
@@ -407,20 +409,105 @@
     font-size: var(--font-size-xl);
     color: var(--color-text-dark);
     margin: 0;
+    line-height: 1.25;
+}
+
+.modal-subtitle {
+    font-family: var(--font-body);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    margin: 4px 0 0;
+    line-height: 1.45;
 }
 
 .btn-close-modal {
-    background: none;
-    border: none;
-    font-size: var(--font-size-lg);
-    color: var(--color-text-muted);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--color-bg-soft);
+    border: 1px solid var(--color-border);
+    font-size: var(--font-size-base);
+    color: var(--color-text-body);
     cursor: pointer;
-    line-height: var(--leading-none);
-    transition: color var(--motion-fast) var(--ease-out);
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all var(--motion-fast) var(--ease-out);
 }
 
 .btn-close-modal:hover {
-    color: var(--color-text-dark);
+    background: var(--color-gold-light);
+    border-color: var(--color-gold-primary);
+    color: var(--color-gold-primary);
+    transform: rotate(90deg);
+}
+
+.modal-section-card {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+}
+
+.modal-section-card--soft {
+    background: var(--color-bg-soft);
+    border: 1px solid var(--color-border-schedule);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+}
+
+.modal-section-card--highlight {
+    background: var(--color-bg-schedule);
+    border: 1px solid var(--color-border-schedule);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+}
+
+.modal-section-title {
+    font-family: var(--font-body);
+    font-size: 0.7rem;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-gold-primary);
+    margin: 0 0 var(--space-3);
+}
+
+.modal-footer-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border-subtle);
+}
+
+.modal-icon-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--color-gold-light);
+    border: 1px solid var(--color-border-schedule);
+    color: var(--color-gold-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto var(--space-4);
+}
+
+@media (max-width: 600px) {
+    .modal-footer-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+    .modal-footer-actions .btn-gold-pill,
+    .modal-footer-actions .btn-white-pill {
+        width: 100%;
+    }
 }
 
 /* --- 8. FIGMA FRAME 10 (RESERVA FULL SCREEN / MODAL) --- */

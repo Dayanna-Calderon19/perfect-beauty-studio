@@ -307,14 +307,17 @@
 <div id="modalCancelarCita" class="figma-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloCancelarCita">
     <div class="category-modal-card" style="max-width:440px;">
         <div class="category-modal-header">
-            <h3 id="tituloCancelarCita">Cancelar Reserva</h3>
+            <div>
+                <span class="section-eyebrow" style="display:block; margin-bottom:2px;">CONFIRMACIÓN</span>
+                <h3 id="tituloCancelarCita">Cancelar Reserva</h3>
+            </div>
             <button type="button" class="btn-close-modal" onclick="cerrarModalCancelarCita()" aria-label="Cerrar">&times;</button>
         </div>
-        <p class="text-sm text-body mb-4">
+        <p class="text-sm text-body mb-4" style="line-height:1.55;">
             ¿Estás segura de que deseas cancelar tu cita <strong id="codigoCitaCancelar" class="text-dark">PBS</strong>? Esta acción liberará tu horario para otras clientas.
         </p>
         <div id="errCancelarCita" class="text-xs text-danger mb-3 d-none"></div>
-        <div class="d-flex justify-end gap-3">
+        <div class="modal-footer-actions">
             <button type="button" class="btn-white-pill" onclick="cerrarModalCancelarCita()">Mantener cita</button>
             <button type="button" id="btnConfirmarCancelar" class="btn-gold-pill" onclick="confirmarCancelacionCita()">Sí, cancelar</button>
         </div>
