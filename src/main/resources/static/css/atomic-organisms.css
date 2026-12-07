@@ -365,10 +365,11 @@
 
 /* Category & Standard Modal Card */
 .category-modal-card {
+    box-sizing: border-box;
     background: var(--color-white);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-modal);
-    padding: var(--space-7) var(--space-8);
+    padding: var(--space-6) var(--space-8);
     max-width: 520px;
     width: 100%;
     max-height: calc(100dvh - 36px);
@@ -500,6 +501,10 @@
 }
 
 @media (max-width: 600px) {
+    .category-modal-card {
+        padding: var(--space-5) var(--space-4);
+        border-radius: var(--radius-card);
+    }
     .modal-footer-actions {
         flex-direction: column-reverse;
         align-items: stretch;
