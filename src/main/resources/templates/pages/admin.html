@@ -240,6 +240,36 @@
         .time-slots-grid-admin {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 8px;
         }
+        .admin-catalogo-picker-list {
+            display: flex; flex-direction: column; gap: 7px; max-height: 240px;
+            overflow-y: auto; padding-right: 2px; margin-top: 6px;
+        }
+        .admin-catalogo-picker-item {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 9px 12px; border-radius: 12px; border: 1px solid var(--color-border);
+            background: var(--color-white); transition: border-color 0.16s ease, background-color 0.16s ease;
+        }
+        .admin-catalogo-picker-item:hover { border-color: var(--color-gold-primary); background: var(--color-gold-light); }
+        .admin-catalogo-picker-item.selected { border-color: var(--color-gold-primary); background: var(--color-bg-soft); }
+        .admin-catalogo-picker-btn {
+            border-radius: 999px; padding: 5px 12px; font-family: var(--font-body);
+            font-size: 0.74rem; font-weight: 600; cursor: pointer; flex-shrink: 0;
+            border: 1px solid var(--color-gold-primary); background: var(--color-gold-primary);
+            color: var(--color-white); transition: all 0.15s ease;
+        }
+        .admin-catalogo-picker-btn.selected { background: var(--color-white); color: var(--color-gold-primary); }
+        .segmented-pill-group {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+        }
+        .segmented-pill-btn {
+            padding: 9px 12px; border-radius: 12px; border: 1px solid var(--color-border-input);
+            background: var(--color-white); font-family: var(--font-body); font-size: 0.82rem;
+            font-weight: 600; color: var(--color-text-dark); cursor: pointer; transition: all 0.16s ease;
+        }
+        .segmented-pill-btn.active {
+            background: var(--color-gold-primary); border-color: var(--color-gold-primary);
+            color: var(--color-white); box-shadow: 0 4px 12px rgba(184, 138, 68, 0.25);
+        }
         .time-chip-admin {
             padding: 8px 6px; border-radius: 10px; border: 1px solid var(--color-border-input);
             background: var(--color-white); font-size: 0.78rem; font-weight: 600; cursor: pointer;
@@ -383,11 +413,12 @@
         @media (max-width: 640px) {
             .admin-main-viewport { padding: 0 12px 24px; }
             .admin-topbar-nav { padding: 8px 10px; margin: 0 -12px 14px; border-radius: 0; border-left: none; border-right: none; gap: 6px; }
-            .admin-topbar-left, .admin-topbar-right { gap: 6px !important; min-width: 0; flex-wrap: nowrap !important; }
-            .admin-topbar-module { max-width: 96px; font-size: 0.88rem; }
+            .admin-topbar-left { gap: 6px !important; min-width: 0; flex: 1; flex-wrap: nowrap !important; }
+            .admin-topbar-right { gap: 6px !important; flex-shrink: 0; flex-wrap: nowrap !important; }
+            .admin-topbar-module { flex: 1; min-width: 0; max-width: none; font-size: 0.85rem; }
             .card-surface-box { padding: 16px !important; border-radius: 14px; min-width: 0; max-width: 100%; }
             .admin-topbar-date { display: none !important; }
-            .admin-topbar-site-btn { padding: 5px 9px !important; font-size: 0.7rem !important; white-space: nowrap; }
+            .admin-topbar-site-btn { padding: 5px 8px !important; font-size: 0.68rem !important; white-space: nowrap; flex-shrink: 0; }
             .user-pill-btn { padding: 4px 8px 4px 5px; gap: 5px; }
             .user-pill-name { display: none; }
             .admin-filter-input, .admin-filter-select { max-width: 100%; min-width: 0; }
@@ -634,12 +665,18 @@
                         <label class="label-figma">Servicios <span class="req">*</span></label>
                         <div id="nrCartList" style="background:var(--color-bg-soft); border:1px solid var(--color-border-schedule); border-radius:10px; padding:10px; margin-bottom:8px;"></div>
                         <div class="text-xs text-muted mb-2" id="nrCartSummary">0 servicios · 0 min · S/ 0.00</div>
-                        <select id="nrServiceSelect" class="input-figma" onchange="nrAddService()">
-                            <option value="">+ Agregar servicio...</option>
-                            <option th:each="s : ${servicios}" th:if="${s.activo}" th:value="${s.id}"
-                                    th:data-nombre="${s.nombre}" th:data-precio="${s.precio}" th:data-duracion="${s.duracionMinutos}"
-                                    th:text="${s.nombre + ' - ' + s.precioFormateado + ' (' + s.duracionFormateada + ')'}"></option>
-                        </select>
+                        <div class="admin-catalogo-picker-list" id="nrServicePickerList">
+                            <div th:each="s : ${servicios}" th:if="${s.activo}"
+                                 class="admin-catalogo-picker-item" th:attr="data-service-id=${s.id}">
+                                <div style="min-width:0; flex:1;">
+                                    <div class="text-sm font-semibold text-dark" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" th:text="${s.nombre}">Servicio</div>
+                                    <div class="text-xs text-muted" th:text="${s.precioFormateado + ' · ' + s.duracionFormateada}">S/ 45.00 · 45 min</div>
+                                </div>
+                                <button type="button" class="admin-catalogo-picker-btn"
+                                        th:attr="data-id=${s.id},data-nombre=${s.nombre},data-precio=${s.precio},data-duracion=${s.duracionMinutos}"
+                                        onclick="nrToggleService(this)">+ Agregar</button>
+                            </div>
+                        </div>
                     </div>
                     <div class="mb-3">
                         <label class="label-figma">Fecha <span class="req">*</span></label>
@@ -924,10 +961,11 @@
                     </div>
                     <div>
                         <label class="label-figma">Tipo de bloqueo</label>
-                        <select id="blockTodoElDia" class="input-figma" onchange="toggleBlockHours(this.value)">
-                            <option value="true">Todo el día</option>
-                            <option value="false">Franja horaria</option>
-                        </select>
+                        <input type="hidden" id="blockTodoElDia" value="true">
+                        <div class="segmented-pill-group" role="group" aria-label="Tipo de bloqueo">
+                            <button type="button" class="segmented-pill-btn active" onclick="setBlockType('true', this)">Todo el día</button>
+                            <button type="button" class="segmented-pill-btn" onclick="setBlockType('false', this)">Franja horaria</button>
+                        </div>
                     </div>
                     <div id="blockHorasWrap" style="display:none; gap:10px;">
                         <div style="flex:1;">
@@ -1433,22 +1471,34 @@
 
     const nrCart = new Map();
 
-    function nrAddService() {
-        const sel = document.getElementById('nrServiceSelect');
-        const opt = sel.options[sel.selectedIndex];
-        if (!opt || !opt.value) return;
-        const id = Number(opt.value);
-        if (!nrCart.has(id)) {
+    function nrToggleService(btn) {
+        const id = Number(btn.getAttribute('data-id'));
+        if (!id) return;
+        if (nrCart.has(id)) {
+            nrCart.delete(id);
+        } else {
             nrCart.set(id, {
                 id,
-                nombre: opt.getAttribute('data-nombre'),
-                precio: Number(opt.getAttribute('data-precio')),
-                duracion: Number(opt.getAttribute('data-duracion'))
+                nombre: btn.getAttribute('data-nombre'),
+                precio: Number(btn.getAttribute('data-precio')),
+                duracion: Number(btn.getAttribute('data-duracion'))
             });
-            nrRenderCart();
-            nrLoadSlots();
         }
-        sel.value = '';
+        nrRenderCart();
+        nrLoadSlots();
+    }
+
+    function nrSyncPickerButtons() {
+        document.querySelectorAll('#nrServicePickerList .admin-catalogo-picker-item').forEach(row => {
+            const id = Number(row.getAttribute('data-service-id'));
+            const btn = row.querySelector('.admin-catalogo-picker-btn');
+            const active = nrCart.has(id);
+            row.classList.toggle('selected', active);
+            if (btn) {
+                btn.classList.toggle('selected', active);
+                btn.textContent = active ? '✓ Agregado' : '+ Agregar';
+            }
+        });
     }
 
     function nrRemoveService(id) {
@@ -1469,6 +1519,7 @@
         const box = document.getElementById('nrCartList');
         const sum = document.getElementById('nrCartSummary');
         if (!box || !sum) return;
+        nrSyncPickerButtons();
         if (nrCart.size === 0) {
             box.innerHTML = '<div class="text-xs text-muted">Agrega al menos un servicio para ver los horarios disponibles.</div>';
             sum.textContent = '0 servicios · 0 min · S/ 0.00';
@@ -2136,6 +2187,16 @@
         } else {
             showToast('Horarios Guardados', 'Las franjas horarias del servicio fueron actualizadas.');
         }
+    }
+
+    function setBlockType(val, btn) {
+        const input = document.getElementById('blockTodoElDia');
+        if (input) input.value = val;
+        if (btn && btn.parentElement) {
+            btn.parentElement.querySelectorAll('.segmented-pill-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+        toggleBlockHours(val);
     }
 
     function toggleBlockHours(todoElDia) {
