@@ -175,6 +175,51 @@
             max-width: 100%;
             text-overflow: ellipsis;
         }
+        .catalogo-picker-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 4px;
+            margin-top: 8px;
+        }
+        .catalogo-picker-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+            background: var(--color-white);
+            transition: border-color 0.16s ease, background-color 0.16s ease;
+        }
+        .catalogo-picker-item:hover {
+            border-color: var(--color-gold-primary);
+            background: var(--color-gold-light);
+        }
+        .catalogo-picker-item.selected {
+            border-color: var(--color-gold-primary);
+            background: var(--color-bg-soft);
+        }
+        .catalogo-picker-btn {
+            border-radius: 999px;
+            padding: 6px 13px;
+            font-family: var(--font-body);
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+            border: 1px solid var(--color-gold-primary);
+            background: var(--color-gold-primary);
+            color: var(--color-white);
+            transition: all 0.15s ease;
+        }
+        .catalogo-picker-btn.selected {
+            background: var(--color-white);
+            color: var(--color-gold-primary);
+        }
         .step-pane {
             display: none;
             animation: fadeInUp 0.25s ease-out;
@@ -423,13 +468,31 @@
 
                 <div id="listaServiciosSeleccionados"></div>
 
-                <div style="margin-top:14px;">
-                    <label class="label-figma" for="selectAgregarServicio">Agregar servicio</label>
-                    <select id="selectAgregarServicio" class="input-figma" onchange="agregarServicioDesdeSelect(this)">
-                        <option value="">+ Selecciona un servicio del catálogo...</option>
-                        <option th:each="s : ${todosServicios}" th:value="${s.id}"
-                                th:text="${s.nombre + ' - ' + s.precioFormateado + ' (' + s.duracionFormateada + ')'}"></option>
-                    </select>
+                <div style="margin-top:16px;">
+                    <label class="label-figma" for="filtroServicioCatalogo">Agregar servicios del catálogo</label>
+                    <input type="search" id="filtroServicioCatalogo" class="input-figma"
+                           placeholder="Buscar servicio (ej. corte, balayage, maquillaje)..."
+                           oninput="filtrarCatalogoServicios(this.value)">
+                    <div id="catalogoServiciosVisual" class="catalogo-picker-list">
+                        <div class="catalogo-picker-item"
+                             th:each="s : ${todosServicios}"
+                             th:data-id="${s.id}"
+                             th:data-nombre="${#strings.toLowerCase(s.nombre)}">
+                            <div style="min-width:0;">
+                                <div class="text-sm font-semibold text-dark" th:text="${s.nombre}">Corte de cabello</div>
+                                <div class="text-xs text-muted">
+                                    <span th:text="${s.duracionFormateada}">45 min</span> ·
+                                    <strong class="text-gold" th:text="${s.precioFormateado}">S/ 45.00</strong>
+                                </div>
+                            </div>
+                            <button type="button"
+                                    class="catalogo-picker-btn"
+                                    th:data-id="${s.id}"
+                                    onclick="toggleServicioDesdeCatalogo(this)">
+                                + Agregar
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <div id="warnDuracionExten" class="step-warn-box">
@@ -660,9 +723,13 @@
         return rem === 0 ? `${m} min (${h} h)` : `${m} min (${h} h ${rem} min)`;
     }
 
-    function agregarServicioDesdeSelect(sel) {
-        const id = Number(sel.value);
+    function toggleServicioDesdeCatalogo(btn) {
+        const id = Number(btn?.getAttribute('data-id'));
         if (!id) return;
+        if (carrito.has(id)) {
+            quitarServicio(id);
+            return;
+        }
         const found = CATALOGO.find(s => Number(s.id) === id);
         if (found) {
             carrito.set(id, found);
@@ -671,7 +738,27 @@
             mostrarErrorPaso(1, '');
             if (document.getElementById('resFecha')?.value) cargarHorariosReserva();
         }
-        sel.value = '';
+    }
+
+    function filtrarCatalogoServicios(texto) {
+        const q = (texto || '').trim().toLowerCase();
+        document.querySelectorAll('#catalogoServiciosVisual .catalogo-picker-item').forEach(item => {
+            const nombre = item.getAttribute('data-nombre') || '';
+            item.classList.toggle('d-none', q.length > 0 && !nombre.includes(q));
+        });
+    }
+
+    function sincronizarCatalogoVisual() {
+        document.querySelectorAll('#catalogoServiciosVisual .catalogo-picker-item').forEach(item => {
+            const id = Number(item.getAttribute('data-id'));
+            const enCarrito = carrito.has(id);
+            item.classList.toggle('selected', enCarrito);
+            const btn = item.querySelector('.catalogo-picker-btn');
+            if (btn) {
+                btn.classList.toggle('selected', enCarrito);
+                btn.textContent = enCarrito ? '✓ Agregado' : '+ Agregar';
+            }
+        });
     }
 
     function quitarServicio(id) {
@@ -682,6 +769,7 @@
     }
 
     function renderizarCarrito() {
+        sincronizarCatalogoVisual();
         const box = document.getElementById('listaServiciosSeleccionados');
         const t = totalesCarrito();
         if (t.count === 0) {
