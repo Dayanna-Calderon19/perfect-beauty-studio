@@ -1257,7 +1257,8 @@
                         <div class="mb-3">
                             <label class="label-figma">Teléfono <span class="req">*</span></label>
                             <input type="tel" id="f10Phone" class="input-figma" placeholder="Ej. 974812390"
-                                   inputmode="numeric" maxlength="11"
+                                   inputmode="numeric" maxlength="9" pattern="9[0-9]{8}"
+                                   oninput="this.value=this.value.replace(/\D/g,'').slice(0,9)"
                                    th:value="${usuarioActual != null and usuarioActual.telefono != null ? usuarioActual.telefono : ''}" required>
                         </div>
                         <div class="mb-3">
@@ -1360,7 +1361,9 @@
                         <div class="mb-4">
                             <label class="label-figma" for="mpTelefono">Teléfono celular <span class="req">*</span></label>
                             <input id="mpTelefono" type="tel" class="input-figma" th:value="${usuarioActual.telefono}"
-                                   inputmode="numeric" maxlength="11" placeholder="Ej. 974812390" required>
+                                   inputmode="numeric" maxlength="9" pattern="9[0-9]{8}"
+                                   oninput="this.value=this.value.replace(/\D/g,'').slice(0,9)"
+                                   placeholder="Ej. 974812390" required>
                         </div>
                         <button type="submit" id="btnGuardarPerfil" class="btn-gold-pill w-100">Guardar Cambios</button>
                     </form>

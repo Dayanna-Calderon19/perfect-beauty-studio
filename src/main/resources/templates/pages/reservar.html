@@ -592,7 +592,8 @@
                     <div class="mb-2">
                         <label class="label-figma" for="resTelefono">Teléfono celular <span class="req">*</span></label>
                         <input type="tel" id="resTelefono" class="input-figma" th:value="${usuarioActual.telefono}"
-                               inputmode="numeric" maxlength="11" placeholder="Ej. 974812390" oninput="validarCampoTelefono()">
+                               inputmode="numeric" maxlength="9" pattern="9[0-9]{8}" placeholder="Ej. 974812390"
+                               oninput="this.value=this.value.replace(/\D/g,'').slice(0,9);validarCampoTelefono()">
                         <span id="fbTelefono" class="field-feedback"></span>
                     </div>
                 </div>

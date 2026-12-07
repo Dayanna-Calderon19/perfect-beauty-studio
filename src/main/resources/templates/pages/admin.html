@@ -655,7 +655,8 @@
                         <div>
                             <label class="label-figma">Teléfono WhatsApp <span class="req">*</span></label>
                             <input type="tel" id="nrPhone" class="input-figma" placeholder="Ej. 974812390"
-                                   inputmode="numeric" maxlength="11" required>
+                                   inputmode="numeric" maxlength="9" pattern="9[0-9]{8}"
+                                   oninput="this.value=this.value.replace(/\D/g,'').slice(0,9)" required>
                         </div>
                     </div>
                     <div class="mb-3">
@@ -1101,7 +1102,9 @@
                     <div class="mb-4">
                         <label class="label-figma">Teléfono <span class="req">*</span></label>
                         <input type="tel" id="adminProfilePhone" class="input-figma" th:value="${perfil.telefono}"
-                               inputmode="numeric" maxlength="11" placeholder="Ej. 974812390" required>
+                               inputmode="numeric" maxlength="9" pattern="9[0-9]{8}"
+                               oninput="this.value=this.value.replace(/\D/g,'').slice(0,9)"
+                               placeholder="Ej. 974812390" required>
                     </div>
                     <button type="submit" class="btn-gold-pill w-100">Guardar Datos</button>
                 </form>
@@ -1150,7 +1153,8 @@
                     <div>
                         <label class="label-figma" for="adminNewClientPhone">Teléfono WhatsApp <span class="req">*</span></label>
                         <input type="tel" id="adminNewClientPhone" class="input-figma" placeholder="Ej. 974812390"
-                               inputmode="numeric" maxlength="11" required>
+                               inputmode="numeric" maxlength="9" pattern="9[0-9]{8}"
+                               oninput="this.value=this.value.replace(/\D/g,'').slice(0,9)" required>
                     </div>
                     <div>
                         <label class="label-figma" for="adminNewClientEmail">Correo Electrónico</label>

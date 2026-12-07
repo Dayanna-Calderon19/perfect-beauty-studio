@@ -223,7 +223,8 @@
                     <div>
                         <label class="label-figma" for="perfilTelefono">Teléfono / WhatsApp <span class="req">*</span></label>
                         <input id="perfilTelefono" type="tel" name="telefono" class="input-figma" required
-                               inputmode="numeric" maxlength="11" pattern="\s*9(\s*\d){8}\s*"
+                               inputmode="numeric" maxlength="9" pattern="9[0-9]{8}"
+                               oninput="this.value=this.value.replace(/\D/g,'').slice(0,9)"
                                placeholder="Ej. 974812390"
                                title="Ingresa un celular peruano de 9 dígitos iniciando en 9"
                                th:value="${usuarioActual.telefono}">
