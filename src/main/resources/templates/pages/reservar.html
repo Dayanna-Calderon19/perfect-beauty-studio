@@ -19,7 +19,8 @@
             background: var(--color-bg-cream);
             color: var(--color-text-dark);
             min-height: 100vh;
-            padding-bottom: 100px;
+            display: flex;
+            flex-direction: column;
             -webkit-font-smoothing: antialiased;
         }
         .topbar-reserva {
@@ -41,8 +42,10 @@
         }
         .reserva-shell {
             max-width: 1120px;
+            width: 100%;
+            flex: 1;
             margin: 24px auto 0;
-            padding: 0 18px;
+            padding: 0 18px 48px;
         }
 
         /* Stepper Progresivo */
@@ -312,6 +315,7 @@
         }
         .mobile-bottom-cta { display: none; }
         @media (max-width: 900px) {
+            body { padding-bottom: 76px; }
             .reserva-grid { grid-template-columns: 1fr; }
             .reserva-summary-sticky { display: none; }
             .fields-2col { grid-template-columns: 1fr; gap: 0; }
