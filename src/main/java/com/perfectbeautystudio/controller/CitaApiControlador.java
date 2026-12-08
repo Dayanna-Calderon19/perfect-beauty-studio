@@ -316,32 +316,7 @@ public class CitaApiControlador {
 
     @GetMapping("/clientes")
     public List<Map<String, Object>> listarClientes() {
-        List<Cita> citas = citaServicio.obtenerTodas();
-        Map<String, Map<String, Object>> mapaClientes = new LinkedHashMap<>();
-
-        for (Cita c : citas) {
-            String nombre = c.getPerfil() != null && c.getPerfil().getNombreCompleto() != null
-                    ? c.getPerfil().getNombreCompleto()
-                    : c.getNombreCliente();
-            String telefono = c.getPerfil() != null && c.getPerfil().getTelefono() != null
-                    ? c.getPerfil().getTelefono()
-                    : (c.getTelefonoCliente() != null ? c.getTelefonoCliente() : "Sin teléfono");
-            mapaClientes.computeIfAbsent(telefono, k -> {
-                Map<String, Object> mapa = new LinkedHashMap<>();
-                mapa.put("nombre", nombre);
-                mapa.put("telefono", telefono);
-                mapa.put("correo", c.getCorreoCliente() != null && !c.getCorreoCliente().isBlank() ? c.getCorreoCliente() : "No registrado");
-                mapa.put("totalVisitas", 0);
-                mapa.put("ultimoServicio", c.getNombresServicios());
-                mapa.put("ultimaFecha", c.getFechaFormateada());
-                return mapa;
-            });
-
-            Map<String, Object> cliente = mapaClientes.get(telefono);
-            cliente.put("totalVisitas", ((Integer) cliente.get("totalVisitas")) + 1);
-        }
-
-        return new ArrayList<>(mapaClientes.values());
+        return citaServicio.listarClientesResumen();
     }
 
     @GetMapping("/clientes/{telefono}/citas")
@@ -362,14 +337,9 @@ public class CitaApiControlador {
             return ResponseEntity.badRequest().body(Map.of("error", "Ingresa un celular peruano de 9 dígitos iniciando en 9 (ej. 974812390)."));
         }
 
-        List<Cita> citas = citaServicio.obtenerPorTelefono(telefonoActual);
-        if (citas.isEmpty()) {
+        boolean actualizado = citaServicio.actualizarClienteAdmin(telefonoActual, nombreNuevo, telefonoNuevo);
+        if (!actualizado) {
             return ResponseEntity.badRequest().body(Map.of("error", "No se encontraron registros para ese cliente."));
-        }
-        for (Cita c : citas) {
-            c.setNombreCliente(nombreNuevo);
-            c.setTelefonoCliente(telefonoNuevo);
-            citaServicio.guardar(c);
         }
         return ResponseEntity.ok(Map.of("exito", true, "mensaje", "Datos del cliente actualizados correctamente."));
     }

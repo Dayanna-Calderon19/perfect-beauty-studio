@@ -4,6 +4,7 @@ import com.perfectbeautystudio.dto.EstadisticasPanelDto;
 import com.perfectbeautystudio.dto.SolicitudCitaDto;
 import com.perfectbeautystudio.entity.Cita;
 import com.perfectbeautystudio.entity.EstadoCita;
+import com.perfectbeautystudio.entity.Perfil;
 import com.perfectbeautystudio.entity.Servicio;
 import com.perfectbeautystudio.repository.CitaRepositorio;
 import com.perfectbeautystudio.repository.PerfilRepositorio;
@@ -16,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -141,8 +144,66 @@ public class CitaServicio {
     @Transactional(readOnly = true)
     public List<Cita> obtenerPorTelefono(String telefono) {
         return citaRepositorio.findAllByOrderByIdDesc().stream()
-                .filter(c -> telefono.equals(c.getTelefonoCliente()))
+                .filter(c -> telefono.equals(c.getTelefonoCliente())
+                        || (c.getPerfil() != null && telefono.equals(c.getPerfil().getTelefono())))
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> listarClientesResumen() {
+        List<Cita> citas = citaRepositorio.findAllByOrderByIdDesc();
+        Map<String, Map<String, Object>> mapaClientes = new LinkedHashMap<>();
+
+        for (Cita c : citas) {
+            Perfil perfil = c.getPerfil();
+            String nombre = (perfil != null && perfil.getNombreCompleto() != null && !perfil.getNombreCompleto().isBlank())
+                    ? perfil.getNombreCompleto()
+                    : c.getNombreCliente();
+            String telefono = (perfil != null && perfil.getTelefono() != null && !perfil.getTelefono().isBlank())
+                    ? perfil.getTelefono()
+                    : (c.getTelefonoCliente() != null && !c.getTelefonoCliente().isBlank() ? c.getTelefonoCliente() : "Sin teléfono");
+            String correo = (c.getCorreoCliente() != null && !c.getCorreoCliente().isBlank())
+                    ? c.getCorreoCliente()
+                    : (perfil != null && perfil.getCorreo() != null && !perfil.getCorreo().isBlank()
+                        ? perfil.getCorreo()
+                        : "No registrado");
+
+            mapaClientes.computeIfAbsent(telefono, k -> {
+                Map<String, Object> mapa = new LinkedHashMap<>();
+                mapa.put("nombre", nombre);
+                mapa.put("telefono", telefono);
+                mapa.put("correo", correo);
+                mapa.put("totalVisitas", 0);
+                mapa.put("ultimoServicio", c.getNombresServicios());
+                mapa.put("ultimaFecha", c.getFechaFormateada());
+                return mapa;
+            });
+
+            Map<String, Object> cliente = mapaClientes.get(telefono);
+            cliente.put("totalVisitas", ((Integer) cliente.get("totalVisitas")) + 1);
+        }
+
+        return new ArrayList<>(mapaClientes.values());
+    }
+
+    @Transactional
+    public boolean actualizarClienteAdmin(String telefonoActual, String nombreNuevo, String telefonoNuevo) {
+        List<Cita> citas = obtenerPorTelefono(telefonoActual);
+        if (citas.isEmpty()) {
+            return false;
+        }
+        for (Cita c : citas) {
+            c.setNombreCliente(nombreNuevo);
+            c.setTelefonoCliente(telefonoNuevo);
+            if (c.getPerfil() != null) {
+                Perfil perfil = c.getPerfil();
+                perfil.setNombreCompleto(nombreNuevo);
+                perfil.setTelefono(telefonoNuevo);
+                perfilRepositorio.save(perfil);
+            }
+            citaRepositorio.save(c);
+        }
+        return true;
     }
 
     @Transactional
