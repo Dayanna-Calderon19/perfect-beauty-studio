@@ -166,6 +166,17 @@
     background-color: var(--color-gold-light);
 }
 
+.btn-next-day {
+    background-color: var(--color-gold-light);
+    color: var(--color-gold-dark);
+    border: 1px solid var(--color-gold-primary);
+}
+
+.btn-next-day:hover {
+    background-color: var(--color-gold-badge);
+    color: var(--color-text-dark);
+}
+
 .btn-pill {
     border-radius: var(--radius-pill);
     padding: 0.75rem 1.75rem;
